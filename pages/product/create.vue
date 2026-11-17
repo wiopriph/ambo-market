@@ -8,6 +8,7 @@ import { useUser } from '~/composables/useUser';
 import { CATEGORIES } from '~/constants/categories';
 import { CITIES } from '~/constants/cities';
 import { getProductAttributeFields } from '~/constants/productAttributes';
+import { createUuid, parsePostId } from '~/utils/postDraft';
 
 
 // страница доступна без логина: авторизация запрашивается на шаге «Публикации»,
@@ -194,8 +195,13 @@ const DRAFT_KEY = 'post-draft';
 
 const draftImages = useState<Image[]>('createPostDraftImages', () => []);
 
+// id будущего объявления живёт вместе с черновиком: повторная отправка того же
+// черновика (потерянный ответ, перезагрузка) не создаёт второе объявление
+const draftId = ref('');
+
 const saveDraft = () => {
   const draft = {
+    id: draftId.value,
     category: category.value,
     subcategory: subcategory.value,
     brand: brand.value,
@@ -207,7 +213,7 @@ const saveDraft = () => {
     step: step.value,
   };
 
-  const { step: _step, ...fields } = draft;
+  const { step: _step, id: _id, ...fields } = draft;
 
   if (Object.values(fields).some(value => value && Object.keys(value).length !== 0)) {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
@@ -234,8 +240,10 @@ onMounted(() => {
     const raw = localStorage.getItem(DRAFT_KEY);
     const draft = raw ? JSON.parse(raw) : null;
 
+    draftId.value = parsePostId(draft?.id) ?? createUuid();
+
     if (draft || draftImages.value.length) {
-      const { step: draftStep, ...draftFields } = draft ?? {};
+      const { step: draftStep, id: _savedId, ...draftFields } = draft ?? {};
 
       isRestoringDraft = true;
 
@@ -266,6 +274,7 @@ onMounted(() => {
     }
   } catch {
     localStorage.removeItem(DRAFT_KEY);
+    draftId.value = createUuid();
   }
 
   prefillCity();
@@ -326,6 +335,7 @@ const loadFile = () => fileInput.value?.click();
 
 const clearFields = () => {
   clearDraft();
+  draftId.value = createUuid();
   step.value = 1;
 
   resetForm({
@@ -383,6 +393,7 @@ const createPost = handleSubmit.withControlled(async () => {
     const { id } = await $fetch<{ id: string }>('/api/posts', {
       method: 'POST',
       body: {
+        id: draftId.value,
         title: productName.value,
         description: description.value,
         price: +price.value,

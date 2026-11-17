@@ -4,8 +4,10 @@ import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server'
 import { type ImageInput, uploadPostImage } from '~~/server/utils/images';
 import { moderationKeyboard, sendTelegramMessage } from '~~/server/utils/telegram';
 import { checkBlocklist } from '~~/server/utils/blocklist';
+import { findExistingPost } from '~~/server/utils/postDuplicates';
 import { getCityById } from '~/constants/cities';
 import { getProductAttributeFields } from '~/constants/productAttributes';
+import { parsePostId } from '~/utils/postDraft';
 
 
 type LocationInput = {
@@ -120,6 +122,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const body = await readBody<{
+    id?: string;
     categoryId: string;
     subcategoryId?: string;
     brandId?: string;
@@ -133,10 +136,11 @@ export default defineEventHandler(async (event) => {
   }>(event);
 
   const {
+    id: draftId,
     categoryId,
     subcategoryId,
     brandId,
-    title,
+    title: rawTitle,
     description,
     price,
     location,
@@ -144,6 +148,8 @@ export default defineEventHandler(async (event) => {
     preview: previewInput,
     attributes,
   } = body || {};
+
+  const title = typeof rawTitle === 'string' ? rawTitle.trim() : '';
 
   if (!title || !description || !price || !categoryId || !location || !images?.length) {
     throw createError({
@@ -202,7 +208,22 @@ export default defineEventHandler(async (event) => {
     return { id: randomUUID() };
   }
 
-  const postId = randomUUID();
+  // id черновика от клиента делает публикацию идемпотентной: повтор запроса
+  // возвращает уже созданное объявление, а не создаёт второе
+  const requestedId = parsePostId(draftId);
+  const { existingId, isRequestedIdFree } = await findExistingPost(client, {
+    authorId: user.id,
+    requestedId,
+    title,
+    price: parsedPrice,
+    categoryId,
+  });
+
+  if (existingId) {
+    return { id: existingId };
+  }
+
+  const postId = requestedId && isRequestedIdFree ? requestedId : randomUUID();
   const bucketName = 'media';
 
   const uploadedImages = await Promise.all(
@@ -240,6 +261,11 @@ export default defineEventHandler(async (event) => {
     .single();
 
   if (insertError) {
+    // параллельный запрос с тем же id черновика успел вставить строку первым
+    if (insertError.code === '23505' && postId === requestedId) {
+      return { id: postId };
+    }
+
     throw createError({
       statusCode: 500,
       statusMessage: 'Failed to create a post',
@@ -248,7 +274,8 @@ export default defineEventHandler(async (event) => {
 
   const baseUrl = (useRuntimeConfig().public.appBaseUrl || 'https://ambo.market').replace(/\/$/, '');
 
-  await sendTelegramMessage(
+  // уведомление не должно задерживать ответ: пока клиент ждёт, он повторяет отправку
+  event.waitUntil(sendTelegramMessage(
     [
       blockMatch ?
         `⚠️ BLOCKLIST (${blockMatch.kind}: ${blockMatch.value}) — пост в hold` :
@@ -259,7 +286,7 @@ export default defineEventHandler(async (event) => {
       `${baseUrl}/product/${postId}`,
     ].join('\n'),
     moderationKeyboard(postId),
-  );
+  ));
 
   return { id: postId };
 });
