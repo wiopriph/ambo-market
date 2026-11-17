@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useDebounceFn } from '@vueuse/core';
+import { useDebounceFn, useEventListener } from '@vueuse/core';
 import { useField, useForm } from 'vee-validate';
 import { array, object, string } from 'yup';
 import formatCurrency from '~/utils/formatCurrency';
@@ -9,6 +9,7 @@ import { CATEGORIES } from '~/constants/categories';
 import { CITIES } from '~/constants/cities';
 import { getProductAttributeFields } from '~/constants/productAttributes';
 import { createUuid, parsePostId } from '~/utils/postDraft';
+import { getPublishError, type PublishError } from '~/utils/publishError';
 
 
 // страница доступна без логина: авторизация запрашивается на шаге «Публикации»,
@@ -354,8 +355,75 @@ const clearFields = () => {
 };
 
 const isLoading = ref(false);
-const hasAPIError = ref(false);
-const apiErrorMessage = ref('');
+const publishError = ref<PublishError | null>(null);
+
+type PublishedPost = {
+  id: string;
+  title: string;
+  price: string;
+  cityName: string;
+  image: string;
+};
+
+// экран успеха живёт на этой же странице и не зависит от загрузки страницы
+// объявления: раньше на медленной сети был виден только сброс формы
+const publishedPost = ref<PublishedPost | null>(null);
+
+const startNewPost = () => {
+  publishedPost.value = null;
+  window.scrollTo({ top: 0 });
+};
+
+// перезагрузка или закрытие вкладки посреди отправки обрывает загрузку фото
+useEventListener('beforeunload', (event) => {
+  if (isLoading.value) {
+    event.preventDefault();
+  }
+});
+
+// Enter в поле ввода отправлял всю форму: с шага 2 перекидывал на ошибки
+// шага 3, на шаге 3 публиковал. Теперь он только убирает клавиатуру.
+const blurOnEnter = (event: KeyboardEvent) => {
+  if (event.target instanceof HTMLInputElement) {
+    event.preventDefault();
+    event.target.blur();
+  }
+};
+
+const { signOut } = useAuth();
+
+// сессия истекла, но клиент ещё считает себя вошедшим: без signOut
+// страница входа сразу вернула бы на главную
+const goToLogin = async () => {
+  saveDraft();
+  await signOut().catch(() => null);
+  await navigateTo({ name: 'auth', query: { redirect: '/product/create' } });
+};
+
+const RETRY_HINT = 'O anúncio fica guardado aqui. Se já aparecer em "Meus anúncios", não precisa de repetir.';
+
+const isRetryableError = computed(() =>
+  publishError.value?.kind === 'network' || publishError.value?.kind === 'server');
+
+const publishErrorText = computed(() => {
+  if (!publishError.value) {
+    return '';
+  }
+
+  return isRetryableError.value ? `${publishError.value.message} ${RETRY_HINT}` : publishError.value.message;
+});
+
+const publishErrorActions = computed(() => {
+  if (publishError.value?.kind === 'session') {
+    return [{ label: 'Entrar novamente', color: 'neutral' as const, variant: 'outline' as const, onClick: goToLogin }];
+  }
+
+  if (isRetryableError.value) {
+    return [{ label: 'Ver os meus anúncios', color: 'neutral' as const, variant: 'outline' as const, to: { name: 'my-ads' } }];
+  }
+
+  return [];
+});
 
 // при невалидном сабмите ошибка может быть на скрытом шаге —
 // возвращаем пользователя к самому раннему шагу с проблемой
@@ -381,8 +449,7 @@ const createPost = handleSubmit.withControlled(async () => {
   }
 
   isLoading.value = true;
-  hasAPIError.value = false;
-  apiErrorMessage.value = '';
+  publishError.value = null;
 
   try {
     const preview = await compressOne(
@@ -407,17 +474,20 @@ const createPost = handleSubmit.withControlled(async () => {
       },
     });
 
-    navigateTo({ name: 'product-productId', params: { productId: id } });
-    clearFields();
-  } catch (error: any) {
-    const statusCode = error?.statusCode ?? error?.status ?? error?.response?.status;
-    const statusMessage =
-      error?.statusMessage ??
-      error?.data?.statusMessage ??
-      error?.message ??
-      '';
+    publishedPost.value = {
+      id,
+      title: productName.value,
+      price: String(formatCurrency(price.value)),
+      cityName: citiesItems.value.find(city => city.value === cityId.value)?.label ?? '',
+      image: images.value[0].base64,
+    };
 
-    if (statusCode === 400 && statusMessage === 'Phone number is required to create a post') {
+    clearFields();
+    window.scrollTo({ top: 0 });
+  } catch (error: unknown) {
+    const failure = getPublishError(error);
+
+    if (failure.kind === 'phone') {
       if (currentUser.value) {
         currentUser.value = { ...currentUser.value, phone: null };
       }
@@ -425,8 +495,7 @@ const createPost = handleSubmit.withControlled(async () => {
       return;
     }
 
-    hasAPIError.value = true;
-    apiErrorMessage.value = statusMessage || 'Something went wrong';
+    publishError.value = failure;
   } finally {
     isLoading.value = false;
   }
@@ -450,7 +519,78 @@ watch(subcategory, () => {
 
 <template>
   <div class="mx-auto w-full max-w-3xl space-y-3">
-    <div class="rounded-2xl border border-default bg-default px-5 py-4">
+    <div
+      v-if="publishedPost"
+      class="space-y-5 rounded-2xl border border-default bg-default px-5 py-8 text-center"
+    >
+      <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-success/10 text-success">
+        <UIcon
+          name="i-lucide-check"
+          class="size-7"
+        />
+      </div>
+
+      <div>
+        <h1 class="text-lg font-bold text-highlighted">
+          Anúncio publicado!
+        </h1>
+
+        <p class="mt-1 text-sm text-muted">
+          Já está visível para os compradores.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3 rounded-xl border border-default p-3 text-left">
+        <img
+          :src="publishedPost.image"
+          alt=""
+          class="size-16 shrink-0 rounded-lg bg-muted object-cover"
+        >
+
+        <div class="min-w-0">
+          <p
+            class="truncate text-sm font-bold text-highlighted"
+            v-text="publishedPost.price"
+          />
+
+          <p
+            class="truncate text-sm text-toned"
+            v-text="publishedPost.title"
+          />
+
+          <p
+            class="truncate text-xs text-muted"
+            v-text="publishedPost.cityName"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <UButton
+          :to="{ name: 'product-productId', params: { productId: publishedPost.id } }"
+          color="primary"
+          size="lg"
+          label="Ver anúncio"
+          class="flex-1 justify-center"
+        />
+
+        <UButton
+          type="button"
+          color="neutral"
+          variant="soft"
+          size="lg"
+          icon="i-lucide-plus"
+          label="Publicar outro"
+          class="flex-1 justify-center"
+          @click="startNewPost"
+        />
+      </div>
+    </div>
+
+    <div
+      v-if="!publishedPost"
+      class="rounded-2xl border border-default bg-default px-5 py-4"
+    >
       <h1 class="text-lg font-bold text-highlighted">
         Publicar anúncio
       </h1>
@@ -461,8 +601,10 @@ watch(subcategory, () => {
     </div>
 
     <form
+      v-if="!publishedPost"
       class="space-y-3"
       @submit.prevent="createPost"
+      @keydown.enter="blurOnEnter"
     >
       <div class="flex items-center gap-2 rounded-2xl border border-default bg-default px-5 py-3">
         <template
@@ -844,11 +986,12 @@ watch(subcategory, () => {
       </div>
 
       <UAlert
-        v-if="isLastStep && hasAPIError"
+        v-if="isLastStep && publishError"
         color="error"
         variant="soft"
-        title="Não foi possível criar o anúncio"
-        :description="apiErrorMessage"
+        title="Não foi possível publicar o anúncio"
+        :description="publishErrorText"
+        :actions="publishErrorActions"
       />
 
       <div class="flex flex-col-reverse gap-2 sm:flex-row">
@@ -903,5 +1046,25 @@ watch(subcategory, () => {
         @click="clearFields"
       />
     </form>
+
+    <div
+      v-if="isLoading"
+      class="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-default/90 px-6 text-center backdrop-blur-sm"
+      role="status"
+      aria-live="polite"
+    >
+      <UIcon
+        name="i-lucide-loader-circle"
+        class="size-8 animate-spin text-primary"
+      />
+
+      <p class="text-base font-semibold text-highlighted">
+        A publicar o anúncio…
+      </p>
+
+      <p class="text-sm text-muted">
+        Não feche nem actualize a página. Com muitas fotos pode demorar um pouco.
+      </p>
+    </div>
   </div>
 </template>
