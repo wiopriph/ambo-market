@@ -5,6 +5,7 @@ import IconFb from 'assets/images/auth/socials/icon-fb.svg?component';
 import IconGoogle from 'assets/images/auth/socials/icon-google.svg?component';
 import { useUser } from '~/composables/useUser';
 import { CLICK_CREATE_ACCOUNT, CLICK_EMAIL_LOGIN, CLICK_SOCIAL_LOGIN } from '~/constants/analytics-events';
+import { forgetAuthRedirect, rememberAuthRedirect } from '~/utils/authRedirect';
 
 
 definePageMeta({
@@ -27,11 +28,14 @@ watch(
     if (state) {
       const redirectTo = (route.query.redirect as string) || '/';
 
+      forgetAuthRedirect();
       navigateTo(redirectTo, { replace: true });
     }
   },
   { immediate: true },
 );
+
+const isPublishRedirect = computed(() => route.query.redirect === '/product/create');
 
 const title = 'Entrar no Ambo Market';
 const description = 'Acesse sua conta Ambo Market para gerir anúncios, mensagens e favoritos.';
@@ -102,6 +106,7 @@ const authByFb = async () => {
 
   try {
     pushEvent(CLICK_SOCIAL_LOGIN, { platform: 'facebook' });
+    rememberAuthRedirect(route.query.redirect);
     await signInWithProvider('facebook');
   } catch (error: any) {
     backendError.value = error?.message;
@@ -113,6 +118,7 @@ const authByGoogle = async () => {
 
   try {
     pushEvent(CLICK_SOCIAL_LOGIN, { platform: 'google' });
+    rememberAuthRedirect(route.query.redirect);
     await signInWithProvider('google');
   } catch (error: any) {
     backendError.value = error?.message;
@@ -144,7 +150,17 @@ const createAccount = () => {
         Entrar
       </h1>
 
-      <p class="mt-0.5 text-sm text-muted">
+      <p
+        v-if="isPublishRedirect"
+        class="mt-0.5 text-sm text-muted"
+      >
+        O seu anúncio está guardado. Entre para o publicar.
+      </p>
+
+      <p
+        v-else
+        class="mt-0.5 text-sm text-muted"
+      >
         Entre para continuar e gerenciar seus anúncios.
       </p>
     </div>

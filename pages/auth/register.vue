@@ -2,6 +2,7 @@
 import { useField, useForm } from 'vee-validate';
 import { object, string } from 'yup';
 import { useUser } from '~/composables/useUser';
+import { forgetAuthRedirect, rememberAuthRedirect } from '~/utils/authRedirect';
 
 
 definePageMeta({
@@ -40,9 +41,12 @@ watch(isLoggedIn, (state) => {
   if (state) {
     const redirectTo = (route.query.redirect as string) || '/';
 
+    forgetAuthRedirect();
     navigateTo(redirectTo, { replace: true });
   }
 });
+
+const isPublishRedirect = computed(() => route.query.redirect === '/product/create');
 
 const {
   errors,
@@ -80,6 +84,9 @@ const register = handleSubmit.withControlled(async () => {
   isLoading.value = true;
 
   try {
+    // подтверждение по ссылке из письма тоже возвращает на главную
+    rememberAuthRedirect(route.query.redirect);
+
     const { error } = await signUp(email.value, password.value);
 
     if (error) {
@@ -99,7 +106,17 @@ const register = handleSubmit.withControlled(async () => {
         Criar uma conta
       </h1>
 
-      <p class="mt-0.5 text-sm text-muted">
+      <p
+        v-if="isPublishRedirect"
+        class="mt-0.5 text-sm text-muted"
+      >
+        O seu anúncio está guardado. Crie a conta para o publicar.
+      </p>
+
+      <p
+        v-else
+        class="mt-0.5 text-sm text-muted"
+      >
         Cadastre-se com seu e-mail e comece a usar a plataforma.
       </p>
     </div>

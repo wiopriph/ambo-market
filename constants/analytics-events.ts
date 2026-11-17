@@ -37,6 +37,13 @@ export const CLICK_AD_PHOTO = 'click_ad_photo'; // product_id
 export const CLICK_REPORT_AD = 'click_report_ad'; // product_id
 export const CLICK_SHARE_SOCIAL = 'click_share_social'; // product_link, platform
 
+// Публикация объявления
+export const VIEW_POST_FORM_STEP = 'view_post_form_step'; // step
+export const CLICK_PUBLISH_POST = 'click_publish_post';
+export const PUBLISH_POST_BLOCKED = 'publish_post_blocked'; // reason: login | phone
+export const PUBLISH_POST_SUCCESS = 'publish_post_success'; // category_id, photos_count
+export const PUBLISH_POST_ERROR = 'publish_post_error'; // kind
+
 // Авторизация
 export const CLICK_SOCIAL_LOGIN = 'click_social_login'; // platform
 export const CLICK_EMAIL_LOGIN = 'click_email_login';

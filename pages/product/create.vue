@@ -5,9 +5,17 @@ import { array, object, string } from 'yup';
 import formatCurrency from '~/utils/formatCurrency';
 import { usePosts } from '~/composables/usePosts';
 import { useUser } from '~/composables/useUser';
+import {
+  CLICK_PUBLISH_POST,
+  PUBLISH_POST_BLOCKED,
+  PUBLISH_POST_ERROR,
+  PUBLISH_POST_SUCCESS,
+  VIEW_POST_FORM_STEP,
+} from '~/constants/analytics-events';
 import { CATEGORIES } from '~/constants/categories';
 import { CITIES } from '~/constants/cities';
 import { getProductAttributeFields } from '~/constants/productAttributes';
+import { loadDraftImages, saveDraftImages } from '~/utils/draftImagesStore';
 import { createUuid, MAX_POST_PHOTOS, parsePostId, splitByPhotoLimit } from '~/utils/postDraft';
 import { getPublishError, PHONE_REQUIRED_TEXT, type PublishError } from '~/utils/publishError';
 
@@ -140,13 +148,20 @@ const TITLE_EXAMPLES: Record<string, string> = {
 
 const titlePlaceholder = computed(() => TITLE_EXAMPLES[category.value] || 'Ex: iPhone 12 128GB azul');
 
-// город почти всегда совпадает с выбранным на сайте — предзаполняем
+// город почти всегда совпадает с выбранным на сайте; если там "вся страна",
+// подставляем Луанду: оттуда большинство объявлений
+const DEFAULT_CITY_ID = 'luanda';
+
 const { location } = usePosts();
 
 const prefillCity = () => {
-  if (!cityId.value && location.value.cityId && location.value.cityId !== 'all') {
-    cityId.value = location.value.cityId;
+  if (cityId.value) {
+    return;
   }
+
+  const siteCityId = location.value.cityId;
+
+  cityId.value = siteCityId && siteCityId !== 'all' ? siteCityId : DEFAULT_CITY_ID;
 };
 
 // ── шаги визарда ──────────────────────────────────────────────────────
@@ -188,10 +203,41 @@ const goNext = async () => {
   }
 };
 
+// после последнего выбора на шаге 1 идём дальше сами, без кнопки "Continuar"
+const selectCategory = (categoryId: string) => {
+  category.value = categoryId;
+
+  if (!currentCategory.value?.subcategories?.length) {
+    goNext();
+  }
+};
+
+const selectSubcategory = (subcategoryId: string) => {
+  subcategory.value = subcategoryId;
+
+  if (!currentSubcategory.value?.brands?.length) {
+    goNext();
+  }
+};
+
+const selectBrand = (brandId: string) => {
+  brand.value = brandId;
+  goNext();
+};
+
+const { pushEvent } = useAnalyticsEvent();
+
+const isClearConfirmVisible = ref(false);
+
+watch(step, (currentStep) => {
+  isClearConfirmVisible.value = false;
+  window.scrollTo({ top: 0 });
+  pushEvent(VIEW_POST_FORM_STEP, { step: currentStep });
+});
+
 // ── черновик ──────────────────────────────────────────────────────────
-// Текстовые поля — в localStorage (переживают и перезагрузку).
-// Фото (base64) в localStorage не влезают — держим их в useState:
-// он переживает SPA-переход на /auth и обратно, но не перезагрузку.
+// Текстовые поля лежат в localStorage. Фото (base64) туда не влезают:
+// они в IndexedDB, а useState отдаёт их сразу при SPA-возврате с /auth.
 const DRAFT_KEY = 'post-draft';
 
 const draftImages = useState<Image[]>('createPostDraftImages', () => []);
@@ -214,7 +260,8 @@ const saveDraft = () => {
     step: step.value,
   };
 
-  const { step: _step, id: _id, ...fields } = draft;
+  // город подставляется сам, поэтому один он черновиком не считается
+  const { step: _step, id: _id, cityId: _cityId, ...fields } = draft;
 
   if (Object.values(fields).some(value => value && Object.keys(value).length !== 0)) {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
@@ -230,6 +277,25 @@ const saveDraftDebounced = useDebounceFn(saveDraft, 500);
 const clearDraft = () => {
   localStorage.removeItem(DRAFT_KEY);
   draftImages.value = [];
+  saveDraftImages([]);
+};
+
+// пока фото не прочитаны из IndexedDB, пустой список формы не должен их затереть
+let isDraftImagesLoaded = false;
+
+const persistDraftImages = useDebounceFn(() => saveDraftImages(images.value), 500);
+
+const restoreDraftImages = async () => {
+  if (!images.value.length) {
+    const storedImages = await loadDraftImages();
+
+    // за время чтения пользователь мог добавить фото сам
+    if (storedImages.length && !images.value.length) {
+      setFieldValue('images', storedImages.slice(0, MAX_POST_PHOTOS), false);
+    }
+  }
+
+  isDraftImagesLoaded = true;
 };
 
 // watch(category/subcategory) сбрасывают зависимые поля — при программном
@@ -279,6 +345,12 @@ onMounted(() => {
   }
 
   prefillCity();
+  restoreDraftImages();
+
+  // восстановленный с другого шага черновик отправит событие через watch(step)
+  if (step.value === 1) {
+    pushEvent(VIEW_POST_FORM_STEP, { step: 1 });
+  }
 });
 
 watch(
@@ -287,11 +359,25 @@ watch(
   { deep: true },
 );
 
+watch(images, () => {
+  if (isDraftImagesLoaded) {
+    persistDraftImages();
+  }
+}, { deep: true });
+
 const photoLimitNotice = ref('');
 
 const deletePhoto = (index: number) => {
   images.value.splice(index, 1);
   photoLimitNotice.value = '';
+};
+
+const makeCover = (index: number) => {
+  const [photo] = index > 0 ? images.value.splice(index, 1) : [];
+
+  if (photo) {
+    images.value.unshift(photo);
+  }
 };
 
 const fileInput = ref<HTMLInputElement | null>(null);
@@ -353,9 +439,13 @@ const compressError = ref('');
 
 const loadFile = () => fileInput.value?.click();
 
+const hasDraftContent = computed(() =>
+  !!(category.value || productName.value || price.value || description.value || images.value.length));
+
 const clearFields = () => {
   clearDraft();
   draftId.value = createUuid();
+  isClearConfirmVisible.value = false;
   step.value = 1;
 
   resetForm({
@@ -371,6 +461,8 @@ const clearFields = () => {
       attributes: {},
     },
   });
+
+  prefillCity();
 };
 
 const isLoading = ref(false);
@@ -477,6 +569,7 @@ const createPost = handleSubmit.withControlled(async () => {
   // гость: сохраняем черновик и уводим на вход — после логина
   // возврат сюда, форма восстановится из черновика
   if (!isLoggedIn.value) {
+    pushEvent(PUBLISH_POST_BLOCKED, { reason: 'login' });
     saveDraft();
 
     return navigateTo({ name: 'auth', query: { redirect: '/product/create' } });
@@ -484,9 +577,12 @@ const createPost = handleSubmit.withControlled(async () => {
 
   // без телефона сервер откажет: не гоняем фото впустую
   if (needPhoneNumber.value) {
+    pushEvent(PUBLISH_POST_BLOCKED, { reason: 'phone' });
+
     return showPhoneNotice();
   }
 
+  pushEvent(CLICK_PUBLISH_POST);
   isLoading.value = true;
   publishError.value = null;
 
@@ -521,10 +617,13 @@ const createPost = handleSubmit.withControlled(async () => {
       image: images.value[0].base64,
     };
 
+    pushEvent(PUBLISH_POST_SUCCESS, { 'category_id': category.value, 'photos_count': images.value.length });
     clearFields();
     window.scrollTo({ top: 0 });
   } catch (error: unknown) {
     const failure = getPublishError(error);
+
+    pushEvent(PUBLISH_POST_ERROR, { kind: failure.kind });
 
     if (failure.kind === 'phone') {
       // блок телефона показывается по профилю, а он мог не загрузиться
@@ -691,16 +790,40 @@ watch(subcategory, () => {
             v-text="errors.category"
           />
 
-          <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div
+            v-if="currentCategory"
+            class="mt-3 flex items-center gap-2 rounded-xl border border-primary bg-primary/5 px-3 py-2 text-sm font-medium text-primary"
+          >
+            <UIcon
+              :name="currentCategory.icon"
+              class="size-5 shrink-0"
+            />
+
+            <span
+              class="min-w-0 flex-1 truncate"
+              v-text="currentCategory.name"
+            />
+
+            <UButton
+              type="button"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              label="Alterar"
+              @click="category = ''"
+            />
+          </div>
+
+          <div
+            v-else
+            class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3"
+          >
             <button
               v-for="categoryOption in CATEGORIES"
               :key="categoryOption.id"
               type="button"
-              class="flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm transition"
-              :class="category === categoryOption.id ?
-                'border-primary bg-primary/5 font-medium text-primary' :
-                'border-default text-toned hover:border-accented'"
-              @click="category = categoryOption.id"
+              class="flex items-center gap-2 rounded-xl border border-default px-3 py-3 text-left text-sm text-toned transition hover:border-accented"
+              @click="selectCategory(categoryOption.id)"
             >
               <UIcon
                 :name="categoryOption.icon"
@@ -726,16 +849,41 @@ watch(subcategory, () => {
             v-text="errors.subcategory"
           />
 
-          <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div
+            v-if="currentSubcategory"
+            class="mt-3 flex items-center gap-2 rounded-xl border border-primary bg-primary/5 px-3 py-2 text-sm font-medium text-primary"
+          >
+            <UIcon
+              v-if="currentSubcategory.icon"
+              :name="currentSubcategory.icon"
+              class="size-5 shrink-0"
+            />
+
+            <span
+              class="min-w-0 flex-1 truncate"
+              v-text="currentSubcategory.name"
+            />
+
+            <UButton
+              type="button"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              label="Alterar"
+              @click="subcategory = ''"
+            />
+          </div>
+
+          <div
+            v-else
+            class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3"
+          >
             <button
               v-for="subcategoryOption in currentCategory.subcategories"
               :key="subcategoryOption.id"
               type="button"
-              class="flex items-center gap-2 rounded-xl border px-3 py-3 text-left text-sm transition"
-              :class="subcategory === subcategoryOption.id ?
-                'border-primary bg-primary/5 font-medium text-primary' :
-                'border-default text-toned hover:border-accented'"
-              @click="subcategory = subcategoryOption.id"
+              class="flex items-center gap-2 rounded-xl border border-default px-3 py-3 text-left text-sm text-toned transition hover:border-accented"
+              @click="selectSubcategory(subcategoryOption.id)"
             >
               <UIcon
                 v-if="subcategoryOption.icon"
@@ -774,7 +922,7 @@ watch(subcategory, () => {
               :class="brand === brandOption.value ?
                 'border-primary bg-primary/5 font-medium text-primary' :
                 'border-default text-toned hover:border-accented'"
-              @click="brand = brandOption.value"
+              @click="selectBrand(brandOption.value)"
             >
               {{ brandOption.label }}
             </button>
@@ -782,12 +930,13 @@ watch(subcategory, () => {
 
           <USelectMenu
             v-else
-            v-model="brand"
+            :modelValue="brand"
             :items="brandsItems"
             valueKey="value"
             placeholder="Procurar marca..."
             size="lg"
             class="mt-3 w-full"
+            @update:model-value="selectBrand"
           />
         </div>
       </div>
@@ -899,7 +1048,7 @@ watch(subcategory, () => {
           </div>
 
           <p class="mt-0.5 text-xs text-muted">
-            A primeira foto será a capa do anúncio.
+            A primeira foto é a capa. Toque noutra foto para a tornar capa.
           </p>
 
           <p
@@ -946,13 +1095,19 @@ watch(subcategory, () => {
             :key="`product_image_${index}`"
             class="group relative"
           >
-            <div class="aspect-square overflow-hidden rounded-xl border border-default bg-muted">
+            <button
+              type="button"
+              class="block aspect-square w-full overflow-hidden rounded-xl border bg-muted"
+              :class="index === 0 ? 'border-primary' : 'border-default'"
+              :aria-label="index === 0 ? 'Foto de capa' : 'Tornar capa'"
+              @click="makeCover(index)"
+            >
               <img
                 :src="image.base64"
-                :alt="`Fotos ${index + 1}`"
+                :alt="`Foto ${index + 1}`"
                 class="size-full object-cover"
               >
-            </div>
+            </button>
 
             <button
               type="button"
@@ -968,9 +1123,9 @@ watch(subcategory, () => {
 
             <span
               v-if="index === 0"
-              class="absolute bottom-1.5 left-1.5 rounded-md bg-primary/90 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+              class="pointer-events-none absolute bottom-1.5 left-1.5 rounded-md bg-primary/90 px-1.5 py-0.5 text-[10px] font-semibold text-white"
             >
-              1
+              Capa
             </span>
           </div>
 
@@ -1084,15 +1239,49 @@ watch(subcategory, () => {
         Para publicar, você fará login no próximo passo — o anúncio fica guardado.
       </p>
 
-      <UButton
-        type="button"
-        color="neutral"
-        variant="ghost"
-        size="lg"
-        label="Limpar formulário"
-        block
-        @click="clearFields"
-      />
+      <template v-if="hasDraftContent">
+        <UButton
+          v-if="!isClearConfirmVisible"
+          type="button"
+          color="neutral"
+          variant="ghost"
+          size="lg"
+          label="Limpar formulário"
+          block
+          @click="isClearConfirmVisible = true"
+        />
+
+        <div
+          v-else
+          class="space-y-3 rounded-2xl border border-default bg-default px-5 py-4 text-center"
+        >
+          <p class="text-sm text-toned">
+            Apagar o texto e as fotos deste anúncio?
+          </p>
+
+          <div class="flex gap-2">
+            <UButton
+              type="button"
+              color="error"
+              variant="soft"
+              size="lg"
+              label="Sim, limpar"
+              class="flex-1 justify-center"
+              @click="clearFields"
+            />
+
+            <UButton
+              type="button"
+              color="neutral"
+              variant="soft"
+              size="lg"
+              label="Cancelar"
+              class="flex-1 justify-center"
+              @click="isClearConfirmVisible = false"
+            />
+          </div>
+        </div>
+      </template>
     </form>
 
     <div
