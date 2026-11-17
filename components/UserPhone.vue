@@ -6,6 +6,10 @@ import { useUser } from '~/composables/useUser';
 import { PHONE_REG_EXP } from '~/constants/reg-exps';
 
 
+defineProps<{
+  notice?: string;
+}>();
+
 const { currentUser, updateProfile } = useUser();
 
 const { errors, handleSubmit, setFieldValue } = useForm({
@@ -51,21 +55,29 @@ const saveProfile = handleSubmit.withControlled(async () => {
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default px-5 py-4 space-y-5">
-    <div class="space-y-1">
-      <h2 class="text-xl font-semibold text-highlighted">
-        Adicionar dados de contacto
-      </h2>
-
-      <p class="text-sm text-muted">
-        Os compradores precisam do seu nome e número de telefone antes de você publicar um anúncio.
+  <!-- не form: блок стоит внутри формы публикации, а вложенные формы невалидны -->
+  <div
+    class="space-y-4 rounded-2xl border bg-default p-5"
+    :class="notice ? 'border-error' : 'border-default'"
+    @keydown.enter.prevent="saveProfile"
+  >
+    <div>
+      <p class="text-sm font-semibold text-highlighted">
+        Contacto para os compradores
       </p>
+
+      <p class="mt-0.5 text-xs text-muted">
+        Os compradores precisam do seu nome e telefone para falar consigo. Guarde-os antes de publicar.
+      </p>
+
+      <p
+        v-if="notice"
+        class="mt-2 text-sm text-error"
+        v-text="notice"
+      />
     </div>
 
-    <form
-      class="space-y-4"
-      @submit.prevent="saveProfile"
-    >
+    <div class="space-y-4">
       <UFormField
         label="Nome"
         :error="errors.name"
@@ -110,13 +122,14 @@ const saveProfile = handleSubmit.withControlled(async () => {
       />
 
       <UButton
-        type="submit"
+        type="button"
         color="primary"
         size="lg"
         block
         :loading="isLoading"
         label="Guardar e continuar"
+        @click="saveProfile"
       />
-    </form>
+    </div>
   </div>
 </template>

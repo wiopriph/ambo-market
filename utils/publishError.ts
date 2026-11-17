@@ -14,6 +14,8 @@ type FetchErrorLike = {
   data?: { statusMessage?: string; message?: string };
 };
 
+export const PHONE_REQUIRED_TEXT = 'Adicione o seu telefone para publicar o anúncio.';
+
 const PHONE_REQUIRED = 'Phone number is required to create a post';
 const SESSION_PATTERN = /auth session|jwt/i;
 const PAYLOAD_TOO_LARGE = 413;
@@ -28,7 +30,7 @@ const VALIDATION_TEXTS: Record<string, string> = {
 const MESSAGES = {
   network: 'Sem ligação ao servidor. Verifique a internet e tente novamente.',
   session: 'A sua sessão expirou. Entre novamente para publicar.',
-  phone: 'Adicione o seu telefone para publicar o anúncio.',
+  phone: PHONE_REQUIRED_TEXT,
   validation: 'Verifique os dados do anúncio e tente novamente.',
   tooLarge: 'As fotos são demasiado pesadas. Remova algumas e tente novamente.',
   server: 'Ocorreu um erro do nosso lado. Tente novamente dentro de instantes.',

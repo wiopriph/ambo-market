@@ -9,6 +9,17 @@ export const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 
 export const ACTIVE_POST_STATUSES = [POST_STATUSES.OPEN, POST_STATUSES.HOLD];
 
+export const MAX_POST_PHOTOS = 10;
+
+export function splitByPhotoLimit<T>(selected: T[], currentCount: number): { accepted: T[]; rejectedCount: number } {
+  const freeSlots = Math.max(MAX_POST_PHOTOS - currentCount, 0);
+
+  return {
+    accepted: selected.slice(0, freeSlots),
+    rejectedCount: Math.max(selected.length - freeSlots, 0),
+  };
+}
+
 // crypto.randomUUID нет в старых Android WebView и Safari до 15.4
 export function createUuid(): string {
   if (typeof crypto.randomUUID === 'function') {

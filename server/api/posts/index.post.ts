@@ -7,7 +7,7 @@ import { checkBlocklist } from '~~/server/utils/blocklist';
 import { findExistingPost } from '~~/server/utils/postDuplicates';
 import { getCityById } from '~/constants/cities';
 import { getProductAttributeFields } from '~/constants/productAttributes';
-import { parsePostId } from '~/utils/postDraft';
+import { MAX_POST_PHOTOS, parsePostId } from '~/utils/postDraft';
 
 
 type LocationInput = {
@@ -158,10 +158,10 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  if (images.length > 10) {
+  if (images.length > MAX_POST_PHOTOS) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Máximo de 10 fotos por anúncio',
+      statusMessage: `Máximo de ${MAX_POST_PHOTOS} fotos por anúncio`,
     });
   }
 

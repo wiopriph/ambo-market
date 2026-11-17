@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createUuid, isRepeatOfPost, parsePostId } from '../utils/postDraft';
+import { createUuid, isRepeatOfPost, MAX_POST_PHOTOS, parsePostId, splitByPhotoLimit } from '../utils/postDraft';
 
 
 const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -64,5 +64,24 @@ describe('isRepeatOfPost', () => {
     expect(isRepeatOfPost({ ...post, status: 'closed' }, draft)).toBe(false);
     expect(isRepeatOfPost({ ...post, status: 'removed' }, draft)).toBe(false);
     expect(isRepeatOfPost({ ...post, status: null }, draft)).toBe(false);
+  });
+});
+
+describe('splitByPhotoLimit', () => {
+  const photos = (count: number) => Array.from({ length: count }, (_item, index) => `photo-${index}`);
+
+  it('пропускает всё, пока есть место', () => {
+    expect(splitByPhotoLimit(photos(3), 2)).toEqual({ accepted: photos(3), rejectedCount: 0 });
+  });
+
+  it('берёт только свободные места и считает лишние', () => {
+    const result = splitByPhotoLimit(photos(12), 4);
+
+    expect(result.accepted).toEqual(photos(MAX_POST_PHOTOS - 4));
+    expect(result.rejectedCount).toBe(6);
+  });
+
+  it('при заполненном лимите не берёт ничего', () => {
+    expect(splitByPhotoLimit(photos(2), MAX_POST_PHOTOS)).toEqual({ accepted: [], rejectedCount: 2 });
   });
 });

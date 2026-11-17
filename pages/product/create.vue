@@ -8,13 +8,13 @@ import { useUser } from '~/composables/useUser';
 import { CATEGORIES } from '~/constants/categories';
 import { CITIES } from '~/constants/cities';
 import { getProductAttributeFields } from '~/constants/productAttributes';
-import { createUuid, parsePostId } from '~/utils/postDraft';
-import { getPublishError, type PublishError } from '~/utils/publishError';
+import { createUuid, MAX_POST_PHOTOS, parsePostId, splitByPhotoLimit } from '~/utils/postDraft';
+import { getPublishError, PHONE_REQUIRED_TEXT, type PublishError } from '~/utils/publishError';
 
 
 // страница доступна без логина: авторизация запрашивается на шаге «Публикации»,
 // заполненная форма переживает переход на /auth и обратно через черновик
-const { currentUser, isLoggedIn } = useUser();
+const { currentUser, isLoggedIn, fetchProfile } = useUser();
 
 const needPhoneNumber = computed(() => currentUser.value && !currentUser.value.phone);
 
@@ -287,8 +287,11 @@ watch(
   { deep: true },
 );
 
+const photoLimitNotice = ref('');
+
 const deletePhoto = (index: number) => {
   images.value.splice(index, 1);
+  photoLimitNotice.value = '';
 };
 
 const fileInput = ref<HTMLInputElement | null>(null);
@@ -305,9 +308,25 @@ const handleFileUpload = async (event: Event) => {
 
   if (!input?.files?.length) return;
 
-  const files = Array.from(input.files);
+  // лишние фото отсекаем до сжатия: сервер отклонил бы весь запрос уже после загрузки
+  const { accepted: files, rejectedCount } = splitByPhotoLimit(Array.from(input.files), images.value.length);
 
   input.value = '';
+
+  if (rejectedCount) {
+    const rejectedText = rejectedCount === 1 ?
+      '1 foto não foi adicionada' :
+      `${rejectedCount} fotos não foram adicionadas`;
+
+    photoLimitNotice.value = `Máximo de ${MAX_POST_PHOTOS} fotos por anúncio: ${rejectedText}.`;
+  } else {
+    photoLimitNotice.value = '';
+  }
+
+  if (!files.length) {
+    return;
+  }
+
   isCompressing.value = true;
   compressProgress.value = `0 / ${files.length}`;
 
@@ -400,6 +419,21 @@ const goToLogin = async () => {
   await navigateTo({ name: 'auth', query: { redirect: '/product/create' } });
 };
 
+const phoneBlock = ref<HTMLElement | null>(null);
+const isPhoneNoticeVisible = ref(false);
+
+const showPhoneNotice = async () => {
+  isPhoneNoticeVisible.value = true;
+  await nextTick();
+  phoneBlock.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+watch(needPhoneNumber, (isNeeded) => {
+  if (!isNeeded) {
+    isPhoneNoticeVisible.value = false;
+  }
+});
+
 const RETRY_HINT = 'O anúncio fica guardado aqui. Se já aparecer em "Meus anúncios", não precisa de repetir.';
 
 const isRetryableError = computed(() =>
@@ -448,6 +482,11 @@ const createPost = handleSubmit.withControlled(async () => {
     return navigateTo({ name: 'auth', query: { redirect: '/product/create' } });
   }
 
+  // без телефона сервер откажет: не гоняем фото впустую
+  if (needPhoneNumber.value) {
+    return showPhoneNotice();
+  }
+
   isLoading.value = true;
   publishError.value = null;
 
@@ -488,11 +527,16 @@ const createPost = handleSubmit.withControlled(async () => {
     const failure = getPublishError(error);
 
     if (failure.kind === 'phone') {
-      if (currentUser.value) {
-        currentUser.value = { ...currentUser.value, phone: null };
+      // блок телефона показывается по профилю, а он мог не загрузиться
+      if (!currentUser.value) {
+        await fetchProfile().catch(() => null);
       }
 
-      return;
+      if (currentUser.value) {
+        currentUser.value = { ...currentUser.value, phone: null };
+
+        return showPhoneNotice();
+      }
     }
 
     publishError.value = failure;
@@ -833,19 +877,9 @@ watch(subcategory, () => {
 
       <div
         v-if="step === 3 && needPhoneNumber"
-        class="rounded-2xl border border-default bg-default p-5"
+        ref="phoneBlock"
       >
-        <p class="text-sm font-semibold text-highlighted">
-          Contacto para os compradores
-        </p>
-
-        <p class="mt-0.5 text-xs text-muted">
-          Adicione o seu telefone para os compradores falarem consigo.
-        </p>
-
-        <div class="mt-4">
-          <LazyUserPhone />
-        </div>
+        <LazyUserPhone :notice="isPhoneNoticeVisible ? PHONE_REQUIRED_TEXT : ''" />
       </div>
 
       <div
@@ -853,9 +887,16 @@ watch(subcategory, () => {
         class="rounded-2xl border border-default bg-default p-5 space-y-4"
       >
         <div>
-          <p class="text-sm font-semibold text-highlighted">
-            Fotos
-          </p>
+          <div class="flex items-center justify-between gap-3">
+            <p class="text-sm font-semibold text-highlighted">
+              Fotos
+            </p>
+
+            <span
+              class="text-xs text-muted"
+              v-text="`${images.length}/${MAX_POST_PHOTOS}`"
+            />
+          </div>
 
           <p class="mt-0.5 text-xs text-muted">
             A primeira foto será a capa do anúncio.
@@ -888,6 +929,12 @@ watch(subcategory, () => {
           v-else-if="compressError"
           class="text-sm text-error"
           v-text="compressError"
+        />
+
+        <p
+          v-if="photoLimitNotice"
+          class="text-sm text-error"
+          v-text="photoLimitNotice"
         />
 
         <div
@@ -928,6 +975,7 @@ watch(subcategory, () => {
           </div>
 
           <button
+            v-if="images.length < MAX_POST_PHOTOS"
             type="button"
             class="aspect-square rounded-xl border-2 border-dashed border-default flex flex-col items-center justify-center gap-1 text-muted transition hover:border-primary hover:text-primary"
             @click="loadFile"
@@ -952,7 +1000,7 @@ watch(subcategory, () => {
         />
 
         <p class="text-xs text-muted">
-          Use fotos claras em JPG ou PNG.
+          Até {{ MAX_POST_PHOTOS }} fotos claras em JPG ou PNG.
         </p>
       </div>
 
