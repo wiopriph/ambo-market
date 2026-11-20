@@ -101,9 +101,9 @@ const {
   }),
 });
 
-const { value: category } = useField<string>('category');
-const { value: subcategory } = useField<string>('subcategory');
-const { value: brand } = useField<string>('brand');
+const { value: category, resetField: resetCategory } = useField<string>('category');
+const { value: subcategory, resetField: resetSubcategory } = useField<string>('subcategory');
+const { value: brand, resetField: resetBrand } = useField<string>('brand');
 const { value: productName } = useField<string>('productName');
 const { value: price } = useField<string>('price');
 const { value: description } = useField<string>('description');
@@ -423,6 +423,11 @@ const handleFileUpload = async (event: Event) => {
 
     images.value.push(...done);
 
+    // push не запускает проверку поля: без неё ошибка "добавьте фото" оставалась на экране
+    if (done.length && errors.value.images) {
+      validateField('images');
+    }
+
     if (failed.length) {
       compressError.value = failed.length === 1 ?
         'Uma foto não pôde ser processada. Tente outro ficheiro.' :
@@ -644,18 +649,21 @@ const createPost = handleSubmit.withControlled(async () => {
   }
 }, onInvalidSubmit);
 
+// Сброс через resetField самого поля, а не setFieldValue: после "Continuar" поле
+// помечено как проверенное, и ошибка "обязательное поле" появлялась бы сразу,
+// как только показан список. Отметку о проверке снимает только этот сброс.
 watch(category, () => {
   if (isRestoringDraft) return;
 
-  setFieldValue('subcategory', '', false);
-  setFieldValue('brand', '', false);
+  resetSubcategory({ value: '' });
+  resetBrand({ value: '' });
   setFieldValue('attributes', {}, false);
 });
 
 watch(subcategory, () => {
   if (isRestoringDraft) return;
 
-  setFieldValue('brand', '', false);
+  resetBrand({ value: '' });
   setFieldValue('attributes', {}, false);
 });
 </script>
@@ -810,7 +818,7 @@ watch(subcategory, () => {
               variant="ghost"
               size="xs"
               label="Alterar"
-              @click="category = ''"
+              @click="resetCategory({ value: '' })"
             />
           </div>
 
@@ -870,7 +878,7 @@ watch(subcategory, () => {
               variant="ghost"
               size="xs"
               label="Alterar"
-              @click="subcategory = ''"
+              @click="resetSubcategory({ value: '' })"
             />
           </div>
 
