@@ -111,3 +111,6 @@ backups/
 
 .wrangler
 .claude
+
+# Supabase CLI
+supabase/.temp/

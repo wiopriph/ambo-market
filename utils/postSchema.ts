@@ -1,6 +1,6 @@
-import { formatAttributeValue, getProductAttributeFields } from '../constants/productAttributes';
-import type { AttributeField } from '../constants/productAttributes';
-import { POST_STATUSES } from '../constants/post-statuses';
+import { formatAttributeValue, getProductAttributeFields } from '~/constants/productAttributes';
+import type { AttributeField } from '~/constants/productAttributes';
+import { POST_STATUSES } from '~/constants/post-statuses';
 import { cleanPostText } from './postDescription';
 
 
