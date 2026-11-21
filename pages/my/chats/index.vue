@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useApi } from '~/composables/useApi';
 import { CLICK_CHAT_ITEM } from '~/constants/analytics-events';
+import { getNameInitial } from '~/utils/nameInitial';
 
 
 useHead({ title: 'Mensagens - Ambo Market' });
@@ -69,7 +70,7 @@ const formatTime = (iso: string) => {
         <UAvatar
           :src="chat.peer.avatarUrl || undefined"
           :alt="chat.peer.name || 'Utilizador'"
-          :text="(chat.peer.name || 'U').charAt(0).toUpperCase()"
+          :text="getNameInitial(chat.peer.name)"
           size="lg"
         />
 

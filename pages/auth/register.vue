@@ -31,6 +31,8 @@ useHead({
 });
 
 const route = useRoute();
+
+const loginRoute = computed(() => ({ name: 'auth', query: { redirect: route.query.redirect as string } }));
 const { signUp } = useAuth();
 const { isLoggedIn } = useUser();
 
@@ -224,7 +226,7 @@ const register = handleSubmit.withControlled(async () => {
       <span class="text-muted">Já tem uma conta?</span>
 
       <UButton
-        :to="{ name: 'auth', query: { redirect: route.query.redirect as string } }"
+        :to="loginRoute"
         color="primary"
         variant="link"
         size="sm"

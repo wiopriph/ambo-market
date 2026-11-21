@@ -77,5 +77,7 @@ export function useChatUnread() {
     }, { immediate: true });
   }
 
-  return { count, refresh };
+  const badgeText = computed(() => (count.value > 99 ? '99+' : String(count.value)));
+
+  return { count, badgeText, refresh };
 }

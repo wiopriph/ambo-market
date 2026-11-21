@@ -14,6 +14,8 @@ const props = defineProps<{
   productList?: string[];
 }>();
 
+const productListText = computed(() => (props.productList ?? []).join(', '));
+
 const cityName = computed(() => getCityById(props.cityId)?.name ?? '');
 const categoryName = computed(() => getCategoryName(props.categoryId));
 const everywhere = computed(() => props.cityId === 'all');
@@ -144,8 +146,8 @@ const categoryContent = computed((): CategoryContent => {
         <p>
           O Ambo Market reúne anúncios de particulares e empresas de Luanda, Benguela,
           Huambo, Soyo, Malanje e todas as províncias.<span
-            v-if="productList?.length"
-          > Encontre {{ productList.join(', ') }} e muito mais.</span>
+            v-if="productListText"
+          > Encontre {{ productListText }} e muito mais.</span>
         </p>
       </li>
 

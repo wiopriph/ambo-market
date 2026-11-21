@@ -4,7 +4,7 @@ import { CATEGORIES } from '~/constants/categories';
 import { DEFAULT_FILTERS } from '~/constants/filters';
 import getObjectDifferences from '~/utils/getObjectDifferences';
 import { CITIES } from '~/constants/cities';
-import { getFilterableAttributeFields } from '~/constants/productAttributes';
+import { getAttributeFieldLabel, getFilterableAttributeFields } from '~/constants/productAttributes';
 import { SELECT_BRAND, SELECT_CATEGORY, SELECT_CITY, SELECT_SUBCATEGORY } from '~/constants/analytics-events';
 
 
@@ -308,7 +308,7 @@ const clearAllFilters = () => {
               <UFormField
                 v-for="field in attributeFields"
                 :key="field.key"
-                :label="field.unit ? `${field.label} (${field.unit})` : field.label"
+                :label="getAttributeFieldLabel(field)"
               >
                 <USelect
                   v-if="field.type === 'select'"

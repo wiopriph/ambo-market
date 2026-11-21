@@ -33,11 +33,17 @@ const EMPTY_TEXTS: Record<string, string> = {
   closed: 'Nenhum anúncio vendido.',
 };
 
-const tabs = [
-  { label: 'Todos', status: undefined },
+const TABS = [
+  { label: 'Todos', status: 'all' },
   { label: 'Ativo', status: 'open' },
   { label: 'Vendido', status: 'closed' },
 ];
+
+const tabs = computed(() => TABS.map(tab => ({
+  label: tab.label,
+  to: { name: 'my-ads', query: tab.status === 'all' ? {} : { status: tab.status } },
+  isActive: tab.status === currentStatus.value,
+})));
 
 const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS.all);
 </script>
@@ -63,15 +69,13 @@ const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS
         v-for="tab in tabs"
         :key="tab.label"
         v-slot="{ href, navigate }"
-        :to="{ name: 'my-ads', query: tab.status ? { status: tab.status } : {} }"
+        :to="tab.to"
         custom
       >
         <a
           :href="href"
           class="flex items-center justify-center rounded-lg py-2 text-sm font-medium transition-colors"
-          :class="(tab.status ?? 'all') === currentStatus
-            ? 'bg-default shadow-sm text-highlighted'
-            : 'text-muted hover:text-highlighted'"
+          :class="tab.isActive ? 'bg-default shadow-sm text-highlighted' : 'text-muted hover:text-highlighted'"
           @click="navigate"
         >
           {{ tab.label }}

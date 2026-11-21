@@ -100,7 +100,7 @@ const accountItems = computed(() => [
 const profileName = computed(() => currentUser.value?.name || 'Conta');
 const profileInitial = computed(() => profileName.value.charAt(0).toUpperCase());
 
-const { count: unreadCount } = useChatUnread();
+const { count: unreadCount, badgeText: unreadBadge } = useChatUnread();
 
 // переписка на мобилке полноэкранная - хедер там не нужен
 const isChatDetailPage = computed(() => useRoute().name === 'my-chats-chatId');
@@ -155,7 +155,7 @@ const onAccountClick = () => {
             <span
               v-if="unreadCount"
               class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-inverted"
-              v-text="unreadCount > 99 ? '99+' : unreadCount"
+              v-text="unreadBadge"
             />
           </UButton>
 

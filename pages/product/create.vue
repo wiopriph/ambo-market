@@ -497,6 +497,21 @@ type PublishedPost = {
 // объявления: раньше на медленной сети был виден только сброс формы
 const publishedPost = ref<PublishedPost | null>(null);
 
+const publishedPostShare = computed(() => publishedPost.value && {
+  id: publishedPost.value.id,
+  title: publishedPost.value.title,
+  price: publishedPost.value.rawPrice,
+  cityId: publishedPost.value.cityId,
+  categoryId: publishedPost.value.categoryId,
+  subcategoryId: publishedPost.value.subcategoryId,
+  brandId: publishedPost.value.brandId,
+});
+
+const publishedPostRoute = computed(() => publishedPost.value && {
+  name: 'product-productId',
+  params: { productId: publishedPost.value.id },
+});
+
 const startNewPost = () => {
   publishedPost.value = null;
   window.scrollTo({ top: 0 });
@@ -742,22 +757,15 @@ watch(subcategory, () => {
         </p>
 
         <ProductShareButtons
-          :post="{
-            id: publishedPost.id,
-            title: publishedPost.title,
-            price: publishedPost.rawPrice,
-            cityId: publishedPost.cityId,
-            categoryId: publishedPost.categoryId,
-            subcategoryId: publishedPost.subcategoryId,
-            brandId: publishedPost.brandId,
-          }"
+          v-if="publishedPostShare"
+          :post="publishedPostShare"
           placement="post_publish"
         />
       </div>
 
       <div class="flex gap-2">
         <UButton
-          :to="{ name: 'product-productId', params: { productId: publishedPost.id } }"
+          :to="publishedPostRoute ?? undefined"
           color="neutral"
           variant="ghost"
           label="Ver anúncio"

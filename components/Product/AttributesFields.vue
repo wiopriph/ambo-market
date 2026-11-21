@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AttributeField } from '~/constants/productAttributes';
+import { type AttributeField, getAttributeFieldLabel } from '~/constants/productAttributes';
 
 
 const props = defineProps<{
@@ -32,7 +32,7 @@ const setValue = (key: string, value: unknown) => {
         class="px-5 py-4"
       >
         <UFormField
-          :label="field.unit ? `${field.label} (${field.unit})` : field.label"
+          :label="getAttributeFieldLabel(field)"
           :name="`attributes.${field.key}`"
           :required="field.required"
         >

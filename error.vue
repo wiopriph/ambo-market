@@ -11,6 +11,10 @@ const is404 = computed(() => errorCode.value === 404);
 
 const { openFeedback } = useFeedback();
 
+const description = computed(() => is404.value ?
+  'Esta página não existe, mas pode sempre encontrar o que precisa na página inicial.' :
+  props.error?.message);
+
 useHead({ title: is404.value ? 'Página não encontrada' : (props.error?.message || 'Ocorreu um erro') });
 </script>
 
@@ -26,9 +30,7 @@ useHead({ title: is404.value ? 'Página não encontrada' : (props.error?.message
       </h1>
 
       <p class="mt-2 max-w-sm text-sm text-muted">
-        {{
-          is404 ? 'Esta página não existe, mas pode sempre encontrar o que precisa na página inicial.' : props.error?.message
-        }}
+        {{ description }}
       </p>
 
       <UButton

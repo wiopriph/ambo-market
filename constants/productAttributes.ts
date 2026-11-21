@@ -510,6 +510,11 @@ export function getFilterableAttributeFields(categoryId?: string | null, subcate
     .filter(field => field.type !== 'text');
 }
 
+/** Название поля с единицей измерения: "Quilometragem (km)". */
+export function getAttributeFieldLabel(field: AttributeField): string {
+  return field.unit ? `${field.label} (${field.unit})` : field.label;
+}
+
 export function formatAttributeValue(field: AttributeField, rawValue: unknown): string {
   if (rawValue === undefined || rawValue === null || rawValue === '') {
     return '';

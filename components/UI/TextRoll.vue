@@ -9,6 +9,14 @@ const contentRef = ref<HTMLElement | null>(null);
 const isExpanded = ref(props.expandOnMount);
 const isOverflowing = ref(false);
 
+const heightClass = computed(() => {
+  if (isExpanded.value) {
+    return 'max-h-none';
+  }
+
+  return isOverflowing.value ? 'max-h-[300px]' : '';
+});
+
 onMounted(() => {
   if (contentRef.value) {
     isOverflowing.value = contentRef.value.scrollHeight > 300;
@@ -21,7 +29,7 @@ onMounted(() => {
     <div
       ref="contentRef"
       class="overflow-hidden transition-[max-height] duration-300"
-      :class="isExpanded ? 'max-h-none' : isOverflowing ? 'max-h-[300px]' : ''"
+      :class="heightClass"
     >
       <slot />
     </div>

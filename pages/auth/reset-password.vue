@@ -24,6 +24,8 @@ const { updateUser } = useAuth();
 
 const isCheckingToken = ref(true);
 const isTokenInvalid = ref(false);
+const heading = computed(() =>
+  isTokenInvalid.value ? 'O link é inválido ou expirou' : 'Definir uma nova palavra-passe');
 
 const isLoading = ref(false);
 const backendError = ref('');
@@ -114,7 +116,7 @@ const goToLogin = () => {
   >
     <div class="rounded-2xl border border-default bg-default px-5 py-4">
       <h1 class="text-lg font-bold text-highlighted">
-        {{ isTokenInvalid ? 'O link é inválido ou expirou' : 'Definir uma nova palavra-passe' }}
+        {{ heading }}
       </h1>
 
       <p

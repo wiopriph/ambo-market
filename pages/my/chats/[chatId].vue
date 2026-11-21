@@ -6,6 +6,7 @@ import { useUser } from '~/composables/useUser';
 import type { ChatMessage } from '~/types/chat';
 import { getApiErrorMessage, getApiErrorStatus } from '~/utils/apiError';
 import { getPostCardRoute } from '~/utils/getPostRoute';
+import { getNameInitial } from '~/utils/nameInitial';
 
 
 useHead({ title: 'Conversa - Ambo Market' });
@@ -29,6 +30,7 @@ if (error.value || !data.value) {
 }
 
 const peer = computed(() => data.value!.peer);
+const peerInitial = computed(() => getNameInitial(peer.value.name));
 const post = computed(() => data.value!.post);
 
 const messages = ref<ChatMessage[]>([...data.value.messages]);
@@ -152,7 +154,7 @@ const formatTime = (iso: string) =>
       <UAvatar
         :src="peer.avatarUrl || undefined"
         :alt="peer.name || 'Utilizador'"
-        :text="(peer.name || 'U').charAt(0).toUpperCase()"
+        :text="peerInitial"
       />
 
       <div class="min-w-0 flex-1">

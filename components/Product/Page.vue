@@ -392,6 +392,10 @@ const recommendedPostsList = computed(() => {
     .slice(0, RELATED_BLOCK_SIZE);
 });
 
+const sellerProfileRoute = computed(() => seller.value?.id ?
+  { name: 'user-userId-status', params: { userId: seller.value.id } } :
+  undefined);
+
 // ссылка на профиль нужна, только если у продавца есть объявления сверх показанных
 const sellerMorePostsLabel = computed(() => {
   const activeCount = seller.value?.activePostsCount ?? 0;
@@ -399,6 +403,8 @@ const sellerMorePostsLabel = computed(() => {
 
   return otherPostsCount > sellerPostsList.value.length ? `Ver todos (${otherPostsCount})` : '';
 });
+
+const sellerMorePostsRoute = computed(() => sellerMorePostsLabel.value ? sellerProfileRoute.value : undefined);
 
 const onSellerPostClick = (sellerPost: PostCard) => {
   pushEvent(CLICK_SELLER_POST, { 'product_id': sellerPost.id, 'source_product_id': postId.value });
@@ -679,6 +685,8 @@ const isClosePostModalVisible = ref(false);
 
 const isReportModalVisible = ref(false);
 const isReported = ref(false);
+const reportLabel = computed(() =>
+  isReported.value ? 'Denunciado — obrigado' : 'Algo suspeito? Denuncie o anúncio');
 
 onMounted(() => {
   isReported.value = !!localStorage.getItem(`reported:${postId.value}`);
@@ -1016,7 +1024,7 @@ const closePost = () => {
               <UUser
                 :name="seller.name ?? undefined"
                 :avatar="sellerAvatar"
-                :to="{ name: 'user-userId-status', params: { userId: seller.id } }"
+                :to="sellerProfileRoute"
                 size="lg"
               >
                 <template
@@ -1163,7 +1171,7 @@ const closePost = () => {
                 class="size-3.5"
               />
 
-              <span v-text="isReported ? 'Denunciado — obrigado' : 'Algo suspeito? Denuncie o anúncio'" />
+              <span v-text="reportLabel" />
             </button>
           </div>
         </aside>
@@ -1272,7 +1280,7 @@ const closePost = () => {
     <ProductRelatedGrid
       title="Mais anúncios deste vendedor"
       :posts="sellerPostsList"
-      :moreTo="sellerMorePostsLabel && seller ? { name: 'user-userId-status', params: { userId: seller.id } } : undefined"
+      :moreTo="sellerMorePostsRoute"
       :moreLabel="sellerMorePostsLabel"
       @select="onSellerPostClick"
       @more="onSellerAllPostsClick"

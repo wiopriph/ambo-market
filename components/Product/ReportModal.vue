@@ -28,6 +28,7 @@ const isOpen = ref(true);
 
 const reason = ref<ReportReason | null>(null);
 const comment = ref('');
+const commentLabel = computed(() => (reason.value === 'other' ? 'Detalhes' : 'Detalhes (opcional)'));
 const honeypot = ref('');
 
 const isLoading = ref(false);
@@ -143,7 +144,7 @@ const submit = async () => {
           />
 
           <UFormField
-            :label="reason === 'other' ? 'Detalhes' : 'Detalhes (opcional)'"
+            :label="commentLabel"
           >
             <UTextarea
               v-model="comment"

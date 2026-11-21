@@ -28,12 +28,20 @@ const getPageLink = (pageNumber: number) => ({
   query: { ...route.query, page: pageNumber > 1 ? pageNumber : undefined },
 });
 
+const hasPrevPage = computed(() => props.page > 1);
+const hasNextPage = computed(() => props.page < pageCount.value);
+
+const firstPageLink = computed(() => (hasPrevPage.value ? getPageLink(1) : undefined));
+const prevPageLink = computed(() => (hasPrevPage.value ? getPageLink(props.page - 1) : undefined));
+const nextPageLink = computed(() => (hasNextPage.value ? getPageLink(props.page + 1) : undefined));
+const lastPageLink = computed(() => (hasNextPage.value ? getPageLink(pageCount.value) : undefined));
+
 const getPageUrl = (pageNumber: number) => buildCanonicalUrl(config.public.appBaseUrl, route.path, pageNumber);
 
 useHead({
   link: computed(() => [
-    ...(props.page > 1 ? [{ key: 'pagination-prev', rel: 'prev', href: getPageUrl(props.page - 1) }] : []),
-    ...(props.page < pageCount.value ? [{ key: 'pagination-next', rel: 'next', href: getPageUrl(props.page + 1) }] : []),
+    ...(hasPrevPage.value ? [{ key: 'pagination-prev', rel: 'prev', href: getPageUrl(props.page - 1) }] : []),
+    ...(hasNextPage.value ? [{ key: 'pagination-next', rel: 'next', href: getPageUrl(props.page + 1) }] : []),
   ]),
 });
 </script>
@@ -54,7 +62,7 @@ useHead({
         variant="outline"
         :size="size"
         :icon="appConfig.ui.icons.chevronDoubleLeft"
-        :to="page > 1 ? getPageLink(1) : undefined"
+        :to="firstPageLink"
         aria-label="Primeira página"
       />
     </template>
@@ -65,7 +73,7 @@ useHead({
         variant="outline"
         :size="size"
         :icon="appConfig.ui.icons.chevronLeft"
-        :to="page > 1 ? getPageLink(page - 1) : undefined"
+        :to="prevPageLink"
         aria-label="Página anterior"
       />
     </template>
@@ -89,7 +97,7 @@ useHead({
         variant="outline"
         :size="size"
         :icon="appConfig.ui.icons.chevronRight"
-        :to="page < pageCount ? getPageLink(page + 1) : undefined"
+        :to="nextPageLink"
         aria-label="Página seguinte"
       />
     </template>
@@ -100,7 +108,7 @@ useHead({
         variant="outline"
         :size="size"
         :icon="appConfig.ui.icons.chevronDoubleRight"
-        :to="page < pageCount ? getPageLink(pageCount) : undefined"
+        :to="lastPageLink"
         aria-label="Última página"
       />
     </template>

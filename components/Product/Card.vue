@@ -50,6 +50,9 @@ const { isFavorite, toggleFavorite } = useFavorites();
 
 const isProductFavorite = computed(() => isFavorite(props.product?.id));
 
+const favoriteLabel = computed(() =>
+  isProductFavorite.value ? 'Remover dos favoritos' : 'Adicionar aos favoritos');
+
 const onFavoriteClick = () => {
   pushEvent(CLICK_CARD_FAVORITE, { 'product_id': props.product?.id });
   toggleFavorite(props.product?.id);
@@ -81,7 +84,7 @@ const onFavoriteClick = () => {
       <button
         type="button"
         class="absolute right-2.5 top-2.5 z-10 flex size-8 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm transition hover:bg-black/60"
-        :aria-label="isProductFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
+        :aria-label="favoriteLabel"
         @click.prevent.stop="onFavoriteClick"
       >
         <UIcon

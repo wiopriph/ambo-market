@@ -14,7 +14,7 @@ import {
 const route = useRoute();
 const { pushEvent } = useAnalyticsEvent();
 const { isLoggedIn } = useUser();
-const { count: unreadCount } = useChatUnread();
+const { count: unreadCount, badgeText: unreadBadge } = useChatUnread();
 
 // у страницы товара свой закреплённый блок контактов, а переписка
 // на мобилке полноэкранная - навигацию там не показываем
@@ -47,6 +47,10 @@ const profileTab = computed(() => isLoggedIn.value ?
 
 const isActive = (name: string) => String(route.name ?? '').startsWith(name);
 
+// у объявлений, избранного и чатов свои вкладки: профиль подсвечивается на остальных /my
+const isProfileTabActive = computed(() =>
+  isActive('my') && !isActive('my-ads') && !isActive('my-favorites') && !isActive('my-chats'));
+
 const onProfileClick = () => {
   pushEvent(profileTab.value.event);
   navigateTo(profileTab.value.to);
@@ -75,7 +79,7 @@ const onProfileClick = () => {
             <span
               v-if="unreadCount"
               class="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-inverted"
-              v-text="unreadCount > 99 ? '99+' : unreadCount"
+              v-text="unreadBadge"
             />
           </span>
 
@@ -127,7 +131,7 @@ const onProfileClick = () => {
         <button
           type="button"
           class="flex flex-col items-center justify-center gap-0.5"
-          :class="isActive('my') && !isActive('my-ads') && !isActive('my-favorites') && !isActive('my-chats') ? 'text-primary' : 'text-muted'"
+          :class="isProfileTabActive ? 'text-primary' : 'text-muted'"
           @click="onProfileClick"
         >
           <UIcon

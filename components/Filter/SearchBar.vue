@@ -105,6 +105,11 @@ const searchPlaceholder = computed(() =>
 
 const isFilterOpen = ref(false);
 const isCityOpen = ref(false);
+
+const selectCity = (newCityId: string) => {
+  setCity(newCityId);
+  isCityOpen.value = false;
+};
 </script>
 
 <template>
@@ -152,7 +157,7 @@ const isCityOpen = ref(false);
             class="flex w-full items-center px-3 py-2 text-sm transition hover:bg-elevated"
             :class="city.value === cityId ? 'text-primary font-medium' : 'text-highlighted'"
             type="button"
-            @click="setCity(city.value); isCityOpen = false"
+            @click="selectCity(city.value)"
           >
             {{ city.label }}
           </button>
