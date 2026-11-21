@@ -1,11 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '../constants/categories';
+import { CATEGORY_SEO } from '../constants/seoCategoryMeta';
+import { SUBCATEGORY_SEO } from '../constants/seoSubcategoryMeta';
 
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf-8');
 
-// SEO-карты лежат внутри страниц, поэтому проверяем их как текст
+// SEO-карта объявления лежит внутри компонента, поэтому проверяем её как текст
 const getMapBlock = (source: string, marker: string) => {
   const start = source.indexOf(marker);
 
@@ -17,16 +19,16 @@ const getValues = (block: string, field: string) =>
 
 describe('названия категорий берутся из справочника', () => {
   it('h1 страниц категорий строится из {name}', () => {
-    const block = getMapBlock(read('pages/[cityId]/[categoryId]/index.vue'), 'const CATEGORY_SEO');
-    const headings = getValues(block, 'h1');
+    const headings = Object.values(CATEGORY_SEO).flatMap(seo => [seo.city.h1, seo.everywhere.h1]);
 
     expect(headings).toHaveLength(CATEGORIES.length * 2);
     expect(headings.filter(heading => !heading.includes('{name}'))).toEqual([]);
   });
 
   it('h1 страниц подкатегорий строится из {name}', () => {
-    const block = getMapBlock(read('pages/[cityId]/[categoryId]/[subcategoryId]/index.vue'), 'const SUBCATEGORY_SEO');
-    const headings = getValues(block, 'h1');
+    const headings = Object.values(SUBCATEGORY_SEO)
+      .flatMap(subcategories => Object.values(subcategories))
+      .flatMap(seo => [seo.city.h1, seo.everywhere.h1]);
     const subcategoriesCount = CATEGORIES.reduce((total, category) => total + (category.subcategories?.length ?? 0), 0);
 
     expect(headings).toHaveLength(subcategoriesCount * 2);
