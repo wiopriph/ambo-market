@@ -237,14 +237,6 @@ useHead({
                 </p>
 
                 <p>
-                  Caso decida verificar a sua conta através da funcionalidade "Ambo Market Verificado", iremos também
-                  tratar uma cópia do seu Bilhete de Identidade com todas as informações nele contidas (incluindo o
-                  número do BI, data de nascimento, nacionalidade e género). Utilizamos medidas robustas para manter
-                  esta informação segura e prevenir acções fraudulentas ou maliciosas, como roubo de identidade,
-                  burlas de phishing, fraudes de não entrega e de pagamento.
-                </p>
-
-                <p>
                   Se estiver a efectuar um test drive e/ou a adquirir um automóvel através da Ambo Market Cars,
                   iremos tratar dados adicionais, incluindo os detalhes da sua carta de condução.
                 </p>
@@ -488,32 +480,6 @@ useHead({
 
             <tr>
               <td>
-                Verificação
-              </td>
-
-              <td>
-                <ul>
-                  <li>
-                    Dados de Identificação
-                  </li>
-
-                  <li>
-                    Dados de Contacto
-                  </li>
-                </ul>
-              </td>
-
-              <td>
-                Para verificar a sua conta através do "Ambo Market Verificado", caso opte por fazê-lo.
-              </td>
-
-              <td>
-                Necessidade Contratual
-              </td>
-            </tr>
-
-            <tr>
-              <td>
                 Operação dos nossos serviços
               </td>
 
@@ -715,8 +681,8 @@ useHead({
 
                 <p>
                   Ao publicar um anúncio ou submeter uma avaliação/classificação na nossa Plataforma, essa informação
-                  e quaisquer Dados Pessoais associados ao seu perfil de conta (incluindo o seu nome de utilizador,
-                  fotografia de perfil e estatuto de Verificado na Ambo Market) serão publicamente acessíveis a, e
+                  e quaisquer Dados Pessoais associados ao seu perfil de conta (incluindo o seu nome de utilizador
+                  e fotografia de perfil) serão publicamente acessíveis a, e
                   poderão ser copiados e partilhados externamente por, todos os outros utilizadores da nossa
                   Plataforma. Tais informações podem também aparecer nos resultados de motores de busca de terceiros
                   (por exemplo, resultados do Google). Por favor, certifique-se de que está confortável com a

@@ -40,7 +40,7 @@ const props = defineProps<{
 
       <li>
         <p class="font-medium text-highlighted">
-          Vendedores Verificados em {{ city }}
+          Vendedores Locais em {{ city }}
         </p>
 
         <p>

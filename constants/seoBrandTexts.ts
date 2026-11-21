@@ -32,7 +32,7 @@ export const BRAND_SEO_TEXTS: Record<string, Record<string, (loc: string) => Bra
     }),
     mitsubishi: loc => ({
       intro: `Compre ou venda Mitsubishi em ${loc} no Ambo Market. L200, Pajero, Outlander, ASX e Montero Sport — pick-ups e 4x4 robustos para o terreno angolano, novos e usados, em kwanza (AOA).`,
-      body: `A Mitsubishi construiu a sua fama em Angola nas estradas difíceis: a L200 é uma das pick-ups mais duras do mercado e o Pajero atravessa qualquer província. São carros pensados para trabalho, agricultura e mineração, com tracção 4x4 de verdade e mecânica que aguenta anos. Em ${loc}, encontre o seu Mitsubishi verificado com fotos reais.`,
+      body: `A Mitsubishi construiu a sua fama em Angola nas estradas difíceis: a L200 é uma das pick-ups mais duras do mercado e o Pajero atravessa qualquer província. São carros pensados para trabalho, agricultura e mineração, com tracção 4x4 de verdade e mecânica que aguenta anos. Em ${loc}, encontre o seu Mitsubishi com fotos reais.`,
       cta: `Publique a sua L200 ou Pajero gratuitamente em ${loc} — compradores de 4x4 procuram todos os dias no Ambo Market!`,
     }),
     chevrolet: loc => ({
@@ -57,7 +57,7 @@ export const BRAND_SEO_TEXTS: Record<string, Record<string, (loc: string) => Bra
     }),
     mercedes: loc => ({
       intro: `Encontre Mercedes-Benz em ${loc} no Ambo Market. Classe C, Classe E, GLE, GLC, Classe G e Sprinter — luxo alemão novo e usado, com fotos reais e preços em kwanza (AOA).`,
-      body: `A Mercedes-Benz é o símbolo de estatuto nas ruas de ${loc}: o Classe C e o Classe E dominam o segmento executivo, o GLE une luxo e altura ao solo, e o lendário Classe G não tem rival em presença. Para negócio, a Sprinter é referência no transporte. Compre com histórico verificado e negocie directamente com o vendedor.`,
+      body: `A Mercedes-Benz é o símbolo de estatuto nas ruas de ${loc}: o Classe C e o Classe E dominam o segmento executivo, o GLE une luxo e altura ao solo, e o lendário Classe G não tem rival em presença. Para negócio, a Sprinter é referência no transporte. Peça o histórico do carro e negoceie diretamente com o vendedor.`,
       cta: `Venda o seu Mercedes-Benz gratuitamente em ${loc} — compradores premium procuram no Ambo Market todos os dias!`,
     }),
     volkswagen: loc => ({

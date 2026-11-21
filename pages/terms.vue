@@ -313,8 +313,7 @@ useHead({
         <p>
           <strong>Privacidade.</strong>
 
-          Todas as informações que fornecer para criar uma Conta (incluindo todas as informações que fornecer para
-          obter o estatuto de "Verificado") serão utilizadas em conformidade com a nossa <span><a
+          Todas as informações que fornecer para criar uma Conta serão utilizadas em conformidade com a nossa <span><a
             href="/privacy/"
             target="_blank"
             rel="noreferrer"
