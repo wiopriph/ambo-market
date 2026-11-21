@@ -151,7 +151,7 @@ const fallbackImage = '/blog-placeholder.webp';
 const carouselSlides = computed(() => productImages.value.map((url, index) => ({
   url,
   index,
-  alt: `${post.value?.title || 'Fotos'} ${index + 1}`,
+  alt: post.value?.title ? `${post.value.title} — foto ${index + 1}` : `Foto ${index + 1}`,
 })));
 const hasGalleryImages = computed(() => carouselSlides.value.length > 0);
 
