@@ -479,6 +479,12 @@ type PublishedPost = {
   price: string;
   cityName: string;
   image: string;
+  // для ссылки на объявление в кнопках шеринга
+  rawPrice: string;
+  cityId: string;
+  categoryId: string;
+  subcategoryId: string;
+  brandId: string;
 };
 
 // экран успеха живёт на этой же странице и не зависит от загрузки страницы
@@ -620,6 +626,11 @@ const createPost = handleSubmit.withControlled(async () => {
       price: String(formatCurrency(price.value)),
       cityName: citiesItems.value.find(city => city.value === cityId.value)?.label ?? '',
       image: images.value[0].base64,
+      rawPrice: price.value,
+      cityId: cityId.value,
+      categoryId: category.value,
+      subcategoryId: subcategory.value,
+      brandId: brand.value,
     };
 
     pushEvent(PUBLISH_POST_SUCCESS, { 'category_id': category.value, 'photos_count': images.value.length });
@@ -716,11 +727,30 @@ watch(subcategory, () => {
         </div>
       </div>
 
-      <div class="flex flex-col gap-2 sm:flex-row">
+      <div class="space-y-2">
+        <p class="text-sm text-muted">
+          Partilhe o anúncio para vender mais depressa.
+        </p>
+
+        <ProductShareButtons
+          :post="{
+            id: publishedPost.id,
+            title: publishedPost.title,
+            price: publishedPost.rawPrice,
+            cityId: publishedPost.cityId,
+            categoryId: publishedPost.categoryId,
+            subcategoryId: publishedPost.subcategoryId,
+            brandId: publishedPost.brandId,
+          }"
+          placement="post_publish"
+        />
+      </div>
+
+      <div class="flex gap-2">
         <UButton
           :to="{ name: 'product-productId', params: { productId: publishedPost.id } }"
-          color="primary"
-          size="lg"
+          color="neutral"
+          variant="ghost"
           label="Ver anúncio"
           class="flex-1 justify-center"
         />
@@ -728,8 +758,7 @@ watch(subcategory, () => {
         <UButton
           type="button"
           color="neutral"
-          variant="soft"
-          size="lg"
+          variant="ghost"
           icon="i-lucide-plus"
           label="Publicar outro"
           class="flex-1 justify-center"
