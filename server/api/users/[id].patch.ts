@@ -1,38 +1,19 @@
-import { createError, defineEventHandler, readBody } from 'h3';
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
-import { type ImageInput, uploadProfileImage } from '~~/server/utils/images';
-import { PHONE_REG_EXP } from '~/constants/reg-exps';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
 import { checkBlocklist } from '~~/server/utils/blocklist';
+import { uploadProfileImage } from '~~/server/utils/images';
+import { banUser } from '~~/server/utils/moderation';
+import { mapRowToUserProfile, PROFILE_COLUMNS } from '~~/server/utils/profiles';
 import { sendTelegramMessage } from '~~/server/utils/telegram';
+import { PHONE_REG_EXP } from '~/constants/reg-exps';
+import type { TablesUpdate } from '~/types/database.types';
+import type { ProfileUpdateInput, UserProfile } from '~/types/user';
 
 
-type DbProfile = {
-  id: string;
-  display_name: string | null;
-  avatar_url: string | null;
-  phone: string | null;
-  email: string | null;
-  created_at: string | null;
-  updated_at: string | null;
-};
-
-type ProfileUpdateInput = {
-  display_name?: string | null;
-  phone?: string | null;
-  email?: string | null;
-  image?: ImageInput | null;
-};
-
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async (event): Promise<UserProfile> => {
   const userId = event.context.params?.id as string;
   const client = serverSupabaseServiceRole(event);
-  // serverSupabaseUser бросает «Auth session missing!» вместо null для гостя —
-  // ловим, чтобы отдать честный 401, а не 500
-  const currentUser = await serverSupabaseUser(event).catch(() => null);
-
-  if (!currentUser) {
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' });
-  }
+  const currentUser = await requireUser(event);
 
   if (currentUser.id !== userId) {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' });
@@ -40,7 +21,7 @@ export default defineEventHandler(async (event) => {
 
   const body = await readBody<ProfileUpdateInput>(event);
 
-  const updateData: Partial<DbProfile> & { updated_at?: string } = {};
+  const updateData: TablesUpdate<'profiles'> = {};
 
   if (body.display_name !== undefined) {
     updateData['display_name'] = body.display_name?.trim() || null;
@@ -55,11 +36,11 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, statusMessage: 'Número de telefone inválido' });
     }
 
-    // попытка привязать заблокированный номер = спамерский аккаунт.
+    // попытка привязать заблокированный номер = спамерский аккаунт
     const blocked = await checkBlocklist(client, { phone: normalizedPhone });
 
     if (blocked) {
-      await client.auth.admin.updateUserById(userId, { 'ban_duration': '876000h' });
+      await banUser(client, userId);
 
       await sendTelegramMessage([
         '🤖 Автобан: попытка привязать заблокированный номер',
@@ -69,19 +50,16 @@ export default defineEventHandler(async (event) => {
 
       const { data: current } = await client
         .from('profiles')
-        .select('id, display_name, avatar_url, email, phone, created_at')
+        .select(PROFILE_COLUMNS)
         .eq('id', userId)
         .single();
 
-      // ответ неотличим от успешного — но без сохранения номера
-      return {
-        id: current?.id ?? userId,
-        name: current?.display_name ?? null,
-        creationTime: current?.created_at ?? null,
-        photoURL: current?.avatar_url ?? null,
-        email: current?.email ?? null,
-        phone: current?.phone ?? null,
-      };
+      if (!current) {
+        throw createError({ statusCode: 500, statusMessage: 'Error while updating profile' });
+      }
+
+      // ответ неотличим от успешного, но номер не сохранён
+      return mapRowToUserProfile(current, { isSelf: true });
     }
 
     updateData.phone = normalizedPhone;
@@ -92,7 +70,7 @@ export default defineEventHandler(async (event) => {
   }
 
   if (body.image) {
-    updateData['avatar_url'] = await uploadProfileImage(client as any, body.image, userId, {
+    updateData['avatar_url'] = await uploadProfileImage(client, body.image, userId, {
       bucketName: 'media',
     });
   }
@@ -103,22 +81,12 @@ export default defineEventHandler(async (event) => {
     .from('profiles')
     .update(updateData)
     .eq('id', userId)
-    .select('id, display_name, avatar_url, email, phone, created_at')
+    .select(PROFILE_COLUMNS)
     .single();
 
   if (error || !data) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Error while updating profile',
-    });
+    throw createError({ statusCode: 500, statusMessage: 'Error while updating profile' });
   }
 
-  return {
-    id: data.id,
-    name: data.display_name ?? null,
-    creationTime: data.created_at ?? null,
-    photoURL: data.avatar_url ?? null,
-    email: data.email ?? null,
-    phone: data.phone ?? null,
-  };
+  return mapRowToUserProfile(data, { isSelf: true });
 });

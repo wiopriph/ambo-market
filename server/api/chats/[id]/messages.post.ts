@@ -1,17 +1,16 @@
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
 import { getChatForUser } from '~~/server/utils/chats';
 import { checkBlocklist } from '~~/server/utils/blocklist';
+import { banUser, blockPhone } from '~~/server/utils/moderation';
 import { checkRateLimit } from '~~/server/utils/rateLimit';
 import { sendTelegramMessage } from '~~/server/utils/telegram';
+import type { ChatMessage } from '~/types/chat';
 
 
 /** Отправить сообщение в диалог. */
-export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event).catch(() => null);
-
-  if (!user) {
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' });
-  }
+export default defineEventHandler(async (event): Promise<ChatMessage> => {
+  const user = await requireUser(event);
 
   if (!checkRateLimit(`chat-message:${user.id}`, 30, 60 * 1000)) {
     throw createError({ statusCode: 429, statusMessage: 'Muitas mensagens. Aguarde um pouco.' });
@@ -32,7 +31,7 @@ export default defineEventHandler(async (event) => {
   const blockMatch = await checkBlocklist(client, { text });
 
   if (blockMatch?.kind === 'phone') {
-    await client.auth.admin.updateUserById(user.id, { 'ban_duration': '876000h' });
+    await banUser(client, user.id);
 
     const { data: profile } = await client
       .from('profiles')
@@ -40,14 +39,7 @@ export default defineEventHandler(async (event) => {
       .eq('id', user.id)
       .maybeSingle();
 
-    if (profile?.phone) {
-      await client
-        .from('blocklist')
-        .upsert(
-          { kind: 'phone', value: profile.phone.replace(/\D/g, ''), note: 'auto: mensagem com número bloqueado' },
-          { onConflict: 'kind,value' },
-        );
-    }
+    await blockPhone(client, profile?.phone, 'auto: mensagem com número bloqueado');
 
     await sendTelegramMessage([
       '🤖 Автобан: сообщение в чате с заблокированным номером (не доставлено)',

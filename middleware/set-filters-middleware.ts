@@ -1,4 +1,4 @@
-import { DEFAULT_FILTERS } from '~/composables/usePosts/constants';
+import { DEFAULT_FILTERS } from '~/constants/filters';
 import { usePosts } from '~/composables/usePosts';
 
 

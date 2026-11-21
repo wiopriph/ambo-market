@@ -1,4 +1,5 @@
-import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseClient } from '#supabase/server';
+import { getOptionalUser } from '~~/server/utils/auth';
 import { checkRateLimit } from '~~/server/utils/rateLimit';
 
 
@@ -6,7 +7,7 @@ const FEEDBACK_TYPES = ['idea', 'bug', 'complaint', 'other'] as const;
 
 type FeedbackType = typeof FEEDBACK_TYPES[number];
 
-const isType = (v: unknown): v is FeedbackType => FEEDBACK_TYPES.includes(v as FeedbackType);
+const isType = (value: unknown): value is FeedbackType => FEEDBACK_TYPES.includes(value as FeedbackType);
 
 export default defineEventHandler(async (event) => {
   const body = await readBody<{
@@ -39,7 +40,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 429, statusMessage: 'Muitas mensagens. Tente novamente mais tarde.' });
   }
 
-  const user = await serverSupabaseUser(event).catch(() => null);
+  const user = await getOptionalUser(event);
   const client = await serverSupabaseClient(event);
 
   const { error } = await client.from('feedback').insert({
@@ -49,7 +50,7 @@ export default defineEventHandler(async (event) => {
     'page_url': (body?.pageUrl ?? '').slice(0, 500) || null,
     'user_id': user?.id ?? null,
     'user_agent': getHeader(event, 'user-agent')?.slice(0, 500) ?? null,
-  } as never);
+  });
 
   if (error) {
     throw createError({ statusCode: 500, statusMessage: error.message });

@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import type { Post } from '~/composables/usePosts/types';
+import { useApi } from '~/composables/useApi';
+import { useFavorites } from '~/composables/useFavorites';
 
 
 useHead({ title: 'Favoritos - Ambo Market' });
 
 const { favoriteIds } = useFavorites();
 
-// useFetch пробрасывает cookie сессии при SSR — страница приходит сразу с данными
-const { data, status, refresh } = await useFetch<{ posts: Post[]; resultsCount: number }>(
-  '/api/favorites',
-);
+const api = useApi();
+
+const { data, status, refresh } = await useAsyncData('my-favorites', () => api.favorites.list());
 
 const posts = computed(() => data.value?.posts ?? []);
 const isLoading = computed(() => status.value === 'pending');

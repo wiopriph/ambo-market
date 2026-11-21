@@ -1,20 +1,14 @@
-import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseClient } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
+import { isUuid } from '~/utils/uuid';
 
 
 export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event);
-
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'You must be logged in',
-    });
-  }
-
+  const user = await requireUser(event);
   const postId = event.context.params!.postId as string;
 
-  if (!postId) {
-    throw createError({ statusCode: 400, statusMessage: 'Post id is required' });
+  if (!isUuid(postId)) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid post id' });
   }
 
   const client = await serverSupabaseClient(event);

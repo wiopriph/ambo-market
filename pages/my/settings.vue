@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate';
 import { object, string } from 'yup';
-import { type ProfileImageInput, type ProfileUpdateInput, useUser } from '~/composables/useUser';
+import { useUser } from '~/composables/useUser';
+import type { ImageInput } from '~/types/post';
+import type { ProfileUpdateInput } from '~/types/user';
+import { getApiErrorMessage } from '~/utils/apiError';
 import { PHONE_REG_EXP } from '~/constants/reg-exps';
 
 
@@ -35,14 +38,18 @@ const { value: phone } = useField<string>('phone');
 const photoFile = ref<File | null>(null);
 const photoInputRef = ref<HTMLInputElement | null>(null);
 const photoPreviewUrl = ref('');
-const uploadedPhoto = ref<ProfileImageInput | null>(null);
+const uploadedPhoto = ref<ImageInput | null>(null);
 
 const formatPhone = (value: string) => {
   let digits = value.replace(/\D/g, '');
 
-  if (!digits) return '';
+  if (!digits) {
+    return '';
+  }
 
-  if (digits.startsWith('244')) digits = digits.slice(3);
+  if (digits.startsWith('244')) {
+    digits = digits.slice(3);
+  }
 
   digits = digits.slice(0, 9);
 
@@ -54,16 +61,18 @@ const formatPhone = (value: string) => {
 const { compressOne } = useImageCompression();
 
 // аватар жмём на клиенте до 360px - сервер больше не перекодирует
-const fileToImage = (file: File): Promise<ProfileImageInput> => compressOne(file, 'avatar');
+const fileToImage = (file: File): Promise<ImageInput> => compressOne(file, 'avatar');
 
 watch(
   currentUser,
   (user) => {
-    if (!user) return;
+    if (!user) {
+      return;
+    }
 
     setFieldValue('name', user.name ?? '');
     setFieldValue('phone', formatPhone(user.phone ?? ''));
-    photoPreviewUrl.value = user.photoURL ?? '';
+    photoPreviewUrl.value = user.avatarUrl ?? '';
   },
   { immediate: true },
 );
@@ -71,13 +80,15 @@ watch(
 watch(phone, (value) => {
   const formattedPhone = formatPhone(value);
 
-  if (formattedPhone !== value) phone.value = formattedPhone;
+  if (formattedPhone !== value) {
+    phone.value = formattedPhone;
+  }
 });
 
 watch(photoFile, async (file) => {
   if (!file) {
     uploadedPhoto.value = null;
-    photoPreviewUrl.value = currentUser.value?.photoURL ?? '';
+    photoPreviewUrl.value = currentUser.value?.avatarUrl ?? '';
 
     return;
   }
@@ -94,7 +105,9 @@ const selectPhoto = (event: Event) => {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
 
-  if (!file) return;
+  if (!file) {
+    return;
+  }
 
   photoFile.value = file;
   input.value = '';
@@ -104,7 +117,9 @@ const isLoading = ref(false);
 const backendError = ref('');
 
 const saveSettings = handleSubmit.withControlled(async () => {
-  if (isLoading.value) return;
+  if (isLoading.value) {
+    return;
+  }
 
   isLoading.value = true;
   backendError.value = '';
@@ -115,12 +130,14 @@ const saveSettings = handleSubmit.withControlled(async () => {
       phone: phone.value.replace(/\s+/g, ''),
     };
 
-    if (uploadedPhoto.value) payload.image = uploadedPhoto.value;
+    if (uploadedPhoto.value) {
+      payload.image = uploadedPhoto.value;
+    }
 
     await updateProfile(payload);
     photoFile.value = null;
-  } catch (error: any) {
-    backendError.value = error?.data?.statusMessage || error?.statusMessage || 'Não foi possível guardar. Tente novamente.';
+  } catch (error) {
+    backendError.value = getApiErrorMessage(error, 'Não foi possível guardar. Tente novamente.');
   } finally {
     isLoading.value = false;
   }

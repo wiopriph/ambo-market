@@ -4,9 +4,11 @@ import type { RouteLocationRaw } from 'vue-router';
 import { setResponseHeader, setResponseStatus } from 'h3';
 import formatCurrency from '~/utils/formatCurrency';
 import { POST_STATUSES } from '~/constants/post-statuses';
-import type { Post as ProductPost, ProductApiResponse, User } from '~/types/product';
+import type { PostCard, PostSeller } from '~/types/post';
 import { formatFullDate } from '~/utils/formatDate';
+import { useApi } from '~/composables/useApi';
 import { useUser } from '~/composables/useUser';
+import { getApiErrorMessage, getApiErrorStatus } from '~/utils/apiError';
 import { getPostRoute } from '~/utils/getPostRoute';
 import { buildPostDescription } from '~/utils/postDescription';
 import { buildPostSchema } from '~/utils/postSchema';
@@ -49,16 +51,17 @@ const { pushEvent } = useAnalyticsEvent();
 const route = useRoute();
 const runtimeConfig = useRuntimeConfig();
 const toast = useToast();
+const api = useApi();
 
 const postId = computed(() => `${route.params.productId}`);
 
-const { data: product, error } = await useAsyncData<ProductApiResponse>(
+const { data: product, error } = await useAsyncData(
   () => `post-${route.params.productId}`,
   async () => {
     try {
-      return await $fetch<ProductApiResponse>(`/api/posts/${postId.value}`);
-    } catch (error) {
-      const isNotFound = error?.statusCode === 404 || error?.message === 'Post not found';
+      return await api.posts.getById(postId.value);
+    } catch (fetchError) {
+      const isNotFound = getApiErrorStatus(fetchError) === 404;
 
       throw createError({
         statusCode: isNotFound ? 404 : 500,
@@ -79,33 +82,21 @@ const RELATED_BLOCK_SIZE = 4;
 // похожих берём с запасом: из них убираются объявления, уже показанные в блоке продавца
 const RECOMMENDED_FETCH_LIMIT = RELATED_BLOCK_SIZE * 2;
 
-const { data: recommendedPosts } = await useAsyncData<ProductPost[]>(
+const { data: recommendedPosts } = await useAsyncData(
   () => `recommendedPosts-${route.params.productId}`,
-  async () => {
-    const response = await $fetch<{
-      posts: ProductPost[]
-    }>(`/api/posts/${postId.value}/recommended`, { params: { limit: RECOMMENDED_FETCH_LIMIT } });
-
-    return response?.posts || [];
-  },
+  async () => (await api.posts.getRecommended(postId.value, RECOMMENDED_FETCH_LIMIT)).posts,
   { watch: [() => route.params] },
 );
 
-const { data: sellerPosts } = await useAsyncData<ProductPost[]>(
+const { data: sellerPosts } = await useAsyncData(
   () => `sellerPosts-${route.params.productId}`,
-  async () => {
-    const response = await $fetch<{
-      posts: ProductPost[]
-    }>(`/api/posts/${postId.value}/seller-posts`, { params: { limit: RELATED_BLOCK_SIZE } });
-
-    return response?.posts || [];
-  },
+  async () => (await api.posts.getSellerPosts(postId.value, RELATED_BLOCK_SIZE)).posts,
   { watch: [() => route.params] },
 );
 
 const seller = computed({
   get: () => product.value?.user,
-  set: (value: User) => {
+  set: (value: PostSeller) => {
     if (product.value && product.value?.user) {
       product.value.user = value;
     }
@@ -257,12 +248,14 @@ const attributeDetails = computed(() => {
 const productDetails = computed(() => attributeDetails.value.filter(item => item.value));
 
 const sellerMemberSince = computed(() =>
-  seller.value?.creationTime ? `Membro desde ${formatFullDate(seller.value.creationTime, 'pt')}` : '');
+  seller.value?.createdAt ? `Membro desde ${formatFullDate(seller.value.createdAt, 'pt')}` : '');
 
 const sellerActivePosts = computed(() => {
   const activeCount = seller.value?.activePostsCount ?? 0;
 
-  if (!activeCount) return '';
+  if (!activeCount) {
+    return '';
+  }
 
   return activeCount === 1 ? '1 anúncio ativo' : `${activeCount} anúncios ativos`;
 });
@@ -270,8 +263,8 @@ const sellerActivePosts = computed(() => {
 const hasSellerMeta = computed(() => !!sellerMemberSince.value || !!sellerActivePosts.value);
 
 const sellerAvatar = computed(() => ({
-  src: seller.value?.photoURL,
-  alt: seller.value?.name,
+  src: seller.value?.avatarUrl ?? undefined,
+  alt: seller.value?.name ?? undefined,
   text: seller.value?.name?.slice(0, 2).toUpperCase(),
 }));
 
@@ -283,18 +276,20 @@ const isContactLoading = ref(false);
 const hasContact = computed(() => seller.value?.hasContact ?? false);
 
 const showContact = async () => {
-  if (isContactLoading.value || revealedPhone.value) return;
+  if (isContactLoading.value || revealedPhone.value) {
+    return;
+  }
 
   isContactLoading.value = true;
 
   try {
-    const { phone } = await $fetch<{ phone: string }>(`/api/posts/${postId.value}/contact`);
+    const { phone } = await api.posts.getContact(postId.value);
 
     revealedPhone.value = phone;
     pushEvent(VIEW_CONTACT, { 'product_id': postId.value });
-  } catch (error: any) {
+  } catch (contactError) {
     toast.add({
-      title: error?.statusMessage || 'Não foi possível obter o contacto',
+      title: getApiErrorMessage(contactError, 'Não foi possível obter o contacto'),
       color: 'error',
       icon: 'i-lucide-circle-alert',
     });
@@ -308,7 +303,9 @@ const phoneLink = computed(() => revealedPhone.value ? `tel:${revealedPhone.valu
 const whatsappLink = computed(() => {
   const phone = revealedPhone.value?.replace(/\D/g, '');
 
-  if (!phone) return undefined;
+  if (!phone) {
+    return undefined;
+  }
 
   const text = encodeURIComponent(
     `Olá! Vi o seu anúncio "${post.value?.title ?? ''}" no Ambo Market e tenho interesse.`,
@@ -331,10 +328,6 @@ const isPostUnavailable = computed(() => !isPostOpen.value);
 const statusLabel = computed(() => {
   if (post.value?.status === POST_STATUSES.CLOSED) {
     return 'Fechado';
-  }
-
-  if (post.value?.status === 'archived') {
-    return 'Arquivado';
   }
 
   if (post.value?.status === POST_STATUSES.HOLD) {
@@ -378,6 +371,17 @@ const copyShareLink = async () => {
   });
 };
 
+const shareMenuItems = computed(() => [[
+  { label: 'WhatsApp', icon: 'i-simple-icons-whatsapp', to: `https://wa.me/?text=${encodedShareText.value}`, target: '_blank' },
+  {
+    label: 'Facebook',
+    icon: 'i-simple-icons-facebook',
+    to: `https://www.facebook.com/sharer/sharer.php?u=${encodedShareUrl.value}`,
+    target: '_blank',
+  },
+  { label: 'Copiar link', icon: 'i-lucide-link', onSelect: copyShareLink },
+]]);
+
 const sellerPostsList = computed(() => sellerPosts.value ?? []);
 
 const recommendedPostsList = computed(() => {
@@ -396,7 +400,7 @@ const sellerMorePostsLabel = computed(() => {
   return otherPostsCount > sellerPostsList.value.length ? `Ver todos (${otherPostsCount})` : '';
 });
 
-const onSellerPostClick = (sellerPost: ProductPost) => {
+const onSellerPostClick = (sellerPost: PostCard) => {
   pushEvent(CLICK_SELLER_POST, { 'product_id': sellerPost.id, 'source_product_id': postId.value });
 };
 
@@ -609,11 +613,11 @@ const postSchema = computed(() => (post.value ?
     categoryName: postCategoryName.value,
     subcategoryName: postSubcategoryName.value,
     brandName: brandId.value ? postBrandName.value : undefined,
-    cityName: postCityName.value,
+    cityName: postCityName.value ?? undefined,
     seller: seller.value ?
       {
-        id: seller.value.id,
-        name: seller.value.name,
+        id: seller.value.id ?? undefined,
+        name: seller.value.name ?? undefined,
         url: absoluteUrl({ name: 'user-userId-status', params: { userId: seller.value.id } }),
       } :
       undefined,
@@ -635,8 +639,7 @@ if (import.meta.client) {
     () => post.value?.id,
     (id) => {
       if (id && !isOwnerUser.value) {
-        $fetch(`/api/posts/${id}/view`, { method: 'POST' }).catch(() => {
-        });
+        api.posts.trackView(id).catch(() => {});
       }
     },
     { immediate: true },
@@ -660,15 +663,12 @@ const openChat = async () => {
   isChatLoading.value = true;
 
   try {
-    const { id } = await $fetch<{ id: string }>('/api/chats', {
-      method: 'POST',
-      body: { postId: postId.value },
-    });
+    const { id } = await api.chats.open(postId.value);
 
     await navigateTo({ name: 'my-chats-chatId', params: { chatId: id } });
-  } catch (error: any) {
+  } catch (chatError) {
     toast.add({
-      title: error?.data?.statusMessage || 'Não foi possível iniciar a conversa',
+      title: getApiErrorMessage(chatError, 'Não foi possível iniciar a conversa'),
       color: 'error',
     });
   } finally {
@@ -769,7 +769,7 @@ const closePost = () => {
               >
                 <img
                   :src="fallbackImage"
-                  :alt="post.title"
+                  :alt="post.title ?? ''"
                   class="h-full w-full object-cover"
                 >
               </div>
@@ -837,11 +837,7 @@ const closePost = () => {
               />
 
               <UDropdownMenu
-                :items="[[
-                  { label: 'WhatsApp', icon: 'i-simple-icons-whatsapp', to: `https://wa.me/?text=${encodedShareText}`, target: '_blank' },
-                  { label: 'Facebook', icon: 'i-simple-icons-facebook', to: `https://www.facebook.com/sharer/sharer.php?u=${encodedShareUrl}`, target: '_blank' },
-                  { label: 'Copiar link', icon: 'i-lucide-link', onSelect: copyShareLink },
-                ]]"
+                :items="shareMenuItems"
               >
                 <UButton
                   icon="i-lucide-share-2"
@@ -972,11 +968,7 @@ const closePost = () => {
               />
 
               <UDropdownMenu
-                :items="[[
-                  { label: 'WhatsApp', icon: 'i-simple-icons-whatsapp', to: `https://wa.me/?text=${encodedShareText}`, target: '_blank' },
-                  { label: 'Facebook', icon: 'i-simple-icons-facebook', to: `https://www.facebook.com/sharer/sharer.php?u=${encodedShareUrl}`, target: '_blank' },
-                  { label: 'Copiar link', icon: 'i-lucide-link', onSelect: copyShareLink },
-                ]]"
+                :items="shareMenuItems"
               >
                 <UButton
                   icon="i-lucide-share-2"
@@ -1033,7 +1025,7 @@ const closePost = () => {
           <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
             <div class="px-5 py-4">
               <UUser
-                :name="seller.name"
+                :name="seller.name ?? undefined"
                 :avatar="sellerAvatar"
                 :to="{ name: 'user-userId-status', params: { userId: seller.id } }"
                 size="lg"
@@ -1310,12 +1302,11 @@ const closePost = () => {
       class="rounded-2xl border border-default bg-default px-5 py-4"
     >
       <SeoProductText
-        :productTitle="post.title"
+        :productTitle="post.title ?? ''"
         :category="postCategoryName"
         :price="formattedPrice"
-        :city="postCityName"
-        :seller="seller?.name"
-        :productList="[]"
+        :city="postCityName ?? ''"
+        :seller="seller?.name ?? ''"
       />
     </div>
   </div>

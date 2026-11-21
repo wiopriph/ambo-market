@@ -1,13 +1,10 @@
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
 
 
 /** Непрочитанные сообщения во всех моих диалогах. */
 export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event).catch(() => null);
-
-  if (!user) {
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' });
-  }
+  const user = await requireUser(event);
 
   const client = serverSupabaseServiceRole(event);
 

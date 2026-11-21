@@ -1,24 +1,31 @@
 <script setup lang="ts">
+import { useApi } from '~/composables/useApi';
 import { useUser } from '~/composables/useUser';
+import { getApiErrorStatus } from '~/utils/apiError';
 import { formatFullDate } from '~/utils/formatDate';
 
 
 const route = useRoute();
+const api = useApi();
+
+const userId = computed(() => String(route.params.userId));
 
 const { data: user, error: userError } = await useAsyncData(
-  () => `user-${route.params.userId}`,
+  () => `user-${userId.value}`,
   async () => {
     try {
-      return await $fetch<any>(`/api/users/${route.params.userId}`);
-    } catch (error_: any) {
-      if (error_?.statusCode === 404 || error_?.message === 'User not found') {
-        throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true });
-      }
+      return await api.users.getById(userId.value);
+    } catch (fetchError) {
+      const isNotFound = getApiErrorStatus(fetchError) === 404;
 
-      throw createError({ statusCode: 500, statusMessage: 'Failed to load user data', fatal: true });
+      throw createError({
+        statusCode: isNotFound ? 404 : 500,
+        statusMessage: isNotFound ? 'Not found' : 'Failed to load user data',
+        fatal: true,
+      });
     }
   },
-  { watch: [() => route.params.userId] },
+  { watch: [userId] },
 );
 
 if (userError?.value) {
@@ -26,25 +33,25 @@ if (userError?.value) {
 }
 
 const { data: allPosts } = await useAsyncData(
-  () => `user-posts-all-${route.params.userId}`,
-  () => $fetch<any[]>(`/api/users/${route.params.userId}/posts`),
-  { watch: [() => route.params.userId] },
+  () => `user-posts-all-${userId.value}`,
+  () => api.users.getPosts(userId.value),
+  { watch: [userId] },
 );
 
 const { uid } = useUser();
 
-const isCurrentUser = computed(() => !!uid.value && uid.value === route.params.userId);
+const isCurrentUser = computed(() => !!uid.value && uid.value === userId.value);
 
-const userName = computed(() => user.value?.name || `User_${String(route.params.userId).slice(0, 4)}`);
+const userName = computed(() => user.value?.name || `User_${userId.value.slice(0, 4)}`);
 
 const userAvatar = computed(() => ({
-  src: user.value?.photoURL,
+  src: user.value?.avatarUrl ?? undefined,
   alt: userName.value,
   text: userName.value.slice(0, 2).toUpperCase(),
 }));
 
-const memberSince = computed(() => user.value?.creationTime ?
-  formatFullDate(user.value.creationTime, 'pt') :
+const memberSince = computed(() => user.value?.createdAt ?
+  formatFullDate(user.value.createdAt, 'pt') :
   '');
 
 const stats = computed(() => {
@@ -52,8 +59,8 @@ const stats = computed(() => {
 
   return {
     total: list.length,
-    active: list.filter((p: any) => p.status === 'open').length,
-    sold: list.filter((p: any) => p.status === 'closed').length,
+    active: list.filter(post => post.status === 'open').length,
+    sold: list.filter(post => post.status === 'closed').length,
   };
 });
 
@@ -71,10 +78,10 @@ useHead({
     { key: 'twitter:title', property: 'twitter:title', content: title.value },
     { key: 'twitter:description', property: 'twitter:description', content: description.value },
     // без фото og:image не ставим — сработает глобальный дефолт из plugins/seo.ts
-    ...(user.value?.photoURL ?
+    ...(user.value?.avatarUrl ?
       [
-        { key: 'og:image', property: 'og:image', content: user.value.photoURL },
-        { key: 'twitter:image', property: 'twitter:image', content: user.value.photoURL },
+        { key: 'og:image', property: 'og:image', content: user.value.avatarUrl },
+        { key: 'twitter:image', property: 'twitter:image', content: user.value.avatarUrl },
       ] :
       []),
   ],
@@ -83,12 +90,12 @@ useHead({
     innerHTML: JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
-      dateCreated: user.value?.creationTime,
+      dateCreated: user.value?.createdAt,
       mainEntity: {
         '@type': 'Person',
-        identifier: route.params.userId,
+        identifier: userId.value,
         name: userName.value,
-        image: user.value?.photoURL,
+        image: user.value?.avatarUrl,
       },
     }),
   }],

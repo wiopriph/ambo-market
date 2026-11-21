@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { getOptionalUser } from '~~/server/utils/auth';
+import { getBaseUrl } from '~~/server/utils/baseUrl';
 import { checkRateLimit } from '~~/server/utils/rateLimit';
 import { moderationKeyboard, sendTelegramMessage } from '~~/server/utils/telegram';
 import { isUuid } from '~/utils/uuid';
@@ -9,7 +11,7 @@ const REPORT_REASONS = ['fraud', 'prohibited', 'spam', 'misleading', 'other'] as
 
 type ReportReason = typeof REPORT_REASONS[number];
 
-const isReason = (v: unknown): v is ReportReason => REPORT_REASONS.includes(v as ReportReason);
+const isReason = (value: unknown): value is ReportReason => REPORT_REASONS.includes(value as ReportReason);
 
 const REASON_LABELS: Record<ReportReason, string> = {
   fraud: 'Мошенничество',
@@ -56,7 +58,7 @@ export default defineEventHandler(async (event) => {
 
   const config = useRuntimeConfig();
   const client = serverSupabaseServiceRole(event);
-  const user = await serverSupabaseUser(event).catch(() => null);
+  const user = await getOptionalUser(event);
 
   const ipHash = createHash('sha256')
     .update(`${ip}:${config.supabase.serviceKey}`)
@@ -114,7 +116,7 @@ export default defineEventHandler(async (event) => {
     (reports ?? []).map(report => report.reporter_id ?? report.reporter_ip_hash),
   ).size;
 
-  let autoHeld = false;
+  let isAutoHeld = false;
 
   if (uniqueReporters >= AUTO_HOLD_THRESHOLD && post.status === 'open') {
     const { error: holdError } = await client
@@ -122,19 +124,17 @@ export default defineEventHandler(async (event) => {
       .update({ status: 'hold', 'updated_at': new Date().toISOString() })
       .eq('id', postId);
 
-    autoHeld = !holdError;
+    isAutoHeld = !holdError;
   }
-
-  const baseUrl = (config.public.appBaseUrl || 'https://ambo.market').replace(/\/$/, '');
 
   await sendTelegramMessage(
     [
-      autoHeld ? '🚫 [AUTO-HOLD] Пост снят по жалобам' : '🚩 Новая жалоба',
+      isAutoHeld ? '🚫 [AUTO-HOLD] Пост снят по жалобам' : '🚩 Новая жалоба',
       `Объявление: ${post.title ?? postId}`,
       `Причина: ${REASON_LABELS[body.reason]}`,
       comment ? `Детали: ${comment.slice(0, 300)}` : null,
       `Уникальных жалоб: ${uniqueReporters}`,
-      `${baseUrl}/product/${postId}`,
+      `${getBaseUrl()}/product/${postId}`,
     ].filter(Boolean).join('\n'),
     moderationKeyboard(postId),
   );

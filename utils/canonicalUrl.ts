@@ -1,4 +1,5 @@
-const DEFAULT_BASE_URL = 'https://ambo.market';
+import { resolveBaseUrl } from './baseUrl';
+
 
 /**
  * Канонический адрес страницы: без хвостового слэша, `/all` как дубль главной
@@ -6,7 +7,7 @@ const DEFAULT_BASE_URL = 'https://ambo.market';
  * Одна функция для canonical и для rel="prev"/"next", чтобы адреса совпадали.
  */
 export function buildCanonicalUrl(baseUrl: string | undefined, routePath: string, page?: number): string {
-  const base = (baseUrl || DEFAULT_BASE_URL).replace(/\/$/, '');
+  const base = resolveBaseUrl(baseUrl);
   const trimmedPath = routePath !== '/' ? routePath.replace(/\/$/, '') : '/';
   const path = trimmedPath === '/all' ? '/' : trimmedPath;
   const pageSuffix = Number.isInteger(page) && Number(page) > 1 ? `?page=${page}` : '';

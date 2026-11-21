@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useApi } from '~/composables/useApi';
+
+
 definePageMeta({
   middleware: defineNuxtRouteMiddleware((to) => {
     const { status } = to.params;
@@ -12,13 +15,14 @@ definePageMeta({
 });
 
 const route = useRoute();
+const api = useApi();
 
 const userId = computed(() => route.params.userId as string);
 const currentStatus = computed(() => route.params.status as string || 'all');
 
 const { data: posts } = await useAsyncData(
   () => `posts-${userId.value}-${currentStatus.value}`,
-  () => $fetch(`/api/users/${userId.value}/posts`, { params: { status: route.params.status } }),
+  () => api.users.getPosts(userId.value, route.params.status ? String(route.params.status) : undefined),
   { watch: [() => route.params] },
 );
 
@@ -61,7 +65,7 @@ const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS
     </div>
 
     <ProductList
-      :list="posts as any"
+      :list="posts ?? []"
       :emptyText="emptyText"
     />
   </div>

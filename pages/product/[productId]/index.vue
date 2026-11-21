@@ -1,35 +1,26 @@
 <script setup lang="ts">
-import type { Post } from '~/composables/usePosts/types';
-import { getPostRoute } from '~/utils/getPostRoute';
+import { useApi } from '~/composables/useApi';
+import { getApiErrorStatus } from '~/utils/apiError';
+import { getPostCardRoute } from '~/utils/getPostRoute';
 
 
 useHead({ meta: [{ key: 'robots', name: 'robots', content: 'noindex, nofollow' }] });
 
+// короткая ссылка /product/:id (уведомления модерации, шеринг) ведёт на канонический адрес
 definePageMeta({
   middleware: defineNuxtRouteMiddleware(async (to) => {
+    const api = useApi();
+
     try {
-      const { post } = await $fetch<{ post: Post }>(`/api/posts/${to.params.productId}`);
+      const { post } = await api.posts.getById(String(to.params.productId));
 
-      const route = getPostRoute({
-        productId: post?.id,
-        brandId: post?.brandId,
-        subcategoryId: post?.subcategoryId,
-        categoryId: post?.categoryId,
-        cityId: post.location?.cityId ?? 'all',
-      });
-
-      return navigateTo(route, { redirectCode: 301 });
+      return navigateTo(getPostCardRoute(post), { redirectCode: 301 });
     } catch (error) {
-      if (error?.statusCode === 404 || error?.message === 'Post not found') {
-        throw createError({
-          statusCode: 404,
-          statusMessage: 'Product data not found',
-        });
-      }
+      const isNotFound = getApiErrorStatus(error) === 404;
 
       throw createError({
-        statusCode: 500,
-        statusMessage: 'Failed to load product data',
+        statusCode: isNotFound ? 404 : 500,
+        statusMessage: isNotFound ? 'Product data not found' : 'Failed to load product data',
       });
     }
   }),

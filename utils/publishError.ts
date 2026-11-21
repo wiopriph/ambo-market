@@ -1,17 +1,11 @@
+import { getApiErrorMessage, getApiErrorStatus } from './apiError';
+
+
 export type PublishErrorKind = 'network' | 'session' | 'phone' | 'validation' | 'server';
 
 export type PublishError = {
   kind: PublishErrorKind;
   message: string;
-};
-
-type FetchErrorLike = {
-  statusCode?: number;
-  status?: number;
-  response?: { status?: number };
-  statusMessage?: string;
-  message?: string;
-  data?: { statusMessage?: string; message?: string };
 };
 
 export const PHONE_REQUIRED_TEXT = 'Adicione o seu telefone para publicar o anúncio.';
@@ -36,15 +30,9 @@ const MESSAGES = {
   server: 'Ocorreu um erro do nosso lado. Tente novamente dentro de instantes.',
 };
 
-// текст берём из тела ответа: в HTTP/2 statusText всегда пустой
-function getServerMessage(error: FetchErrorLike): string {
-  return error.data?.statusMessage || error.data?.message || error.statusMessage || '';
-}
-
 export function getPublishError(rawError: unknown): PublishError {
-  const error = (rawError ?? {}) as FetchErrorLike;
-  const status = error.statusCode ?? error.status ?? error.response?.status;
-  const serverMessage = getServerMessage(error);
+  const status = getApiErrorStatus(rawError);
+  const serverMessage = getApiErrorMessage(rawError);
 
   if (!status) {
     return { kind: 'network', message: MESSAGES.network };

@@ -5,7 +5,6 @@ const props = defineProps<{
   price: string | number;
   city: string;
   seller: string;
-  productList?: string[];
 }>();
 </script>
 
@@ -34,7 +33,6 @@ const props = defineProps<{
         <p>
           Negocie diretamente com o vendedor e obtenha o melhor preço. Sem lojas intermediárias, sem margens
           inflacionadas — o preço que vê é o preço negociado entre comprador e vendedor.
-          <span v-if="productList?.length > 1"> Veja também: {{ productList.join(', ') }}.</span>
         </p>
       </li>
 

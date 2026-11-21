@@ -172,7 +172,7 @@ const onAccountClick = () => {
               @click="onAccountClick"
             >
               <UAvatar
-                :src="currentUser.photoURL || undefined"
+                :src="currentUser.avatarUrl || undefined"
                 :alt="profileName"
                 :text="profileInitial"
                 size="md"

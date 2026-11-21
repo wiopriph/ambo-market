@@ -7,7 +7,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3
 // и категорией считается повторной отправкой, а не новым объявлением
 export const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 
-export const ACTIVE_POST_STATUSES = [POST_STATUSES.OPEN, POST_STATUSES.HOLD];
+export const ACTIVE_POST_STATUSES: string[] = [POST_STATUSES.OPEN, POST_STATUSES.HOLD];
 
 export const MAX_POST_PHOTOS = 10;
 

@@ -1,14 +1,13 @@
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
 import { getChatForUser } from '~~/server/utils/chats';
+import { mapRowToPostCard, POST_CARD_COLUMNS } from '~~/server/utils/posts';
+import type { ChatDetail } from '~/types/chat';
 
 
 /** Диалог целиком: собеседник, объявление, сообщения (старые -> новые). */
-export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event).catch(() => null);
-
-  if (!user) {
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' });
-  }
+export default defineEventHandler(async (event): Promise<ChatDetail> => {
+  const user = await requireUser(event);
 
   const client = serverSupabaseServiceRole(event);
   const chat = await getChatForUser(client, event.context.params!.id as string, user.id);
@@ -24,7 +23,7 @@ export default defineEventHandler(async (event) => {
     chat.post_id ?
       client
         .from('posts')
-        .select('id, title, preview, price, status, category_id, subcategory_id, brand_id, location_city')
+        .select(POST_CARD_COLUMNS)
         .eq('id', chat.post_id)
         .maybeSingle() :
       Promise.resolve({ data: null }),
@@ -45,9 +44,9 @@ export default defineEventHandler(async (event) => {
     peer: {
       id: peerId,
       name: peer?.display_name ?? null,
-      photoURL: peer?.avatar_url ?? null,
+      avatarUrl: peer?.avatar_url ?? null,
     },
-    post,
+    post: post ? mapRowToPostCard(post) : null,
     messages: (messages ?? []).map(message => ({
       id: message.id,
       body: message.body,

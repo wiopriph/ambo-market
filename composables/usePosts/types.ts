@@ -19,37 +19,3 @@ export interface InitializeFilters {
   attrs: Record<string, string>;
 }
 
-
-export interface FetchPostsParams {
-  categoryId: string;
-  subcategoryId: string;
-  brandId: string;
-  cityId: string;
-  minPrice: number | string;
-  maxPrice: number | string;
-  search: string;
-  page: number;
-  limit: number;
-  [attrParam: `attr_${string}`]: string;
-}
-
-export interface Post {
-  id: string;
-  createdAt: number;
-  preview: string;
-  images: string[];
-  price: number;
-  description: string;
-  location: Location;
-  title: string;
-  categoryId: string;
-  subcategoryId: string;
-  brandId?: string;
-  status: string;
-}
-
-export interface PostsResponse {
-  posts: Post[];
-  resultsCount: number;
-  page: number;
-}

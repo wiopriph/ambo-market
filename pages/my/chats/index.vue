@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useApi } from '~/composables/useApi';
 import { CLICK_CHAT_ITEM } from '~/constants/analytics-events';
 
 
@@ -6,17 +7,9 @@ useHead({ title: 'Mensagens - Ambo Market' });
 
 const { pushEvent } = useAnalyticsEvent();
 
-type ChatListItem = {
-  id: string;
-  createdAt: string;
-  lastMessageAt: string | null;
-  peer: { id: string | null; name: string | null; photoURL: string | null };
-  post: { id: string; title: string | null; preview: string | null; price: number | null; status: string } | null;
-  lastMessage: { body: string; createdAt: string; isMine: boolean } | null;
-  unreadCount: number;
-};
+const api = useApi();
 
-const { data, status } = await useFetch<{ chats: ChatListItem[] }>('/api/chats');
+const { data, status } = await useAsyncData('my-chats', () => api.chats.list());
 
 const chats = computed(() => data.value?.chats ?? []);
 const isLoading = computed(() => status.value === 'pending');
@@ -24,9 +17,9 @@ const isLoading = computed(() => status.value === 'pending');
 const formatTime = (iso: string) => {
   const date = new Date(iso);
   const now = new Date();
-  const sameDay = date.toDateString() === now.toDateString();
+  const isSameDay = date.toDateString() === now.toDateString();
 
-  return sameDay ?
+  return isSameDay ?
     date.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) :
     date.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
 };
@@ -74,7 +67,7 @@ const formatTime = (iso: string) => {
         @click="pushEvent(CLICK_CHAT_ITEM, { 'chat_id': chat.id })"
       >
         <UAvatar
-          :src="chat.peer.photoURL || undefined"
+          :src="chat.peer.avatarUrl || undefined"
           :alt="chat.peer.name || 'Utilizador'"
           :text="(chat.peer.name || 'U').charAt(0).toUpperCase()"
           size="lg"

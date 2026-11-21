@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router';
-import type { Post as ProductPost } from '~/types/product';
+import type { PostCard } from '~/types/post';
 import formatCurrency from '~/utils/formatCurrency';
-import { getPostRoute } from '~/utils/getPostRoute';
+import { getPostCardRoute } from '~/utils/getPostRoute';
 
 
 withDefaults(defineProps<{
   title: string;
-  posts: ProductPost[];
+  posts: PostCard[];
   /** ссылка "все объявления" справа от заголовка */
   moreTo?: RouteLocationRaw;
   moreLabel?: string;
@@ -17,17 +17,11 @@ withDefaults(defineProps<{
 });
 
 const emit = defineEmits<{
-  select: [post: ProductPost];
+  select: [post: PostCard];
   more: [];
 }>();
 
-const getPostTo = (product: ProductPost) => getPostRoute({
-  cityId: product.location?.cityId ?? 'all',
-  categoryId: product.categoryId,
-  subcategoryId: product.subcategoryId,
-  brandId: product.brandId,
-  productId: product.id,
-});
+const getPostTo = (product: PostCard) => getPostCardRoute(product);
 </script>
 
 <template>
@@ -60,7 +54,7 @@ const getPostTo = (product: ProductPost) => getPostRoute({
           <img
             v-if="relatedPost.preview"
             :src="relatedPost.preview"
-            :alt="relatedPost.title"
+            :alt="relatedPost.title ?? ''"
             class="size-full object-cover transition group-hover:scale-105"
             loading="lazy"
           >

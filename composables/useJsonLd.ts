@@ -1,4 +1,5 @@
 import type { RouteLocationRaw } from 'vue-router';
+import { resolveBaseUrl } from '~/utils/baseUrl';
 import { getPostRoute } from '~/utils/getPostRoute';
 
 
@@ -26,7 +27,7 @@ export function useJsonLd() {
   const router = useRouter();
   const config = useRuntimeConfig();
 
-  const base = (config.public.appBaseUrl || 'https://ambo.market').replace(/\/$/, '');
+  const base = resolveBaseUrl(config.public.appBaseUrl);
 
   const absoluteUrl = (to: RouteLocationRaw) => `${base}${router.resolve(to).path}`;
 

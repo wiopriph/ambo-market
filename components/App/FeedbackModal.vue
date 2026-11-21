@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { useApi } from '~/composables/useApi';
 import { useFeedback, type FeedbackType } from '~/composables/useFeedback';
+import { getApiErrorMessage } from '~/utils/apiError';
 
 
 const { isOpen, initialType, closeFeedback } = useFeedback();
 const route = useRoute();
+const api = useApi();
 
 const TYPE_OPTIONS: { value: FeedbackType; label: string }[] = [
   { value: 'idea', label: 'Sugestão' },
@@ -30,12 +33,16 @@ const resetForm = () => {
   errorMessage.value = '';
 };
 
-watch(isOpen, (open) => {
-  if (open) resetForm();
+watch(isOpen, (isNowOpen) => {
+  if (isNowOpen) {
+    resetForm();
+  }
 });
 
 const submit = async () => {
-  if (isLoading.value) return;
+  if (isLoading.value) {
+    return;
+  }
 
   if (message.value.trim().length < 5) {
     errorMessage.value = 'Escreva pelo menos algumas palavras.';
@@ -47,20 +54,17 @@ const submit = async () => {
   errorMessage.value = '';
 
   try {
-    await $fetch('/api/feedback', {
-      method: 'POST',
-      body: {
-        message: message.value,
-        contact: contact.value,
-        type: type.value,
-        pageUrl: route.fullPath,
-        honeypot: honeypot.value,
-      },
+    await api.feedback.send({
+      message: message.value,
+      contact: contact.value,
+      type: type.value,
+      pageUrl: route.fullPath,
+      honeypot: honeypot.value,
     });
 
     isSent.value = true;
-  } catch (error: any) {
-    errorMessage.value = error?.statusMessage || 'Não foi possível enviar. Tente novamente.';
+  } catch (error) {
+    errorMessage.value = getApiErrorMessage(error, 'Não foi possível enviar. Tente novamente.');
   } finally {
     isLoading.value = false;
   }

@@ -1,15 +1,13 @@
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
+import { getBaseUrl } from '~~/server/utils/baseUrl';
 import { sendTelegramMessage } from '~~/server/utils/telegram';
 import { isUuid } from '~/utils/uuid';
 
 
 /** Начать (или вернуть существующий) диалог по объявлению. */
 export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event).catch(() => null);
-
-  if (!user) {
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' });
-  }
+  const user = await requireUser(event);
 
   const { postId } = await readBody<{ postId?: string }>(event) ?? {};
 
@@ -69,13 +67,11 @@ export default defineEventHandler(async (event) => {
   }
 
   // пульс фичи в первые недели; потом можно убрать
-  const baseUrl = (useRuntimeConfig().public.appBaseUrl || 'https://ambo.market').replace(/\/$/, '');
-
   await sendTelegramMessage([
     '💬 Новый диалог',
     `Объявление: ${post.title}`,
     `Покупатель: ${profile.display_name || user.id}`,
-    `${baseUrl}/product/${post.id}`,
+    `${getBaseUrl()}/product/${post.id}`,
   ].join('\n'));
 
   return { id: chat.id };

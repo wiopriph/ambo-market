@@ -1,4 +1,5 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import { useApi } from '~/composables/useApi';
 import { useUser } from '~/composables/useUser';
 
 
@@ -12,10 +13,11 @@ let channel: RealtimeChannel | null = null;
  */
 export function useChatUnread() {
   const count = useState('chatUnreadCount', () => 0);
-  const initialized = useState('chatUnreadInitialized', () => false);
+  const isInitialized = useState('chatUnreadInitialized', () => false);
 
   const { uid, isLoggedIn } = useUser();
   const supabase = useSupabaseClient();
+  const api = useApi();
 
   const refresh = async () => {
     if (!isLoggedIn.value) {
@@ -25,7 +27,7 @@ export function useChatUnread() {
     }
 
     try {
-      const { count: unread } = await $fetch<{ count: number }>('/api/chats/unread-count');
+      const { count: unread } = await api.chats.getUnreadCount();
 
       count.value = unread;
     } catch {
@@ -61,11 +63,11 @@ export function useChatUnread() {
     }
   };
 
-  if (import.meta.client && !initialized.value) {
-    initialized.value = true;
+  if (import.meta.client && !isInitialized.value) {
+    isInitialized.value = true;
 
-    watch(isLoggedIn, (loggedIn) => {
-      if (loggedIn) {
+    watch(isLoggedIn, (isNowLoggedIn) => {
+      if (isNowLoggedIn) {
         refresh();
         subscribe();
       } else {

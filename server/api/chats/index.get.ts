@@ -1,14 +1,12 @@
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
 import type { ChatRow } from '~~/server/utils/chats';
+import type { ChatListItem } from '~/types/chat';
 
 
 /** Мои диалоги: собеседник, объявление, последнее сообщение, непрочитанные. */
-export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event).catch(() => null);
-
-  if (!user) {
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' });
-  }
+export default defineEventHandler(async (event): Promise<{ chats: ChatListItem[] }> => {
+  const user = await requireUser(event);
 
   const client = serverSupabaseServiceRole(event);
 
@@ -84,7 +82,7 @@ export default defineEventHandler(async (event) => {
         peer: {
           id: peer?.id ?? null,
           name: peer?.display_name ?? null,
-          photoURL: peer?.avatar_url ?? null,
+          avatarUrl: peer?.avatar_url ?? null,
         },
         post: post ?
           { id: post.id, title: post.title, preview: post.preview, price: post.price, status: post.status } :

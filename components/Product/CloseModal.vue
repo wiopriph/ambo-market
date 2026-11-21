@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useApi } from '~/composables/useApi';
+import { getApiErrorMessage } from '~/utils/apiError';
+
+
 const props = defineProps<{
   postId: string;
 }>();
@@ -7,6 +11,8 @@ const props = defineProps<{
 const emit = defineEmits(['changeStatus', 'close']);
 
 const close = () => emit('close');
+
+const api = useApi();
 
 const isLoading = ref(false);
 const isSuccess = ref(false);
@@ -21,21 +27,15 @@ const closePost = async () => {
   isLoading.value = true;
 
   try {
-    await $fetch(`/api/posts/${props.postId}/close`, { method: 'POST' });
+    await api.posts.close(props.postId);
 
     isSuccess.value = true;
 
     emit('changeStatus');
-  } catch (error: any) {
+  } catch (error) {
     console.error(error);
 
-    const statusMessage =
-      error?.statusMessage ??
-      error?.data?.statusMessage ??
-      error?.message ??
-      '';
-
-    backendError.value = statusMessage || 'Não foi possível fechar o anúncio. Tente novamente.';
+    backendError.value = getApiErrorMessage(error, 'Não foi possível fechar o anúncio. Tente novamente.');
   } finally {
     isLoading.value = false;
   }

@@ -4,6 +4,7 @@ import { object, string } from 'yup';
 import { vMaska } from 'maska/vue';
 import { useUser } from '~/composables/useUser';
 import { PHONE_REG_EXP } from '~/constants/reg-exps';
+import { getApiErrorMessage } from '~/utils/apiError';
 
 
 defineProps<{
@@ -26,7 +27,9 @@ const { value: name } = useField<string>('name');
 const { value: phone } = useField<string>('phone');
 
 watch(currentUser, (user) => {
-  if (!user) return;
+  if (!user) {
+    return;
+  }
 
   setFieldValue('name', user.name ?? '');
   setFieldValue('phone', user.phone ?? '');
@@ -36,7 +39,9 @@ const isLoading = ref(false);
 const backendError = ref('');
 
 const saveProfile = handleSubmit.withControlled(async () => {
-  if (isLoading.value) return;
+  if (isLoading.value) {
+    return;
+  }
 
   isLoading.value = true;
   backendError.value = '';
@@ -46,8 +51,8 @@ const saveProfile = handleSubmit.withControlled(async () => {
       'display_name': name.value.trim(),
       phone: phone.value.replace(/\s+/g, ''),
     });
-  } catch (error: any) {
-    backendError.value = error?.data?.statusMessage || error?.statusMessage || 'Não foi possível guardar. Tente novamente.';
+  } catch (error) {
+    backendError.value = getApiErrorMessage(error, 'Não foi possível guardar. Tente novamente.');
   } finally {
     isLoading.value = false;
   }

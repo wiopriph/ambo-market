@@ -287,7 +287,7 @@ const scrollToTopOnLoad = useScrollToTopOnLoad(isLoading);
 const top3Post = computed(() => {
   if (posts.value?.posts) {
     return posts.value?.posts.slice(0, 3)
-      .map(item => item.title);
+      .flatMap(item => item.title ?? []);
   }
 
   return [];

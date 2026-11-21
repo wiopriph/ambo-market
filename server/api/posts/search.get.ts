@@ -1,92 +1,71 @@
 import { serverSupabaseClient } from '#supabase/server';
+import { mapRowToPostCard, POST_CARD_COLUMNS } from '~~/server/utils/posts';
+import type { PostsSearchResponse } from '~/types/post';
 import { getCityById, getCityIdByName } from '~/constants/cities';
 import { getFilterableAttributeFields } from '~/constants/productAttributes';
 
 
-const isNum = (v: any): v is number => typeof v === 'number' && !Number.isNaN(v);
+const isNum = (value: unknown): value is number => typeof value === 'number' && !Number.isNaN(value);
 
-// маппим snake_case из БД -> camelCase API + вложенность
-function mapRowToPost(row: any) {
-  return {
-    id: row.id,
-    categoryId: row.category_id ?? null,
-    subcategoryId: row.subcategory_id ?? null,
-    brandId: row.brand_id ?? null,
+const DEFAULT_LIMIT = 10;
+const MAX_LIMIT = 100;
 
-    title: row.title ?? null,
-    description: row.description ?? null,
-    price: isNum(row.price) ? row.price : null,
-    status: row.status ?? null,
+const toPositiveInt = (value: unknown, fallback: number) => {
+  const parsed = Number(value);
 
-    preview: row.preview ?? null,
-    images: Array.isArray(row.images) ? row.images : [],
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
+};
 
-    location: {
-      cityId: getCityIdByName(row.location_city ?? ''),
-      cityName: row.location_city ?? row.location_display_name ?? null,
-    },
-
-    createdAt: row.created_at ?? null,
-    updatedAt: row.updated_at ?? null,
-
-    author: {
-      id: row.author_id ?? null,
-      name: row.author_name ?? null,
-      avatar: row.author_avatar ?? null,
-    },
-  };
-}
-
-export default defineEventHandler(async (event) => {
-  const q = getQuery(event);
+export default defineEventHandler(async (event): Promise<PostsSearchResponse> => {
+  const query = getQuery(event);
   const client = await serverSupabaseClient(event);
 
-  const categoryId = q.categoryId as string | undefined;
-  const subcategoryId = q.subcategoryId as string | undefined;
-  const brandId = q.brandId as string | undefined;
-  const cityId = q.cityId as string | undefined;
-  const search = (q.search as string) || '';
-  const minPrice = q.minPrice ? Number(q.minPrice) : undefined;
-  const maxPrice = q.maxPrice ? Number(q.maxPrice) : undefined;
-  const page = Number(q.page || 1);
-  const limit = Math.min(Number(q.limit || 10), 100);
+  const categoryId = query.categoryId as string | undefined;
+  const subcategoryId = query.subcategoryId as string | undefined;
+  const brandId = query.brandId as string | undefined;
+  const cityId = query.cityId as string | undefined;
+  const searchText = (query.search as string) || '';
+  const minPrice = query.minPrice ? Number(query.minPrice) : undefined;
+  const maxPrice = query.maxPrice ? Number(query.maxPrice) : undefined;
+  const page = toPositiveInt(query.page, 1);
+  const limit = Math.min(toPositiveInt(query.limit, DEFAULT_LIMIT), MAX_LIMIT);
   const offset = (page - 1) * limit;
 
-  let s = client.from('post_with_author')
-    .select('*', { count: 'exact' })
+  let search = client.from('posts')
+    .select(POST_CARD_COLUMNS, { count: 'exact' })
     .eq('status', 'open');
 
   if (categoryId) {
-    s = s.eq('category_id', categoryId);
+    search = search.eq('category_id', categoryId);
   }
 
   if (subcategoryId) {
-    s = s.eq('subcategory_id', subcategoryId);
+    search = search.eq('subcategory_id', subcategoryId);
   }
 
   if (brandId) {
-    s = s.eq('brand_id', brandId);
+    search = search.eq('brand_id', brandId);
   }
 
   if (isNum(minPrice)) {
-    s = s.gte('price', minPrice);
+    search = search.gte('price', minPrice);
   }
 
   if (isNum(maxPrice)) {
-    s = s.lte('price', maxPrice);
+    search = search.lte('price', maxPrice);
   }
 
   const city = cityId ? getCityById(cityId) : undefined;
 
   if (city?.id && city.id !== 'all') {
-    s = s.eq('location_city', city.name);
+    search = search.eq('location_city', city.name);
   }
 
-  if (search) {
+  if (searchText) {
     // полнотекстовый поиск: морфология (casas→casa, vendo→vender),
     // без учёта акцентов (movel→móvel), title весит больше description.
     // websearch — терпимый к вводу парсер (пробелы = И, кавычки = фраза).
-    s = s.textSearch('fts', search, { type: 'websearch', config: 'pt_unaccent' });
+    search = search.textSearch('fts', searchText, { type: 'websearch', config: 'pt_unaccent' });
   }
 
   // Фильтры по атрибутам (attr_fuel=diesel,gasoline / attr_year_min=2015 / attr_furnished=1).
@@ -94,49 +73,53 @@ export default defineEventHandler(async (event) => {
   if (categoryId && subcategoryId) {
     for (const field of getFilterableAttributeFields(categoryId, subcategoryId)) {
       if (field.type === 'select') {
-        const raw = q[`attr_${field.key}`] as string | undefined;
+        const raw = query[`attr_${field.key}`] as string | undefined;
 
         if (raw) {
           const allowed = new Set((field.options ?? []).map(option => option.value));
           const values = raw.split(',').filter(value => allowed.has(value));
 
           if (values.length) {
-            s = s.in(`attributes->>${field.key}`, values);
+            search = search.in(`attributes->>${field.key}`, values);
           }
         }
       }
 
       if (field.type === 'number') {
-        const min = Number(q[`attr_${field.key}_min`]);
-        const max = Number(q[`attr_${field.key}_max`]);
+        const min = Number(query[`attr_${field.key}_min`]);
+        const max = Number(query[`attr_${field.key}_max`]);
 
         // attributes->key — сравнение как jsonb-число (значения нормализуются при создании поста)
         if (isNum(min)) {
-          s = s.gte(`attributes->${field.key}`, min);
+          search = search.gte(`attributes->${field.key}`, min);
         }
 
         if (isNum(max)) {
-          s = s.lte(`attributes->${field.key}`, max);
+          search = search.lte(`attributes->${field.key}`, max);
         }
       }
 
-      if (field.type === 'boolean' && q[`attr_${field.key}`] === '1') {
-        s = s.eq(`attributes->${field.key}`, true);
+      if (field.type === 'boolean' && query[`attr_${field.key}`] === '1') {
+        search = search.eq(`attributes->${field.key}`, true);
       }
     }
   }
 
-  s = s.order('created_at', { ascending: false })
+  search = search.order('created_at', { ascending: false })
     .range(offset, offset + limit - 1);
 
-  const { data, error, count } = await s;
+  const { data, error, count } = await search;
+
+  // страница за пределами выдачи: PostgREST отвечает 416, для нас это пустой список
+  if (error && error.code === 'PGRST103') {
+    return { posts: [], resultsCount: 0, page };
+  }
 
   if (error) {
     throw createError({ statusCode: 500, statusMessage: error.message });
   }
 
-  // маппинг под camelCase и вложенность
-  const posts = (data ?? []).map(mapRowToPost);
+  const posts = (data ?? []).map(mapRowToPostCard);
 
   return {
     posts,

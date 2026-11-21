@@ -1,106 +1,89 @@
 import { serverSupabaseClient } from '#supabase/server';
-import { mapRowToPostCard } from '~~/server/utils/postCards';
+import { mapRowToPostCard, POST_CARD_COLUMNS } from '~~/server/utils/posts';
 import { isUuid } from '~/utils/uuid';
+import type { PostCard, PostsListResponse } from '~/types/post';
 
 
-export default defineEventHandler(async (event) => {
+const DEFAULT_LIMIT = 5;
+const MAX_LIMIT = 20;
+
+type SimilarityFilter = Partial<Record<'subcategory_id' | 'brand_id' | 'category_id', string>>;
+
+/** Похожие объявления: от самого точного совпадения к свежим открытым. */
+export default defineEventHandler(async (event): Promise<PostsListResponse> => {
   const client = await serverSupabaseClient(event);
   const id = event.context.params!.id as string;
-  const q = getQuery(event);
-  const limit = Math.min(Number(q.limit || 5), 20);
+  const requestedLimit = Number(getQuery(event).limit);
+  const limit = Number.isInteger(requestedLimit) && requestedLimit > 0 ?
+    Math.min(requestedLimit, MAX_LIMIT) :
+    DEFAULT_LIMIT;
 
   if (!isUuid(id)) {
     throw createError({ statusCode: 404, statusMessage: 'Post not found' });
   }
 
-  const { data: current, error: curErr } = await client
+  const { data: current, error: currentError } = await client
     .from('posts')
-    .select('id, category_id, subcategory_id, brand_id, status, created_at')
+    .select('id, category_id, subcategory_id, brand_id')
     .eq('id', id)
     .maybeSingle();
 
-  if (curErr) {
-    throw createError({ statusCode: 500, statusMessage: curErr.message });
+  if (currentError) {
+    throw createError({ statusCode: 500, statusMessage: currentError.message });
   }
 
   if (!current) {
     throw createError({ statusCode: 404, statusMessage: 'Post not found' });
   }
 
-  const curId = current.id;
-  const sub = current.subcategory_id;
-  const cat = current.category_id;
-  const brand = current.brand_id;
+  const seenIds = new Set<string>([current.id]);
+  const posts: PostCard[] = [];
 
-  const seen = new Set<string>();
-
-  const pushUnique = (rows: any[], bucket: any[]) => {
-    for (const r of rows) {
-      if (r.id === curId) {
-        continue;
-      }
-
-      if (seen.has(r.id)) {
-        continue;
-      }
-
-      seen.add(r.id);
-      bucket.push(mapRowToPostCard(r));
+  const addBatch = async (filter: SimilarityFilter) => {
+    if (posts.length >= limit) {
+      return;
     }
-  };
 
-  async function fetchBatch(filters: Record<string, string | null>, need = limit) {
-    let s = client
+    let query = client
       .from('posts')
-      .select('*')
+      .select(POST_CARD_COLUMNS)
       .eq('status', 'open')
       .order('created_at', { ascending: false })
-      .limit(Math.min(need * 2, 40));
+      .limit(Math.min((limit - posts.length) * 2, 40));
 
-    for (const [col, val] of Object.entries(filters)) {
-      if (val) {
-        s = s.eq(col, val);
-      }
+    for (const [column, value] of Object.entries(filter)) {
+      query = query.eq(column, value);
     }
 
-    const { data, error } = await s;
+    const { data, error } = await query;
 
     if (error) {
       throw createError({ statusCode: 500, statusMessage: error.message });
     }
 
-    return data ?? [];
+    for (const row of data ?? []) {
+      if (!seenIds.has(row.id)) {
+        seenIds.add(row.id);
+        posts.push(mapRowToPostCard(row));
+      }
+    }
+  };
+
+  const { category_id: categoryId, subcategory_id: subcategoryId, brand_id: brandId } = current;
+
+  if (subcategoryId && brandId) {
+    await addBatch({ 'subcategory_id': subcategoryId, 'brand_id': brandId });
   }
 
-  const out: any[] = [];
-
-  // 2) та же подкатегория + тот же бренд
-  if (sub && brand && out.length < limit) {
-    const rows = await fetchBatch({ 'subcategory_id': sub, 'brand_id': brand }, limit - out.length);
-
-    pushUnique(rows, out);
+  if (subcategoryId) {
+    await addBatch({ 'subcategory_id': subcategoryId });
   }
 
-  // 3) та же подкатегория (без бренда / или докинуть если не хватило)
-  if (sub && out.length < limit) {
-    const rows = await fetchBatch({ 'subcategory_id': sub }, limit - out.length);
-
-    pushUnique(rows, out);
+  if (categoryId) {
+    await addBatch({ 'category_id': categoryId });
   }
 
-  // 4) та же категория
-  if (cat && out.length < limit) {
-    const rows = await fetchBatch({ 'category_id': cat }, limit - out.length);
+  await addBatch({});
 
-    pushUnique(rows, out);
-  }
-
-  // 5) докинуть просто свежих открытых
-  if (out.length < limit) {
-    const rows = await fetchBatch({}, limit - out.length);
-
-    pushUnique(rows, out);
-  }
-
-  return { posts: out.slice(0, limit) };
+  return { posts: posts.slice(0, limit) };
 });

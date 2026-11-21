@@ -3,6 +3,7 @@ import { useDebounceFn, useEventListener } from '@vueuse/core';
 import { useField, useForm } from 'vee-validate';
 import { array, object, string } from 'yup';
 import formatCurrency from '~/utils/formatCurrency';
+import { useApi } from '~/composables/useApi';
 import { usePosts } from '~/composables/usePosts';
 import { useUser } from '~/composables/useUser';
 import {
@@ -23,6 +24,7 @@ import { getPublishError, PHONE_REQUIRED_TEXT, type PublishError } from '~/utils
 // страница доступна без логина: авторизация запрашивается на шаге «Публикации»,
 // заполненная форма переживает переход на /auth и обратно через черновик
 const { currentUser, isLoggedIn, fetchProfile } = useUser();
+const api = useApi();
 
 const needPhoneNumber = computed(() => currentUser.value && !currentUser.value.phone);
 
@@ -603,21 +605,18 @@ const createPost = handleSubmit.withControlled(async () => {
       'preview',
     ).catch(() => null);
 
-    const { id } = await $fetch<{ id: string }>('/api/posts', {
-      method: 'POST',
-      body: {
-        id: draftId.value,
-        title: productName.value,
-        description: description.value,
-        price: +price.value,
-        categoryId: category.value,
-        subcategoryId: subcategory.value,
-        brandId: brand.value,
-        images: images.value,
-        preview,
-        location: { cityId: cityId.value },
-        attributes: attributes.value,
-      },
+    const { id } = await api.posts.create({
+      id: draftId.value,
+      title: productName.value,
+      description: description.value,
+      price: +price.value,
+      categoryId: category.value,
+      subcategoryId: subcategory.value,
+      brandId: brand.value,
+      images: images.value,
+      preview,
+      location: { cityId: cityId.value },
+      attributes: attributes.value,
     });
 
     publishedPost.value = {

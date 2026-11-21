@@ -1,24 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { createError } from 'h3';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { ImageInput } from '~/types/post';
 
 
-export type ImageInput = {
-  base64: string;
-  mimeType: string;
-};
-
-type SupabaseLikeClient = {
-  storage: {
-    from(bucket: string): {
-      upload: (
-        path: string,
-        body: Buffer,
-        options: { contentType: string; cacheControl?: string; upsert?: boolean },
-      ) => Promise<{ data: any; error: any }>;
-      getPublicUrl: (path: string) => { data: { publicUrl: string } };
-    };
-  };
-};
+type StorageClient = Pick<SupabaseClient, 'storage'>;
 
 // сжатие и ресайз делает клиент (useImageCompression) - сервер только
 // валидирует и кладёт в сторадж; sharp убран ради Cloudflare Workers
@@ -64,7 +49,7 @@ function decodeImage(image: ImageInput): { buffer: Buffer; contentType: string; 
 }
 
 async function uploadImage(
-  client: SupabaseLikeClient,
+  client: StorageClient,
   image: ImageInput,
   filePathBase: string,
   bucketName: string,
@@ -99,7 +84,7 @@ async function uploadImage(
  * path: post/<postId>/<uuid>.<ext>
  */
 export function uploadPostImage(
-  client: SupabaseLikeClient,
+  client: StorageClient,
   image: ImageInput,
   postId: string,
   opts?: { bucketName?: string },
@@ -112,7 +97,7 @@ export function uploadPostImage(
  * path: user/<userId>/<uuid>.<ext>
  */
 export function uploadProfileImage(
-  client: SupabaseLikeClient,
+  client: StorageClient,
   image: ImageInput,
   userId: string,
   opts?: { bucketName?: string },

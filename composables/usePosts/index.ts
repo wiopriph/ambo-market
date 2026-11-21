@@ -1,12 +1,13 @@
 import type { Filters, Location, InitializeFilters } from './types';
-import { DEFAULT_LOCATION, DEFAULT_FILTERS, MAX_POSTS_PER_PAGE } from './constants';
-import usePostApi from './hooks';
+import { DEFAULT_LOCATION, MAX_POSTS_PER_PAGE } from './constants';
+import { DEFAULT_FILTERS } from '~/constants/filters';
+import { useApi } from '~/composables/useApi';
 import getObjectDifferences from '~/utils/getObjectDifferences';
 import { getCityById } from '~/constants/cities';
 
 
 export function usePosts() {
-  const { GET_POSTS } = usePostApi();
+  const api = useApi();
 
   const locationCookie = useCookie<Location>('location', {
     path: '/',
@@ -35,7 +36,7 @@ export function usePosts() {
     }
   };
 
-  const filters = useState<Filters>('filters', () => DEFAULT_FILTERS);
+  const filters = useState<Filters>('filters', () => ({ ...DEFAULT_FILTERS }));
   // атрибутные фильтры: { attr_fuel: 'diesel,gasoline', attr_year_min: '2015' }
   const attrs = useState<Record<string, string>>('attrFilters', () => ({}));
   const currentFilters = computed(() => getObjectDifferences(filters.value, DEFAULT_FILTERS));
@@ -68,7 +69,7 @@ export function usePosts() {
     isLoading.value = true;
 
     try {
-      return await GET_POSTS({
+      return await api.posts.search({
         categoryId: categoryId.value,
         subcategoryId: subcategoryId.value,
         brandId: brandId.value,
@@ -81,7 +82,6 @@ export function usePosts() {
         ...attrs.value,
       });
     } catch (error) {
-       
       console.error('Error while getting posts:', error);
     } finally {
       isLoading.value = false;

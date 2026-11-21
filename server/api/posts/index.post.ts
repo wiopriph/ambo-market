@@ -1,19 +1,20 @@
 import { randomUUID } from 'node:crypto';
-import { createError, defineEventHandler, readBody } from 'h3';
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
-import { type ImageInput, uploadPostImage } from '~~/server/utils/images';
-import { moderationKeyboard, sendTelegramMessage } from '~~/server/utils/telegram';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
+import { getBaseUrl } from '~~/server/utils/baseUrl';
 import { checkBlocklist } from '~~/server/utils/blocklist';
+import { uploadPostImage } from '~~/server/utils/images';
+import { banUser, blockPhone } from '~~/server/utils/moderation';
 import { findExistingPost } from '~~/server/utils/postDuplicates';
+import { moderationKeyboard, sendTelegramMessage } from '~~/server/utils/telegram';
 import { getCityById } from '~/constants/cities';
 import { getProductAttributeFields } from '~/constants/productAttributes';
 import { MAX_POST_PHOTOS, parsePostId } from '~/utils/postDraft';
+import type { CreatePostInput } from '~/types/post';
+import type { Json } from '~/types/database.types';
 
 
-type LocationInput = {
-  cityId?: string;
-  cityName?: string;
-};
+type LocationInput = CreatePostInput['location'];
 
 // приводим значения атрибутов к типам из схемы: числовые фильтры (gte/lte по jsonb)
 // работают только когда число хранится числом, а не строкой "2018"
@@ -22,7 +23,9 @@ function normalizeAttributes(
   categoryId: string,
   subcategoryId?: string,
 ): Record<string, unknown> | null {
-  if (!attributes || typeof attributes !== 'object') return null;
+  if (!attributes || typeof attributes !== 'object') {
+    return null;
+  }
 
   const fields = getProductAttributeFields(categoryId, subcategoryId);
   const result: Record<string, unknown> = {};
@@ -30,12 +33,16 @@ function normalizeAttributes(
   for (const field of fields) {
     const value = attributes[field.key];
 
-    if (value === undefined || value === null || value === '') continue;
+    if (value === undefined || value === null || value === '') {
+      continue;
+    }
 
     if (field.type === 'number') {
-      const num = Number(value);
+      const numericValue = Number(value);
 
-      if (!Number.isNaN(num)) result[field.key] = num;
+      if (!Number.isNaN(numericValue)) {
+        result[field.key] = numericValue;
+      }
 
       continue;
     }
@@ -50,7 +57,9 @@ function normalizeAttributes(
     if (field.type === 'select') {
       const isAllowed = (field.options ?? []).some(option => option.value === value);
 
-      if (isAllowed) result[field.key] = value;
+      if (isAllowed) {
+        result[field.key] = value;
+      }
 
       continue;
     }
@@ -87,21 +96,13 @@ function parseLocation(location: LocationInput) {
 }
 
 export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event);
+  const user = await requireUser(event);
   // service-role: клиентские write-политики на posts сняты (RLS не даёт
   // вставить объявление мимо этого API и его проверки телефона).
   // author_id ниже проставляется явно из проверенной сессии.
   const client = serverSupabaseServiceRole(event);
 
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'You must be logged in to create a post',
-    });
-  }
-
-  // profiles закрыт для клиентских ролей — читаем через service-role
-  const { data: profile, error: profileError } = await serverSupabaseServiceRole(event)
+  const { data: profile, error: profileError } = await client
     .from('profiles')
     .select('phone')
     .eq('id', user.id)
@@ -121,19 +122,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const body = await readBody<{
-    id?: string;
-    categoryId: string;
-    subcategoryId?: string;
-    brandId?: string;
-    title: string;
-    description: string;
-    price: number | string;
-    location: LocationInput;
-    images: ImageInput[];
-    preview?: ImageInput | null;
-    attributes?: Record<string, unknown>;
-  }>(event);
+  const body = await readBody<CreatePostInput>(event);
 
   const {
     id: draftId,
@@ -187,16 +176,8 @@ export default defineEventHandler(async (event) => {
   // (ни фото, ни пост). Ответ выглядит успешным, редирект уйдёт в 404 — «глюк».
   // Матч по текстовой фразе может быть ложным — тот пойдёт в шэдоу-hold ниже.
   if (blockMatch?.kind === 'phone') {
-    await client.auth.admin.updateUserById(user.id, { 'ban_duration': '876000h' });
-
-    if (profile.phone) {
-      await client
-        .from('blocklist')
-        .upsert(
-          { kind: 'phone', value: profile.phone.replace(/\D/g, ''), note: 'auto: post com número bloqueado' },
-          { onConflict: 'kind,value' },
-        );
-    }
+    await banUser(client, user.id);
+    await blockPhone(client, profile.phone, 'auto: post com número bloqueado');
 
     await sendTelegramMessage([
       '🤖 Автобан: пост с заблокированным номером (не сохранён)',
@@ -227,7 +208,7 @@ export default defineEventHandler(async (event) => {
   const bucketName = 'media';
 
   const uploadedImages = await Promise.all(
-    images.map(img => uploadPostImage(client, img, postId, { bucketName })),
+    images.map(image => uploadPostImage(client, image, postId, { bucketName })),
   );
 
   // превью (360px) жмёт клиент; без него (старый клиент из кеша)
@@ -254,7 +235,7 @@ export default defineEventHandler(async (event) => {
       'location_display_name': locationData.cityName,
       'location_lat': null,
       'location_lon': null,
-      attributes: normalizeAttributes(attributes, categoryId, subcategoryId),
+      attributes: normalizeAttributes(attributes, categoryId, subcategoryId) as Json,
     })
     .single();
 
@@ -270,8 +251,6 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const baseUrl = (useRuntimeConfig().public.appBaseUrl || 'https://ambo.market').replace(/\/$/, '');
-
   // уведомление не должно задерживать ответ: пока клиент ждёт, он повторяет отправку
   event.waitUntil(sendTelegramMessage(
     [
@@ -281,7 +260,7 @@ export default defineEventHandler(async (event) => {
       `${title} — ${parsedPrice} kz`,
       `Категория: ${categoryId}${subcategoryId ? ` / ${subcategoryId}` : ''}`,
       `Город: ${locationData.cityName}`,
-      `${baseUrl}/product/${postId}`,
+      `${getBaseUrl()}/product/${postId}`,
     ].join('\n'),
     moderationKeyboard(postId),
   ));

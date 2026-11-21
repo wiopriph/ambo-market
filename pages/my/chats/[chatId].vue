@@ -1,50 +1,28 @@
 <script setup lang="ts">
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { getPostRoute } from '~/utils/getPostRoute';
-import { getCityIdByName } from '~/constants/cities';
-import { useUser } from '~/composables/useUser';
+import { useApi } from '~/composables/useApi';
 import { useChatUnread } from '~/composables/useChatUnread';
+import { useUser } from '~/composables/useUser';
+import type { ChatMessage } from '~/types/chat';
+import { getApiErrorMessage, getApiErrorStatus } from '~/utils/apiError';
+import { getPostCardRoute } from '~/utils/getPostRoute';
 
 
 useHead({ title: 'Conversa - Ambo Market' });
-
-type ChatMessage = {
-  id: string;
-  body: string;
-  createdAt: string;
-  isMine: boolean;
-  readAt: string | null;
-};
-
-type ChatDetail = {
-  id: string;
-  peer: { id: string; name: string | null; photoURL: string | null };
-  post: {
-    id: string;
-    title: string | null;
-    preview: string | null;
-    price: number | null;
-    status: string;
-    'category_id': string | null;
-    'subcategory_id': string | null;
-    'brand_id': string | null;
-    'location_city': string | null;
-  } | null;
-  messages: ChatMessage[];
-};
 
 const route = useRoute();
 const toast = useToast();
 const { uid } = useUser();
 const { refresh: refreshUnread } = useChatUnread();
+const api = useApi();
 
 const chatId = String(route.params.chatId);
 
-const { data, error } = await useFetch<ChatDetail>(`/api/chats/${chatId}`);
+const { data, error } = await useAsyncData(`chat-${chatId}`, () => api.chats.getById(chatId));
 
 if (error.value || !data.value) {
   throw createError({
-    statusCode: error.value?.statusCode ?? 404,
+    statusCode: getApiErrorStatus(error.value) ?? 404,
     statusMessage: 'Conversa não encontrada',
     fatal: true,
   });
@@ -55,15 +33,7 @@ const post = computed(() => data.value!.post);
 
 const messages = ref<ChatMessage[]>([...data.value.messages]);
 
-const postRoute = computed(() => post.value?.category_id ?
-  getPostRoute({
-    productId: post.value.id,
-    brandId: post.value.brand_id ?? undefined,
-    subcategoryId: post.value.subcategory_id ?? undefined,
-    categoryId: post.value.category_id,
-    cityId: getCityIdByName(post.value.location_city ?? '') || 'all',
-  }) :
-  null);
+const postRoute = computed(() => post.value?.categoryId ? getPostCardRoute(post.value) : null);
 
 // ── прокрутка к последнему сообщению ──
 const scrollArea = ref<HTMLElement | null>(null);
@@ -84,7 +54,7 @@ const appendMessage = (message: ChatMessage) => {
 };
 
 const markRead = () => {
-  $fetch(`/api/chats/${chatId}/read`, { method: 'POST' })
+  api.chats.markRead(chatId)
     .then(() => refreshUnread())
     .catch(() => {});
 };
@@ -153,16 +123,13 @@ const send = async () => {
   isSending.value = true;
 
   try {
-    const message = await $fetch<ChatMessage>(`/api/chats/${chatId}/messages`, {
-      method: 'POST',
-      body: { body: text },
-    });
+    const message = await api.chats.sendMessage(chatId, text);
 
     draft.value = '';
     appendMessage(message);
-  } catch (error: any) {
+  } catch (sendError) {
     toast.add({
-      title: error?.data?.statusMessage || 'Não foi possível enviar a mensagem',
+      title: getApiErrorMessage(sendError, 'Não foi possível enviar a mensagem'),
       color: 'error',
     });
   } finally {
@@ -187,7 +154,7 @@ const formatTime = (iso: string) =>
       />
 
       <UAvatar
-        :src="peer.photoURL || undefined"
+        :src="peer.avatarUrl || undefined"
         :alt="peer.name || 'Utilizador'"
         :text="(peer.name || 'U').charAt(0).toUpperCase()"
       />

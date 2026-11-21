@@ -1,22 +1,16 @@
-import { defineEventHandler, createError } from 'h3';
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
+import { isUuid } from '~/utils/uuid';
 
 
 export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event);
+  const user = await requireUser(event);
   // service-role: клиентские write-политики на posts сняты. Владельца
   // проверяем в коде (author_id === user.id) ниже.
   const client = serverSupabaseServiceRole(event);
   const postId = event.context.params?.id;
 
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'Unauthorized',
-    });
-  }
-
-  if (!postId) {
+  if (!isUuid(postId)) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Post ID is required',

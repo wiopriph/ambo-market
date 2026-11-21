@@ -4,12 +4,8 @@ import {
   PHOTO_MAX_DIMENSION,
   runSequential,
 } from '~/utils/imageCompression';
+import type { ImageInput } from '~/types/post';
 
-
-export type CompressedImage = {
-  base64: string;
-  mimeType: string;
-};
 
 type Profile = 'photo' | 'preview' | 'avatar';
 
@@ -36,8 +32,8 @@ export function dataUrlToFile(dataUrl: string, name = 'image'): File {
   const binary = atob(body);
   const bytes = new Uint8Array(binary.length);
 
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
+  for (let index = 0; index < binary.length; index++) {
+    bytes[index] = binary.charCodeAt(index);
   }
 
   return new File([bytes], name, { type: mime });
@@ -57,13 +53,13 @@ async function getMaxDimension(file: File): Promise<number | null> {
 }
 
 export function useImageCompression() {
-  const compressOne = async (file: File, profile: Profile): Promise<CompressedImage> => {
+  const compressOne = async (file: File, profile: Profile): Promise<ImageInput> => {
     let output: Blob = file;
 
-    const skip = profile === 'photo' &&
+    const shouldSkip = profile === 'photo' &&
       canSkipCompression(file.size, await getMaxDimension(file));
 
-    if (!skip) {
+    if (!shouldSkip) {
       output = await imageCompression(file, {
         ...PROFILES[profile],
         useWebWorker: true,

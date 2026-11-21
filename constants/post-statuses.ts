@@ -3,4 +3,4 @@ export const POST_STATUSES = {
   HOLD: 'hold',
   CLOSED: 'closed',
   REMOVED: 'removed',
-};
+} as const;

@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
 
   const client = await serverSupabaseClient(event);
 
-  const { error } = await client.rpc('increment_post_views' as never, { 'post_id': id } as never);
+  const { error } = await client.rpc('increment_post_views', { 'post_id': id });
 
   if (error) {
     // счётчик не критичен: не роняем страницу, просто логируем

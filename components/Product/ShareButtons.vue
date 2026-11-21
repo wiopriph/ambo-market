@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { SHARE_CLICK } from '~/constants/analytics-events';
 import formatCurrency from '~/utils/formatCurrency';
+import { resolveBaseUrl } from '~/utils/baseUrl';
 import { getPostRoute } from '~/utils/getPostRoute';
 import {
   buildShareText,
@@ -31,7 +32,7 @@ const config = useRuntimeConfig();
 const toast = useToast();
 const { pushEvent } = useAnalyticsEvent();
 
-const baseUrl = (config.public.appBaseUrl || 'https://ambo.market').replace(/\/$/, '');
+const baseUrl = resolveBaseUrl(config.public.appBaseUrl);
 
 const pageUrl = computed(() => {
   const route = getPostRoute({

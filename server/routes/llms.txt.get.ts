@@ -3,6 +3,7 @@ import { CATEGORIES } from '~/constants/categories';
 import { CITIES, getCityById } from '~/constants/cities';
 import { SUPPORT_EMAIL } from '~/constants/contacts';
 import { getListingPages } from '~~/server/utils/listingPages';
+import { getBaseUrl } from '~~/server/utils/baseUrl';
 import { getBlogArticles } from '~~/server/utils/blogArticles';
 
 
@@ -16,7 +17,7 @@ const MAX_LISTING_PAGES = 40;
  * остаётся валидным (H1, ссылки, >50 символов) при любом сбое источников.
  */
 export default defineCachedEventHandler(async (event) => {
-  const base = (useRuntimeConfig(event).public.appBaseUrl || 'https://ambo.market').replace(/\/$/, '');
+  const base = getBaseUrl();
   const url = (path: string) => `${base}${path}`;
   const link = (label: string, path: string) => `[${label}](${url(path)})`;
 

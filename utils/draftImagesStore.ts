@@ -1,11 +1,11 @@
+import type { ImageInput } from '~/types/post';
+
+
 // Фото черновика объявления в IndexedDB: в localStorage они не помещаются,
 // а без хранилища терялись при перезагрузке и входе через Google или Facebook.
 // IndexedDB бывает недоступен (приватный режим): тогда фото живут только в памяти.
 
-export type DraftImage = {
-  base64: string;
-  mimeType: string;
-};
+export type DraftImage = ImageInput;
 
 const DB_NAME = 'ambo-post-draft';
 const STORE_NAME = 'images';

@@ -1,13 +1,14 @@
 import { serverSupabaseClient } from '#supabase/server';
-import { mapRowToPostCard } from '~~/server/utils/postCards';
+import { mapRowToPostCard, POST_CARD_COLUMNS } from '~~/server/utils/posts';
 import { isUuid } from '~/utils/uuid';
+import type { PostsListResponse } from '~/types/post';
 
 
 const DEFAULT_LIMIT = 4;
 const MAX_LIMIT = 12;
 
 /** Другие активные объявления того же продавца, свежие первыми. */
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async (event): Promise<PostsListResponse> => {
   const client = await serverSupabaseClient(event);
   const id = event.context.params!.id as string;
   const requestedLimit = Number(getQuery(event).limit);
@@ -39,7 +40,7 @@ export default defineEventHandler(async (event) => {
 
   const { data: rows, error } = await client
     .from('posts')
-    .select('*')
+    .select(POST_CARD_COLUMNS)
     .eq('author_id', current.author_id)
     .eq('status', 'open')
     .neq('id', current.id)

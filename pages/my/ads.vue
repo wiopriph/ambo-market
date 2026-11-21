@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useApi } from '~/composables/useApi';
 import { useUser } from '~/composables/useUser';
 
 
@@ -6,6 +7,7 @@ useHead({ title: 'Meus anúncios - Ambo Market' });
 
 const route = useRoute();
 const { uid } = useUser();
+const api = useApi();
 
 const STATUSES = ['open', 'closed'] as const;
 
@@ -15,14 +17,12 @@ const currentStatus = computed(() => {
   return STATUSES.includes(status as typeof STATUSES[number]) ? status : 'all';
 });
 
-// useFetch (в отличие от $fetch) пробрасывает cookie сессии в API при SSR:
-// страница приходит с сервера уже с данными, без пустого состояния и жмыха
-const { data: posts, status: fetchStatus } = await useFetch(
-  () => `/api/users/${uid.value}/posts`,
-  {
-    key: () => `my-posts-${currentStatus.value}`,
-    query: computed(() => currentStatus.value === 'all' ? {} : { status: currentStatus.value }),
-  },
+const { data: posts, status: fetchStatus } = await useAsyncData(
+  () => `my-posts-${currentStatus.value}`,
+  async () => uid.value ?
+    api.users.getPosts(uid.value, currentStatus.value === 'all' ? undefined : currentStatus.value) :
+    [],
+  { watch: [uid, currentStatus] },
 );
 
 const isLoading = computed(() => fetchStatus.value === 'pending');

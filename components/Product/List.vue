@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Post } from '~/composables/usePosts/types';
+import type { PostCard } from '~/types/post';
 import { MAX_POSTS_PER_PAGE } from '~/composables/usePosts/constants';
 import { useFeedback } from '~/composables/useFeedback';
 
@@ -7,7 +7,7 @@ import { useFeedback } from '~/composables/useFeedback';
 const { openFeedback } = useFeedback();
 
 interface ListProps {
-  list?: Post[];
+  list?: PostCard[];
   isLoading?: boolean;
   emptyTitle?: string;
   emptyText?: string;

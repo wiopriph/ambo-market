@@ -1,16 +1,9 @@
-import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseClient } from '#supabase/server';
+import { requireUser } from '~~/server/utils/auth';
 
 
 export default defineEventHandler(async (event) => {
-  const user = await serverSupabaseUser(event);
-
-  if (!user) {
-    throw createError({
-      statusCode: 401,
-      statusMessage: 'You must be logged in',
-    });
-  }
-
+  const user = await requireUser(event);
   const client = await serverSupabaseClient(event);
 
   const { data, error } = await client
@@ -22,7 +15,5 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 500, statusMessage: error.message });
   }
 
-  return {
-    ids: (data ?? []).map(row => row.post_id as string),
-  };
+  return { ids: (data ?? []).map(row => row.post_id) };
 });

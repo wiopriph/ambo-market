@@ -1,30 +1,25 @@
-import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
+import { serverSupabaseServiceRole } from '#supabase/server';
+import { getOptionalUser } from '~~/server/utils/auth';
+import { mapRowToUserProfile, PROFILE_COLUMNS } from '~~/server/utils/profiles';
 import { isUuid } from '~/utils/uuid';
+import type { UserProfile } from '~/types/user';
 
 
-async function getCurrentUserSafe(event) {
-  try {
-    return await serverSupabaseUser(event);
-  } catch {
-    return null;
-  }
-}
-
-export default defineEventHandler(async (event) => {
+export default defineEventHandler(async (event): Promise<UserProfile> => {
   const userId = event.context.params!.id as string;
 
   if (!isUuid(userId)) {
     throw createError({ statusCode: 404, statusMessage: 'User not found' });
   }
 
-  // service-role: клиентский доступ к profiles закрыт (phone/email не должны
-  // утекать через авто-REST). Ответ шейпится по isSelf ниже.
+  // service-role: клиентский доступ к profiles закрыт, phone и email
+  // не должны утекать через авто-REST
   const client = serverSupabaseServiceRole(event);
-  const currentUser = await getCurrentUserSafe(event);
+  const currentUser = await getOptionalUser(event);
 
   const { data: profile, error } = await client
     .from('profiles')
-    .select('id, display_name, avatar_url, email, phone, created_at')
+    .select(PROFILE_COLUMNS)
     .eq('id', userId)
     .maybeSingle();
 
@@ -36,13 +31,5 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'User not found' });
   }
 
-  const isSelf = currentUser?.id === userId;
-
-  return {
-    id: profile.id,
-    name: profile.display_name ?? null,
-    creationTime: profile.created_at ?? null,
-    photoURL: profile.avatar_url ?? null,
-    ...(isSelf ? { email: profile.email ?? null, phone: profile.phone ?? null } : {}),
-  };
+  return mapRowToUserProfile(profile, { isSelf: currentUser?.id === userId });
 });

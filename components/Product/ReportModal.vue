@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { useApi } from '~/composables/useApi';
+import { getApiErrorMessage } from '~/utils/apiError';
+
+
 const props = defineProps<{
   postId: string;
 }>();
@@ -18,6 +22,8 @@ const REASON_OPTIONS: { value: ReportReason; label: string }[] = [
   { value: 'other', label: 'Outro motivo' },
 ];
 
+const api = useApi();
+
 const isOpen = ref(true);
 
 const reason = ref<ReportReason | null>(null);
@@ -28,12 +34,16 @@ const isLoading = ref(false);
 const isSent = ref(false);
 const errorMessage = ref('');
 
-watch(isOpen, (open) => {
-  if (!open) emit('close');
+watch(isOpen, (isNowOpen) => {
+  if (!isNowOpen) {
+    emit('close');
+  }
 });
 
 const submit = async () => {
-  if (isLoading.value) return;
+  if (isLoading.value) {
+    return;
+  }
 
   if (!reason.value) {
     errorMessage.value = 'Escolha o motivo da denúncia.';
@@ -51,19 +61,16 @@ const submit = async () => {
   errorMessage.value = '';
 
   try {
-    await $fetch(`/api/posts/${props.postId}/report`, {
-      method: 'POST',
-      body: {
-        reason: reason.value,
-        comment: comment.value,
-        honeypot: honeypot.value,
-      },
+    await api.posts.report(props.postId, {
+      reason: reason.value,
+      comment: comment.value,
+      honeypot: honeypot.value,
     });
 
     isSent.value = true;
     emit('reported');
-  } catch (error: any) {
-    errorMessage.value = error?.statusMessage || 'Não foi possível enviar. Tente novamente.';
+  } catch (error) {
+    errorMessage.value = getApiErrorMessage(error, 'Não foi possível enviar. Tente novamente.');
   } finally {
     isLoading.value = false;
   }

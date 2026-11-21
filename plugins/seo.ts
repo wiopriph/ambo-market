@@ -1,3 +1,4 @@
+import { resolveBaseUrl } from '~/utils/baseUrl';
 import { buildCanonicalUrl } from '~/utils/canonicalUrl';
 
 
@@ -17,11 +18,11 @@ export default defineNuxtPlugin(() => {
   const route = useRoute();
   const config = useRuntimeConfig();
 
-  const base = computed(() => (config.public.appBaseUrl || 'https://ambo.market').replace(/\/$/, ''));
+  const base = resolveBaseUrl(config.public.appBaseUrl);
 
   const href = computed(() => buildCanonicalUrl(config.public.appBaseUrl, route.path, Number(route.query.page)));
 
-  const defaultImage = computed(() => `${base.value}/og-image.png`);
+  const defaultImage = computed(() => `${base}/og-image.png`);
 
   // превью объявлений лежат в Supabase Storage: preconnect из <head>
   // снимает DNS + TLS с критического пути LCP-картинки

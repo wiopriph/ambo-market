@@ -1,3 +1,4 @@
+import { useApi } from '~/composables/useApi';
 import { useUser } from '~/composables/useUser';
 
 
@@ -5,6 +6,7 @@ export function useFavorites() {
   const { isLoggedIn } = useUser();
   const supaUser = useSupabaseUser();
   const route = useRoute();
+  const api = useApi();
 
   // массив, а не Set: useState сериализуется в payload при гидрации
   const favoriteIds = useState<string[]>('favoriteIds', () => []);
@@ -16,7 +18,7 @@ export function useFavorites() {
 
   const fetchFavoriteIds = async () => {
     try {
-      const { ids } = await $fetch<{ ids: string[] }>('/api/favorites/ids');
+      const { ids } = await api.favorites.getIds();
 
       favoriteIds.value = ids;
     } catch (error) {
@@ -39,9 +41,11 @@ export function useFavorites() {
       [...favoriteIds.value, postId];
 
     try {
-      await $fetch(`/api/favorites/${postId}`, {
-        method: wasFavorite ? 'DELETE' : 'POST',
-      });
+      if (wasFavorite) {
+        await api.favorites.remove(postId);
+      } else {
+        await api.favorites.add(postId);
+      }
     } catch (error) {
       // откат при ошибке
       favoriteIds.value = wasFavorite ?
