@@ -47,7 +47,7 @@ export const PUBLISH_POST_SUCCESS = 'publish_post_success'; // category_id, phot
 export const PUBLISH_POST_ERROR = 'publish_post_error'; // kind
 
 // Шеринг своего объявления (экран успеха, "Meus anúncios")
-export const SHARE_CLICK = 'share_click'; // channel: whatsapp | copy_link, product_id, placement: post_publish | my_ads
+export const SHARE_CLICK = 'share_click'; // channel: whatsapp | copy_link, product_id, placement: post_publish
 
 // Авторизация
 export const CLICK_SOCIAL_LOGIN = 'click_social_login'; // platform

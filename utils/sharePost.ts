@@ -1,5 +1,5 @@
 export type ShareChannel = 'whatsapp' | 'copy_link';
-export type SharePlacement = 'post_publish' | 'my_ads';
+export type SharePlacement = 'post_publish';
 
 const UTM_MEDIUM = 'share';
 const SENTENCE_END_PATTERN = /[.!?…]$/u;

@@ -21,14 +21,10 @@ type SharedPost = {
   brandId?: string | null;
 };
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   post: SharedPost;
   placement: SharePlacement;
-  /** узкая строка под карточкой вместо двух больших кнопок */
-  isCompact?: boolean;
-}>(), {
-  isCompact: false,
-});
+}>();
 
 const router = useRouter();
 const config = useRuntimeConfig();
@@ -76,40 +72,7 @@ const copyLink = async () => {
 </script>
 
 <template>
-  <div
-    v-if="isCompact"
-    class="flex gap-1.5"
-  >
-    <UButton
-      :to="whatsappLink"
-      target="_blank"
-      rel="noopener noreferrer"
-      color="neutral"
-      variant="soft"
-      size="xs"
-      icon="i-simple-icons-whatsapp"
-      label="Partilhar"
-      aria-label="Partilhar no WhatsApp"
-      class="min-w-0 flex-1 justify-center"
-      @click="trackShare('whatsapp')"
-    />
-
-    <UButton
-      type="button"
-      color="neutral"
-      variant="soft"
-      size="xs"
-      icon="i-lucide-link"
-      aria-label="Copiar link"
-      square
-      @click="copyLink"
-    />
-  </div>
-
-  <div
-    v-else
-    class="flex flex-col gap-2"
-  >
+  <div class="flex flex-col gap-2">
     <UButton
       :to="whatsappLink"
       target="_blank"

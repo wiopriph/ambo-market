@@ -10,9 +10,9 @@ describe('buildShareUrl', () => {
       .toBe(`${PAGE_URL}?utm_source=whatsapp&utm_medium=share&utm_campaign=post_publish`);
   });
 
-  it('различает канал и место кнопки', () => {
-    expect(buildShareUrl(PAGE_URL, 'copy_link', 'my_ads'))
-      .toBe(`${PAGE_URL}?utm_source=copy_link&utm_medium=share&utm_campaign=my_ads`);
+  it('различает канал', () => {
+    expect(buildShareUrl(PAGE_URL, 'copy_link', 'post_publish'))
+      .toBe(`${PAGE_URL}?utm_source=copy_link&utm_medium=share&utm_campaign=post_publish`);
   });
 
   it('сохраняет существующие параметры адреса и не дублирует метки', () => {

@@ -83,7 +83,6 @@ const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS
       :list="(posts as any)"
       :isLoading="isLoading"
       :emptyText="emptyText"
-      sharePlacement="my_ads"
     />
   </div>
 </template>

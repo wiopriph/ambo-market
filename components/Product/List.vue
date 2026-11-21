@@ -2,8 +2,6 @@
 import type { Post } from '~/composables/usePosts/types';
 import { MAX_POSTS_PER_PAGE } from '~/composables/usePosts/constants';
 import { useFeedback } from '~/composables/useFeedback';
-import { POST_STATUSES } from '~/constants/post-statuses';
-import type { SharePlacement } from '~/utils/sharePost';
 
 
 const { openFeedback } = useFeedback();
@@ -13,8 +11,6 @@ interface ListProps {
   isLoading?: boolean;
   emptyTitle?: string;
   emptyText?: string;
-  /** показывает под активными объявлениями кнопки шеринга: только для списка своих объявлений */
-  sharePlacement?: SharePlacement;
 }
 
 
@@ -23,7 +19,6 @@ const props = withDefaults(defineProps<ListProps>(), {
   isLoading: false,
   emptyTitle: '',
   emptyText: '',
-  sharePlacement: undefined,
 });
 
 const hasList = computed(() => Array.isArray(props.list) && props.list.length);
@@ -56,44 +51,13 @@ const emptyDescription = computed(() => props.emptyText || 'Não encontrámos o 
     v-else-if="hasList"
     class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"
   >
-    <template
+    <ProductCard
       v-for="(product, index) in props.list"
       :key="index"
-    >
-      <div
-        v-if="sharePlacement"
-        class="flex flex-col gap-1.5"
-      >
-        <ProductCard
-          :product="product"
-          :priority="index < 5"
-          :highPriority="index < 2"
-          class="flex-1"
-        />
-
-        <ProductShareButtons
-          v-if="product.status === POST_STATUSES.OPEN"
-          :post="{
-            id: product.id,
-            title: product.title,
-            price: product.price,
-            cityId: product.location?.cityId,
-            categoryId: product.categoryId,
-            subcategoryId: product.subcategoryId,
-            brandId: product.brandId,
-          }"
-          :placement="sharePlacement"
-          isCompact
-        />
-      </div>
-
-      <ProductCard
-        v-else
-        :product="product"
-        :priority="index < 5"
-        :highPriority="index < 2"
-      />
-    </template>
+      :product="product"
+      :priority="index < 5"
+      :highPriority="index < 2"
+    />
   </div>
 
   <div
