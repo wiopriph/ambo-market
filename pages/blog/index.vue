@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { buildPageMeta } from '~/utils/pageMeta';
+
+
 const route = useRoute();
 
 const PER_PAGE = 20;
@@ -89,16 +92,7 @@ const hasPagination = computed(() => totalPages.value && totalPages.value > 1);
 const metaTitle = 'Blog Ambo Market – Dicas para Comprar e Vender Carros, Imóveis e Mais em Angola';
 const metaDescription = 'Guias e dicas para comprar e vender em Angola: como anunciar grátis, negociar carros usados, encontrar emprego, arrendar imóveis e muito mais no Ambo Market.';
 
-useHead({
-  title: metaTitle,
-  meta: [
-    { key: 'og:title', property: 'og:title', content: metaTitle },
-    { key: 'twitter:title', property: 'twitter:title', content: metaTitle },
-    { key: 'description', name: 'description', content: metaDescription },
-    { key: 'og:description', property: 'og:description', content: metaDescription },
-    { key: 'twitter:description', property: 'twitter:description', content: metaDescription },
-  ],
-});
+useHead({ title: metaTitle, meta: buildPageMeta(metaTitle, metaDescription) });
 
 const breadcrumbs = [
   { label: 'Página Inicial', to: { name: 'index' } },

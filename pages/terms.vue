@@ -1,17 +1,11 @@
 <script setup lang="ts">
+import { buildPageMeta } from '~/utils/pageMeta';
+
+
 const title = 'Termos de Uso – Ambo Market';
 const description = 'Leia os Termos de Uso da Ambo Market para conhecer as regras e condições de utilização da nossa plataforma de classificados em Angola.';
 
-useHead({
-  title,
-  meta: [
-    { key: 'description', name: 'description', content: description },
-    { key: 'og:title', property: 'og:title', content: title },
-    { key: 'og:description', property: 'og:description', content: description },
-    { key: 'twitter:title', property: 'twitter:title', content: title },
-    { key: 'twitter:description', property: 'twitter:description', content: description },
-  ],
-});
+useHead({ title, meta: buildPageMeta(title, description) });
 </script>
 
 <template>

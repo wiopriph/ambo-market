@@ -1,22 +1,13 @@
 <script setup lang="ts">
 import { useField, useForm } from 'vee-validate';
 import { object, string } from 'yup';
+import { buildPageMeta } from '~/utils/pageMeta';
 
 
 const title = 'Definir nova palavra-passe do Ambo Market';
 const description = 'Crie uma nova palavra-passe para a sua conta Ambo Market e recupere o acesso seguro aos seus classificados.';
 
-useHead({
-  title,
-  meta: [
-    { key: 'description', name: 'description', content: description },
-    { key: 'og:title', property: 'og:title', content: title },
-    { key: 'og:description', property: 'og:description', content: description },
-    { key: 'twitter:title', property: 'twitter:title', content: title },
-    { key: 'twitter:description', property: 'twitter:description', content: description },
-    { key: 'robots', name: 'robots', content: 'noindex, nofollow' },
-  ],
-});
+useHead({ title, meta: buildPageMeta(title, description, { isNoindex: true }) });
 
 const route = useRoute();
 const client = useSupabaseClient();

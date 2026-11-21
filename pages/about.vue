@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { buildPageMeta } from '~/utils/pageMeta';
+
+
 const metaTitle = 'Sobre a Ambo Market – Marketplace de Classificados em Angola';
 const metaDescription = 'A Ambo Market é o marketplace de classificados gratuito em Angola: compre e venda carros, imóveis, eletrónicos e muito mais. Simples, seguro e para todos.';
 
@@ -26,16 +29,7 @@ const values = [
   },
 ];
 
-useHead({
-  title: metaTitle,
-  meta: [
-    { key: 'description', name: 'description', content: metaDescription },
-    { key: 'og:title', property: 'og:title', content: metaTitle },
-    { key: 'og:description', property: 'og:description', content: metaDescription },
-    { key: 'twitter:title', property: 'twitter:title', content: metaTitle },
-    { key: 'twitter:description', property: 'twitter:description', content: metaDescription },
-  ],
-});
+useHead({ title: metaTitle, meta: buildPageMeta(metaTitle, metaDescription) });
 </script>
 
 <template>

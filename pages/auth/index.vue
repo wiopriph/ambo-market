@@ -6,6 +6,7 @@ import IconGoogle from 'assets/images/auth/socials/icon-google.svg?component';
 import { useUser } from '~/composables/useUser';
 import { CLICK_CREATE_ACCOUNT, CLICK_EMAIL_LOGIN, CLICK_SOCIAL_LOGIN } from '~/constants/analytics-events';
 import { forgetAuthRedirect, rememberAuthRedirect } from '~/utils/authRedirect';
+import { buildPageMeta } from '~/utils/pageMeta';
 
 
 definePageMeta({
@@ -40,17 +41,7 @@ const isPublishRedirect = computed(() => route.query.redirect === '/product/crea
 const title = 'Entrar no Ambo Market';
 const description = 'Aceda à sua conta Ambo Market para gerir anúncios, mensagens e favoritos.';
 
-useHead({
-  title,
-  meta: [
-    { key: 'description', name: 'description', content: description },
-    { key: 'og:title', property: 'og:title', content: title },
-    { key: 'og:description', property: 'og:description', content: description },
-    { key: 'twitter:title', property: 'twitter:title', content: title },
-    { key: 'twitter:description', property: 'twitter:description', content: description },
-    { key: 'robots', name: 'robots', content: 'noindex, nofollow' },
-  ],
-});
+useHead({ title, meta: buildPageMeta(title, description, { isNoindex: true }) });
 
 const {
   errors,

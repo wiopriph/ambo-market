@@ -1,17 +1,11 @@
 <script setup lang="ts">
+import { buildPageMeta } from '~/utils/pageMeta';
+
+
 const title = 'Política de Privacidade – Ambo Market';
 const description = 'Saiba como a Ambo Market recolhe, utiliza e protege os seus dados pessoais de acordo com a nossa Política de Privacidade.';
 
-useHead({
-  title,
-  meta: [
-    { key: 'description', name: 'description', content: description },
-    { key: 'og:title', property: 'og:title', content: title },
-    { key: 'og:description', property: 'og:description', content: description },
-    { key: 'twitter:title', property: 'twitter:title', content: title },
-    { key: 'twitter:description', property: 'twitter:description', content: description },
-  ],
-});
+useHead({ title, meta: buildPageMeta(title, description) });
 </script>
 
 <template>

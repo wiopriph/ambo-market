@@ -1,20 +1,12 @@
 <script setup lang="ts">
 import { CITIES } from '~/constants/cities';
+import { buildPageMeta } from '~/utils/pageMeta';
 
 
 const title = 'Classificados por Cidade em Angola – Luanda, Benguela, Huambo, Soyo | Ambo Market';
 const description = 'Encontre classificados na sua cidade: Luanda, Benguela, Huambo, Soyo, Malanje e mais. Compre, venda e negoceie perto de si no Ambo Market.';
 
-useHead({
-  title,
-  meta: [
-    { key: 'og:title', property: 'og:title', content: title },
-    { key: 'twitter:title', property: 'twitter:title', content: title },
-    { key: 'description', name: 'description', content: description },
-    { key: 'og:description', property: 'og:description', content: description },
-    { key: 'twitter:description', property: 'twitter:description', content: description },
-  ],
-});
+useHead({ title, meta: buildPageMeta(title, description) });
 
 const cities = computed(() => CITIES.map(city => ({
   id: city.id,

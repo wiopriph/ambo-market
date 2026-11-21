@@ -2,6 +2,7 @@
 import { useField, useForm } from 'vee-validate';
 import { object, string } from 'yup';
 import { useUser } from '~/composables/useUser';
+import { buildPageMeta } from '~/utils/pageMeta';
 
 
 definePageMeta({
@@ -17,17 +18,7 @@ definePageMeta({
 const title = 'Recuperar palavra-passe do Ambo Market';
 const description = 'Solicite um link para redefinir a palavra-passe da sua conta Ambo Market e volte a gerir os seus classificados.';
 
-useHead({
-  title,
-  meta: [
-    { key: 'description', name: 'description', content: description },
-    { key: 'og:title', property: 'og:title', content: title },
-    { key: 'og:description', property: 'og:description', content: description },
-    { key: 'twitter:title', property: 'twitter:title', content: title },
-    { key: 'twitter:description', property: 'twitter:description', content: description },
-    { key: 'robots', name: 'robots', content: 'noindex, nofollow' },
-  ],
-});
+useHead({ title, meta: buildPageMeta(title, description, { isNoindex: true }) });
 
 const route = useRoute();
 const { resetPassword } = useAuth();

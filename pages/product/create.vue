@@ -30,6 +30,7 @@ import { loadDraftImages, saveDraftImages } from '~/utils/draftImagesStore';
 import formatCurrency from '~/utils/formatCurrency';
 import { createUuid, MAX_POST_PHOTOS, parsePostId } from '~/utils/postDraft';
 import { getPublishError, PHONE_REQUIRED_TEXT, type PublishError } from '~/utils/publishError';
+import { buildPageMeta } from '~/utils/pageMeta';
 
 
 // страница доступна без логина: авторизация запрашивается на шаге "Публикации",
@@ -42,17 +43,7 @@ const isPhoneRequired = computed(() => !!currentUser.value && !currentUser.value
 const metaTitle = 'Publicar anúncio grátis - Ambo Market';
 const metaDescription = 'Crie um anúncio classificado grátis na Ambo Market. Adicione cidade, categoria, preço, descrição e fotos em poucos passos.';
 
-useHead({
-  title: metaTitle,
-  meta: [
-    { key: 'description', name: 'description', content: metaDescription },
-    { key: 'og:title', property: 'og:title', content: metaTitle },
-    { key: 'og:description', property: 'og:description', content: metaDescription },
-    { key: 'twitter:title', property: 'twitter:title', content: metaTitle },
-    { key: 'twitter:description', property: 'twitter:description', content: metaDescription },
-    { key: 'robots', name: 'robots', content: 'noindex, nofollow' },
-  ],
-});
+useHead({ title: metaTitle, meta: buildPageMeta(metaTitle, metaDescription, { isNoindex: true }) });
 
 const {
   errors,
