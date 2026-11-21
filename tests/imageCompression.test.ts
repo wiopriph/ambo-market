@@ -39,7 +39,9 @@ describe('runSequential', () => {
 
   it('ошибка одного файла не роняет остальные', async () => {
     const { done, failed } = await runSequential([1, 2, 3], async (n) => {
-      if (n === 2) throw new Error('boom');
+      if (n === 2) {
+        throw new Error('boom');
+      }
 
       return n;
     });
@@ -55,7 +57,9 @@ describe('runSequential', () => {
     await runSequential(
       ['a', 'b'],
       async (item) => {
-        if (item === 'a') throw new Error('bad');
+        if (item === 'a') {
+          throw new Error('bad');
+        }
 
         return item;
       },

@@ -78,7 +78,9 @@ const { value: password } = useField<string>('password');
 const { value: confirmPassword } = useField<string>('confirmPassword');
 
 const register = handleSubmit.withControlled(async () => {
-  if (isLoading.value) return;
+  if (isLoading.value) {
+    return;
+  }
 
   backendError.value = '';
   isLoading.value = true;

@@ -62,17 +62,23 @@ function listingKey(row: RpcRow): string | null {
     return row.city ? '' : null;
   }
 
-  if (!row.category) return null;
+  if (!row.category) {
+    return null;
+  }
 
   let key = row.category;
 
   if (withSubcategory) {
-    if (!row.subcategory) return null;
+    if (!row.subcategory) {
+      return null;
+    }
 
     key += `/${row.subcategory}`;
 
     if (withBrand) {
-      if (!row.brand) return null;
+      if (!row.brand) {
+        return null;
+      }
 
       key += `/${row.brand}`;
     }
@@ -87,14 +93,18 @@ function fromRpc(rows: RpcRow[], minCount: number): ListingPage[] {
   for (const row of rows) {
     const key = listingKey(row);
 
-    if (key === null) continue;
+    if (key === null) {
+      continue;
+    }
 
     let base = '/all';
 
     if (!(row.mask & 8)) {
       const cityId = getCityIdByName(row.city ?? '');
 
-      if (!cityId || cityId === 'all' || !VALID_CITY_IDS.has(cityId)) continue;
+      if (!cityId || cityId === 'all' || !VALID_CITY_IDS.has(cityId)) {
+        continue;
+      }
 
       base = `/${cityId}`;
     }

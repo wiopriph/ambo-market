@@ -68,7 +68,9 @@ const { value: password } = useField<string>('password');
 const { value: confirmPassword } = useField<string>('confirmPassword');
 
 const submitNewPassword = handleSubmit.withControlled(async () => {
-  if (isLoading.value || isTokenInvalid.value) return;
+  if (isLoading.value || isTokenInvalid.value) {
+    return;
+  }
 
   backendError.value = '';
   successMessage.value = '';

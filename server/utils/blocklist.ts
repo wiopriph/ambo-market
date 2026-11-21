@@ -48,7 +48,9 @@ export async function checkBlocklist(
     if (entry.kind === 'phone') {
       const blocked = stripCountryCode(digitsOnly(entry.value));
 
-      if (!blocked) continue;
+      if (!blocked) {
+        continue;
+      }
 
       if (phoneDigits && (phoneDigits.includes(blocked) || blocked.includes(phoneDigits))) {
         return entry;

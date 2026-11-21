@@ -78,7 +78,9 @@ const {
         const categoryId = this.parent.category;
         const category = CATEGORIES.find(c => c.id === categoryId);
 
-        if (category?.subcategories?.length) return !!value;
+        if (category?.subcategories?.length) {
+          return !!value;
+        }
 
         return true;
       }),
@@ -89,7 +91,9 @@ const {
         const category = CATEGORIES.find(c => c.id === categoryId);
         const subcategory = category?.subcategories?.find(sc => sc.id === subcategoryId);
 
-        if (subcategory?.brands?.length) return !!value;
+        if (subcategory?.brands?.length) {
+          return !!value;
+        }
 
         return true;
       }),
@@ -394,7 +398,9 @@ const compressProgress = ref('');
 const handleFileUpload = async (event: Event) => {
   const input = event.target as HTMLInputElement;
 
-  if (!input?.files?.length) return;
+  if (!input?.files?.length) {
+    return;
+  }
 
   // лишние фото отсекаем до сжатия: сервер отклонил бы весь запрос уже после загрузки
   const { accepted: files, rejectedCount } = splitByPhotoLimit(Array.from(input.files), images.value.length);
@@ -577,7 +583,9 @@ const onInvalidSubmit = ({ errors: submitErrors }: { errors: Record<string, stri
 };
 
 const createPost = handleSubmit.withControlled(async () => {
-  if (isLoading.value) return;
+  if (isLoading.value) {
+    return;
+  }
 
   // гость: сохраняем черновик и уводим на вход — после логина
   // возврат сюда, форма восстановится из черновика
@@ -663,7 +671,9 @@ const createPost = handleSubmit.withControlled(async () => {
 // помечено как проверенное, и ошибка "обязательное поле" появлялась бы сразу,
 // как только показан список. Отметку о проверке снимает только этот сброс.
 watch(category, () => {
-  if (isRestoringDraft) return;
+  if (isRestoringDraft) {
+    return;
+  }
 
   resetSubcategory({ value: '' });
   resetBrand({ value: '' });
@@ -671,7 +681,9 @@ watch(category, () => {
 });
 
 watch(subcategory, () => {
-  if (isRestoringDraft) return;
+  if (isRestoringDraft) {
+    return;
+  }
 
   resetBrand({ value: '' });
   setFieldValue('attributes', {}, false);

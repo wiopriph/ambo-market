@@ -60,7 +60,9 @@ export default defineSitemapEventHandler(async (event) => {
 
     rows.push(...((data ?? []) as PostRow[]));
 
-    if (!data || data.length < PAGE) break;
+    if (!data || data.length < PAGE) {
+      break;
+    }
   }
 
   return rows

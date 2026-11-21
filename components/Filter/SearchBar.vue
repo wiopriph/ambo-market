@@ -43,8 +43,11 @@ const buildParams = () => {
   for (const key of ['categoryId', 'subcategoryId', 'brandId']) {
     const val = route.params[key];
 
-    if (val) params[key] = val as string;
-    else break;
+    if (val) {
+      params[key] = val as string;
+    } else {
+      break;
+    }
   }
 
   return params;

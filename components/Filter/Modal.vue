@@ -62,9 +62,13 @@ const resetAttrControls = () => {
   const controls: Record<string, any> = {};
 
   for (const field of attributeFields.value) {
-    if (field.type === 'select') controls[field.key] = [];
+    if (field.type === 'select') {
+      controls[field.key] = [];
+    }
 
-    if (field.type === 'boolean') controls[field.key] = false;
+    if (field.type === 'boolean') {
+      controls[field.key] = false;
+    }
 
     if (field.type === 'number') {
       controls[`${field.key}_min`] = '';
@@ -82,7 +86,9 @@ const fillAttrControlsFromState = () => {
     if (field.type === 'select') {
       const raw = attrs.value[`attr_${field.key}`];
 
-      if (raw) newAttrs.value[field.key] = raw.split(',');
+      if (raw) {
+        newAttrs.value[field.key] = raw.split(',');
+      }
     }
 
     if (field.type === 'boolean' && attrs.value[`attr_${field.key}`] === '1') {
@@ -103,7 +109,9 @@ const buildAttrQuery = () => {
     if (field.type === 'select') {
       const values = (newAttrs.value[field.key] ?? []).filter(Boolean);
 
-      if (values.length) result[`attr_${field.key}`] = values.join(',');
+      if (values.length) {
+        result[`attr_${field.key}`] = values.join(',');
+      }
     }
 
     if (field.type === 'boolean' && newAttrs.value[field.key]) {
@@ -114,9 +122,13 @@ const buildAttrQuery = () => {
       const min = newAttrs.value[`${field.key}_min`];
       const max = newAttrs.value[`${field.key}_max`];
 
-      if (min) result[`attr_${field.key}_min`] = String(min);
+      if (min) {
+        result[`attr_${field.key}_min`] = String(min);
+      }
 
-      if (max) result[`attr_${field.key}_max`] = String(max);
+      if (max) {
+        result[`attr_${field.key}_max`] = String(max);
+      }
     }
   }
 
@@ -167,8 +179,11 @@ const updateFilters = () => {
     ['subcategoryId', newSubcategoryId.value],
     ['brandId', newBrandId.value],
   ]) {
-    if (value) params[key] = value;
-    else break;
+    if (value) {
+      params[key] = value;
+    } else {
+      break;
+    }
   }
 
   emit('close');

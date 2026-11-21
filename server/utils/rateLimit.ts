@@ -16,8 +16,11 @@ function cleanup() {
   for (const [key, timestamps] of hits) {
     const fresh = timestamps.filter(ts => ts > cutoff);
 
-    if (fresh.length) hits.set(key, fresh);
-    else hits.delete(key);
+    if (fresh.length) {
+      hits.set(key, fresh);
+    } else {
+      hits.delete(key);
+    }
   }
 }
 
