@@ -1,21 +1,9 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CATEGORIES } from '../constants/categories';
 import { CATEGORY_SEO } from '../constants/seoCategoryMeta';
+import { PRODUCT_SEO } from '../constants/seoProductMeta';
 import { SUBCATEGORY_SEO } from '../constants/seoSubcategoryMeta';
 
-
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf-8');
-
-// SEO-карта объявления лежит внутри компонента, поэтому проверяем её как текст
-const getMapBlock = (source: string, marker: string) => {
-  const start = source.indexOf(marker);
-
-  return source.slice(start, source.indexOf('\n};\n', start));
-};
-
-const getValues = (block: string, field: string) =>
-  [...block.matchAll(new RegExp(`^\\s+${field}: '(.*)',$`, 'gm'))].map(match => match[1]);
 
 describe('названия категорий берутся из справочника', () => {
   it('h1 страниц категорий строится из {name}', () => {
@@ -36,8 +24,7 @@ describe('названия категорий берутся из справоч
   });
 
   it('title объявления берёт категорию из {category}', () => {
-    const block = getMapBlock(read('components/Product/Page.vue'), 'const PRODUCT_SEO');
-    const titles = getValues(block, 'title');
+    const titles = Object.values(PRODUCT_SEO).flatMap(seo => [seo.city.title, seo.everywhere.title]);
 
     expect(titles).toHaveLength(CATEGORIES.length * 2);
     expect(titles.filter(title => !title.includes('| {category} | Ambo Market'))).toEqual([]);

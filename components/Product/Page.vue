@@ -1,44 +1,31 @@
 <script setup lang="ts">
-import type { RouteLocationRaw } from 'vue-router';
 // h3-утилиты не автоимпортируются в компонентах - только в server/
 import { setResponseHeader, setResponseStatus } from 'h3';
-import formatCurrency from '~/utils/formatCurrency';
-import { POST_STATUSES } from '~/constants/post-statuses';
-import type { PostCard, PostSeller } from '~/types/post';
-import { formatFullDate } from '~/utils/formatDate';
 import { useApi } from '~/composables/useApi';
+import { usePostContact } from '~/composables/usePostContact';
 import { useUser } from '~/composables/useUser';
-import { getApiErrorMessage, getApiErrorStatus } from '~/utils/apiError';
-import { getPostRoute } from '~/utils/getPostRoute';
-import { buildPostDescription } from '~/utils/postDescription';
-import { buildPostSchema } from '~/utils/postSchema';
 import {
-  CLICK_AD_FAVORITE,
   CLICK_AD_PHOTO,
-  CLICK_CALL,
-  CLICK_CHAT,
   CLICK_REPORT_AD,
   CLICK_SELLER_ALL_POSTS,
   CLICK_SELLER_POST,
-  CLICK_WHATSAPP,
-  VIEW_CONTACT,
 } from '~/constants/analytics-events';
-import { useFavorites } from '~/composables/useFavorites';
 import { getBrandName, getCategoryName, getSubcategoryName } from '~/constants/categories';
+import { POST_STATUSES } from '~/constants/post-statuses';
 import { formatAttributeValue, getProductAttributeFields } from '~/constants/productAttributes';
+import { PRODUCT_SEO } from '~/constants/seoProductMeta';
+import type { PostCard } from '~/types/post';
+import { getApiErrorStatus } from '~/utils/apiError';
+import formatCurrency from '~/utils/formatCurrency';
+import { formatFullDate } from '~/utils/formatDate';
+import { getPostRoute } from '~/utils/getPostRoute';
+import { getListingRoute, type ListingBreadcrumb } from '~/utils/listingNav';
+import { fillTemplate } from '~/utils/listingSeo';
+import { buildPostDescription } from '~/utils/postDescription';
+import { buildPostSchema } from '~/utils/postSchema';
 
 
 type BreadcrumbDepth = 'category' | 'subcategory' | 'brand';
-type Breadcrumb = {
-  title: string;
-  to?: RouteLocationRaw;
-};
-type CarouselApi = {
-  scrollTo: (index: number) => void;
-};
-type CarouselInstance = {
-  emblaApi?: CarouselApi | { value?: CarouselApi };
-};
 
 const props = withDefaults(defineProps<{
   breadcrumbDepth?: BreadcrumbDepth;
@@ -49,8 +36,6 @@ const props = withDefaults(defineProps<{
 const { pushEvent } = useAnalyticsEvent();
 
 const route = useRoute();
-const runtimeConfig = useRuntimeConfig();
-const toast = useToast();
 const api = useApi();
 
 const postId = computed(() => `${route.params.productId}`);
@@ -94,28 +79,19 @@ const { data: sellerPosts } = await useAsyncData(
   { watch: [() => route.params] },
 );
 
-const seller = computed({
-  get: () => product.value?.user,
-  set: (value: PostSeller) => {
-    if (product.value && product.value?.user) {
-      product.value.user = value;
-    }
-  },
-});
 const post = computed(() => product.value?.post);
+const seller = computed(() => product.value?.user);
 
-const categoryId = computed(() => post.value?.categoryId);
-const postCategoryName = computed(() => getCategoryName(categoryId.value ?? ''));
+const categoryId = computed(() => post.value?.categoryId ?? '');
+const subcategoryId = computed(() => post.value?.subcategoryId ?? '');
+const brandId = computed(() => post.value?.brandId ?? '');
 
-const subcategoryId = computed(() => post.value?.subcategoryId);
-const postSubcategoryName = computed(() => getSubcategoryName(categoryId.value ?? '', subcategoryId.value ?? ''));
+const postCategoryName = computed(() => getCategoryName(categoryId.value));
+const postSubcategoryName = computed(() => getSubcategoryName(categoryId.value, subcategoryId.value));
+const postBrandName = computed(() => getBrandName(categoryId.value, subcategoryId.value, brandId.value));
 
-const brandId = computed(() => post.value?.brandId);
-const postBrandName = computed(() => getBrandName(categoryId.value ?? '', subcategoryId.value ?? '', brandId.value ?? ''));
-
-const postLocation = computed(() => post.value?.location);
-const postCityId = computed(() => postLocation.value?.cityId ?? 'all');
-const postCityName = computed(() => postLocation.value?.cityName);
+const postCityId = computed(() => post.value?.location?.cityId ?? 'all');
+const postCityName = computed(() => post.value?.location?.cityName);
 
 // Канонический путь собирается из данных поста: если запрошенный URL не совпал
 // (устаревшая ссылка, у поста сменились категория или город) - отдаём 301.
@@ -153,7 +129,8 @@ if (import.meta.server && isRemoved.value) {
 }
 
 const formattedPrice = computed(() => formatCurrency(`${post.value?.price}`));
-const formattedDate = computed(() => post.value?.createdAt ? formatFullDate(post.value?.createdAt, 'pt') : '');
+const formattedDate = computed(() => (post.value?.createdAt ? formatFullDate(post.value.createdAt, 'pt') : ''));
+
 const productImages = computed(() => {
   const images = post.value?.images?.filter(Boolean) ?? [];
 
@@ -164,223 +141,33 @@ const productImages = computed(() => {
   return post.value?.preview ? [post.value.preview] : [];
 });
 
-const carousel = ref<CarouselInstance | null>(null);
-const activeImageIndex = ref(0);
-const fallbackImage = '/blog-placeholder.webp';
-const carouselSlides = computed(() => productImages.value.map((url, index) => ({
-  url,
-  index,
-  alt: post.value?.title ? `${post.value.title} — foto ${index + 1}` : `Foto ${index + 1}`,
-})));
-const hasGalleryImages = computed(() => carouselSlides.value.length > 0);
+const trackPhotoClick = () => pushEvent(CLICK_AD_PHOTO, { 'product_id': postId.value });
 
-watch(carouselSlides, () => {
-  activeImageIndex.value = 0;
-});
+// категория, город и дата уже есть в крошках и мета-строке: здесь только атрибуты товара
+const productDetails = computed(() => {
+  const attributes = post.value?.attributes ?? {};
 
-const setActiveImage = (index: number) => {
-  activeImageIndex.value = index;
-};
-
-const scrollCarouselTo = (index: number) => {
-  const emblaApi = carousel.value?.emblaApi;
-
-  if (!emblaApi) {
-    return;
-  }
-
-  if ('value' in emblaApi) {
-    emblaApi.value?.scrollTo(index);
-
-    return;
-  }
-
-  emblaApi.scrollTo(index);
-};
-
-const selectImage = (index: number) => {
-  // eslint-disable-next-line camelcase
-  pushEvent(CLICK_AD_PHOTO, { product_id: postId.value });
-
-  activeImageIndex.value = index;
-  scrollCarouselTo(index);
-};
-
-// полноэкранный просмотр: тап по фото открывает лайтбокс на текущем кадре
-const isLightboxOpen = ref(false);
-
-const openLightbox = (index: number) => {
-  // eslint-disable-next-line camelcase
-  pushEvent(CLICK_AD_PHOTO, { product_id: postId.value });
-
-  activeImageIndex.value = index;
-  isLightboxOpen.value = true;
-};
-
-const { isFavorite, toggleFavorite } = useFavorites();
-
-const favorite = computed(() => isFavorite(postId.value));
-
-const onFavoriteClick = () => {
-  pushEvent(CLICK_AD_FAVORITE, { 'product_id': postId.value });
-  toggleFavorite(postId.value);
-};
-
-const breadcrumbItems = computed(() => breadcrumbsList.value.map((item) => ({
-  label: item.title,
-  to: item.to,
-})));
-
-const attributeDetails = computed(() => {
-  const fields = getProductAttributeFields(categoryId.value, subcategoryId.value);
-  const attrs = post.value?.attributes ?? {};
-
-  return fields
+  return getProductAttributeFields(categoryId.value, subcategoryId.value)
     .map(field => ({
       label: field.label,
-      value: formatAttributeValue(field, attrs[field.key]),
+      value: formatAttributeValue(field, attributes[field.key]),
       icon: 'i-lucide-list-checks',
     }))
     .filter(item => item.value);
 });
 
-// только атрибуты товара: категория/город/дата уже есть в крошках и мета-строке
-const productDetails = computed(() => attributeDetails.value.filter(item => item.value));
+const isPostOpen = computed(() => post.value?.status === POST_STATUSES.OPEN);
+const isPostUnavailable = computed(() => !isPostOpen.value);
 
-const sellerMemberSince = computed(() =>
-  seller.value?.createdAt ? `Membro desde ${formatFullDate(seller.value.createdAt, 'pt')}` : '');
-
-const sellerActivePosts = computed(() => {
-  const activeCount = seller.value?.activePostsCount ?? 0;
-
-  if (!activeCount) {
+const statusLabel = computed(() => {
+  if (isPostOpen.value) {
     return '';
   }
 
-  return activeCount === 1 ? '1 anúncio ativo' : `${activeCount} anúncios ativos`;
+  return post.value?.status === POST_STATUSES.HOLD ? 'Em espera' : 'Fechado';
 });
 
-const hasSellerMeta = computed(() => !!sellerMemberSince.value || !!sellerActivePosts.value);
-
-const sellerAvatar = computed(() => ({
-  src: seller.value?.avatarUrl ?? undefined,
-  alt: seller.value?.name ?? undefined,
-  text: seller.value?.name?.slice(0, 2).toUpperCase(),
-}));
-
-// телефон не приходит с постом - раскрывается по клику "Mostrar contacto":
-// защита от парсинга базы продавцов + метрика лида view_contact
-const revealedPhone = ref<string | null>(null);
-const isContactLoading = ref(false);
-
-const hasContact = computed(() => seller.value?.hasContact ?? false);
-
-const showContact = async () => {
-  if (isContactLoading.value || revealedPhone.value) {
-    return;
-  }
-
-  isContactLoading.value = true;
-
-  try {
-    const { phone } = await api.posts.getContact(postId.value);
-
-    revealedPhone.value = phone;
-    pushEvent(VIEW_CONTACT, { 'product_id': postId.value });
-  } catch (contactError) {
-    toast.add({
-      title: getApiErrorMessage(contactError, 'Não foi possível obter o contacto'),
-      color: 'error',
-      icon: 'i-lucide-circle-alert',
-    });
-  } finally {
-    isContactLoading.value = false;
-  }
-};
-
-const phoneLink = computed(() => revealedPhone.value ? `tel:${revealedPhone.value}` : undefined);
-
-const whatsappLink = computed(() => {
-  const phone = revealedPhone.value?.replace(/\D/g, '');
-
-  if (!phone) {
-    return undefined;
-  }
-
-  const text = encodeURIComponent(
-    `Olá! Vi o seu anúncio "${post.value?.title ?? ''}" no Ambo Market e tenho interesse.`,
-  );
-
-  return `https://wa.me/${phone}?text=${text}`;
-});
-
-const onWhatsappClick = () => {
-  pushEvent(CLICK_WHATSAPP, { 'product_id': postId.value });
-};
-
-const onCallClick = () => {
-  pushEvent(CLICK_CALL, { 'product_id': postId.value });
-};
-
-const viewsCount = computed(() => post.value?.viewsCount ?? null);
-const isPostOpen = computed(() => post.value?.status === POST_STATUSES.OPEN);
-const isPostUnavailable = computed(() => !isPostOpen.value);
-const statusLabel = computed(() => {
-  if (post.value?.status === POST_STATUSES.CLOSED) {
-    return 'Fechado';
-  }
-
-  if (post.value?.status === POST_STATUSES.HOLD) {
-    return 'Em espera';
-  }
-
-  return 'Ativo';
-});
-
-const statusColor = computed(() => {
-  if (post.value?.status === POST_STATUSES.HOLD) {
-    return 'warning';
-  }
-
-  return isPostOpen.value ? 'success' : 'neutral';
-});
-const shareUrl = computed(() => {
-  const baseUrl = runtimeConfig.public.appBaseUrl;
-
-  if (!baseUrl) {
-    return route.fullPath;
-  }
-
-  return new URL(route.fullPath, baseUrl).toString();
-});
-
-const encodedShareUrl = computed(() => encodeURIComponent(shareUrl.value));
-const encodedShareText = computed(() => encodeURIComponent(`${post.value?.title || ''} ${shareUrl.value}`.trim()));
-
-const copyShareLink = async () => {
-  if (!import.meta.client || !navigator.clipboard) {
-    return;
-  }
-
-  await navigator.clipboard.writeText(shareUrl.value);
-
-  toast.add({
-    title: 'Link copiado',
-    color: 'success',
-    icon: 'i-lucide-check',
-  });
-};
-
-const shareMenuItems = computed(() => [[
-  { label: 'WhatsApp', icon: 'i-simple-icons-whatsapp', to: `https://wa.me/?text=${encodedShareText.value}`, target: '_blank' },
-  {
-    label: 'Facebook',
-    icon: 'i-simple-icons-facebook',
-    to: `https://www.facebook.com/sharer/sharer.php?u=${encodedShareUrl.value}`,
-    target: '_blank',
-  },
-  { label: 'Copiar link', icon: 'i-lucide-link', onSelect: copyShareLink },
-]]);
+const statusColor = computed(() => (post.value?.status === POST_STATUSES.HOLD ? 'warning' : 'neutral'));
 
 const sellerPostsList = computed(() => sellerPosts.value ?? []);
 
@@ -392,9 +179,9 @@ const recommendedPostsList = computed(() => {
     .slice(0, RELATED_BLOCK_SIZE);
 });
 
-const sellerProfileRoute = computed(() => seller.value?.id ?
+const sellerProfileRoute = computed(() => (seller.value?.id ?
   { name: 'user-userId-status', params: { userId: seller.value.id } } :
-  undefined);
+  undefined));
 
 // ссылка на профиль нужна, только если у продавца есть объявления сверх показанных
 const sellerMorePostsLabel = computed(() => {
@@ -404,7 +191,7 @@ const sellerMorePostsLabel = computed(() => {
   return otherPostsCount > sellerPostsList.value.length ? `Ver todos (${otherPostsCount})` : '';
 });
 
-const sellerMorePostsRoute = computed(() => sellerMorePostsLabel.value ? sellerProfileRoute.value : undefined);
+const sellerMorePostsRoute = computed(() => (sellerMorePostsLabel.value ? sellerProfileRoute.value : undefined));
 
 const onSellerPostClick = (sellerPost: PostCard) => {
   pushEvent(CLICK_SELLER_POST, { 'product_id': sellerPost.id, 'source_product_id': postId.value });
@@ -414,113 +201,25 @@ const onSellerAllPostsClick = () => {
   pushEvent(CLICK_SELLER_ALL_POSTS, { 'seller_id': seller.value?.id, 'source_product_id': postId.value });
 };
 
-// {category} подставляется из справочника категорий: название задаётся в одном месте
-type ProductSeoEntry = { title: string };
-
-const PRODUCT_SEO: Record<string, { city: ProductSeoEntry; everywhere: ProductSeoEntry }> = {
-  vehicles: {
-    city: {
-      title: 'Comprar {title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: 'Comprar {title} | {category} | Ambo Market',
-    },
-  },
-  'real-estate': {
-    city: {
-      title: '{title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: '{title} | {category} | Ambo Market',
-    },
-  },
-  electronics: {
-    city: {
-      title: 'Comprar {title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: 'Comprar {title} | {category} | Ambo Market',
-    },
-  },
-  fashion: {
-    city: {
-      title: 'Comprar {title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: 'Comprar {title} | {category} | Ambo Market',
-    },
-  },
-  jobs: {
-    city: {
-      title: '{title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: '{title} | {category} | Ambo Market',
-    },
-  },
-  services: {
-    city: {
-      title: '{title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: '{title} | {category} | Ambo Market',
-    },
-  },
-  animals: {
-    city: {
-      title: 'Comprar {title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: 'Comprar {title} | {category} | Ambo Market',
-    },
-  },
-  hobby: {
-    city: {
-      title: 'Comprar {title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: 'Comprar {title} | {category} | Ambo Market',
-    },
-  },
-  kids: {
-    city: {
-      title: 'Comprar {title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: 'Comprar {title} | {category} | Ambo Market',
-    },
-  },
-  home: {
-    city: {
-      title: 'Comprar {title} em {city} | {category} | Ambo Market',
-    },
-    everywhere: {
-      title: 'Comprar {title} | {category} | Ambo Market',
-    },
-  },
-};
-
-const fillStr = (str: string, vars: Record<string, string>) =>
-  str.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? _);
+const categoryRoute = computed(() => getListingRoute({ cityId: postCityId.value, categoryId: categoryId.value }));
 
 const seo = computed(() => {
-  const cityKey = postCityId.value && postCityName.value ? 'city' : 'everywhere';
-  const catSeo = PRODUCT_SEO[categoryId.value ?? ''];
-  const entry = catSeo?.[cityKey];
+  const entry = PRODUCT_SEO[categoryId.value]?.[postCityName.value ? 'city' : 'everywhere'];
 
-  const vars = {
-    title: post.value?.title ?? '',
-    city: postCityName.value ?? '',
-    category: postCategoryName.value,
-  };
+  const title = entry ?
+    fillTemplate(entry.title, {
+      title: post.value?.title ?? '',
+      city: postCityName.value ?? '',
+      category: postCategoryName.value,
+    }) :
+    (post.value?.title ?? '');
 
-  const title = entry ? fillStr(entry.title, vars) : (post.value?.title ?? '');
   const description = buildPostDescription({
     description: post.value?.description,
     title: post.value?.title,
     city: postCityName.value,
   });
-  // полноразмерное фото (до 1920px) - превью 360px слишком мелкое для og:image
+  // полноразмерное фото (до 1920px): превью 360px слишком мелкое для og:image
   const image = post.value?.images?.[0] || post.value?.preview || '';
 
   return { title, description, image };
@@ -556,52 +255,25 @@ const meta = computed(() => {
   return tags;
 });
 
+// глубина крошек задаётся маршрутом: по ней страница знает, какие уровни есть в URL
 const breadcrumbsList = computed(() => {
-  const breadcrumbs: Breadcrumb[] = [{
-    title: 'Início',
-    to: {
-      name: 'cityId',
-      params: {
-        cityId: postCityId.value,
-      },
-    },
-  }, {
-    title: postCategoryName.value,
-    to: {
-      name: 'cityId-categoryId',
-      params: {
-        categoryId: categoryId.value,
-        cityId: postCityId.value,
-      },
-    },
-  }];
+  const location = { cityId: postCityId.value, categoryId: categoryId.value };
+  const breadcrumbs: ListingBreadcrumb[] = [
+    { title: 'Início', to: getListingRoute({ cityId: postCityId.value }) },
+    { title: postCategoryName.value, to: getListingRoute(location) },
+  ];
 
-  if (props.breadcrumbDepth === 'subcategory' || props.breadcrumbDepth === 'brand') {
+  if (props.breadcrumbDepth !== 'category') {
     breadcrumbs.push({
       title: postSubcategoryName.value,
-      to: {
-        name: 'cityId-categoryId-subcategoryId',
-        params: {
-          categoryId: categoryId.value,
-          subcategoryId: subcategoryId.value,
-          cityId: postCityId.value,
-        },
-      },
+      to: getListingRoute({ ...location, subcategoryId: subcategoryId.value }),
     });
   }
 
   if (props.breadcrumbDepth === 'brand') {
     breadcrumbs.push({
       title: postBrandName.value,
-      to: {
-        name: 'cityId-categoryId-subcategoryId-brandId',
-        params: {
-          categoryId: categoryId.value,
-          subcategoryId: subcategoryId.value,
-          brandId: brandId.value,
-          cityId: postCityId.value,
-        },
-      },
+      to: getListingRoute({ ...location, subcategoryId: subcategoryId.value, brandId: brandId.value }),
     });
   }
 
@@ -609,6 +281,11 @@ const breadcrumbsList = computed(() => {
 
   return breadcrumbs;
 });
+
+const breadcrumbItems = computed(() => breadcrumbsList.value.map(item => ({
+  label: item.title,
+  to: item.to,
+})));
 
 const { absoluteUrl, breadcrumbList, jsonLdScript } = useJsonLd();
 
@@ -620,11 +297,11 @@ const postSchema = computed(() => (post.value ?
     subcategoryName: postSubcategoryName.value,
     brandName: brandId.value ? postBrandName.value : undefined,
     cityName: postCityName.value ?? undefined,
-    seller: seller.value ?
+    seller: seller.value && sellerProfileRoute.value ?
       {
         id: seller.value.id ?? undefined,
         name: seller.value.name ?? undefined,
-        url: absoluteUrl({ name: 'user-userId-status', params: { userId: seller.value.id } }),
+        url: absoluteUrl(sellerProfileRoute.value),
       } :
       undefined,
   }) :
@@ -637,7 +314,6 @@ useHead({ title: title.value, meta: meta.value, script: script.value });
 const { uid } = useUser();
 
 const isOwnerUser = computed(() => uid.value === seller.value?.id);
-const hasControlButtons = computed(() => post.value?.status === POST_STATUSES.OPEN);
 
 // счётчик просмотров: пингуем один раз на каждый открытый пост (не считаем владельца)
 if (import.meta.client) {
@@ -652,41 +328,40 @@ if (import.meta.client) {
   );
 }
 
+const postTitle = computed(() => post.value?.title);
 
-const isChatLoading = ref(false);
+const {
+  revealedPhone,
+  isContactLoading,
+  showContact,
+  phoneLink,
+  whatsappLink,
+  trackWhatsapp,
+  trackCall,
+  isChatLoading,
+  openChat,
+} = usePostContact(postId, postTitle);
 
-const openChat = async () => {
-  // eslint-disable-next-line camelcase
-  pushEvent(CLICK_CHAT, { product_id: postId.value });
-
-  if (!uid.value) {
-    navigateTo({ name: 'auth', query: { redirect: route.fullPath } });
-
-    return;
-  }
-
-  isChatLoading.value = true;
-
-  try {
-    const { id } = await api.chats.open(postId.value);
-
-    await navigateTo({ name: 'my-chats-chatId', params: { chatId: id } });
-  } catch (chatError) {
-    toast.add({
-      title: getApiErrorMessage(chatError, 'Não foi possível iniciar a conversa'),
-      color: 'error',
-    });
-  } finally {
-    isChatLoading.value = false;
-  }
-};
+const hasContact = computed(() => seller.value?.hasContact ?? false);
 
 const isClosePostModalVisible = ref(false);
 
+const openClosePostModal = () => {
+  isClosePostModalVisible.value = true;
+};
+
+const closeClosePostModal = () => {
+  isClosePostModalVisible.value = false;
+};
+
+const markPostClosed = () => {
+  if (product.value?.post) {
+    product.value.post.status = POST_STATUSES.CLOSED;
+  }
+};
+
 const isReportModalVisible = ref(false);
 const isReported = ref(false);
-const reportLabel = computed(() =>
-  isReported.value ? 'Denunciado — obrigado' : 'Algo suspeito? Denuncie o anúncio');
 
 onMounted(() => {
   isReported.value = !!localStorage.getItem(`reported:${postId.value}`);
@@ -697,16 +372,35 @@ const openReport = () => {
   isReportModalVisible.value = true;
 };
 
+const closeReport = () => {
+  isReportModalVisible.value = false;
+};
+
 const onReported = () => {
   isReported.value = true;
   localStorage.setItem(`reported:${postId.value}`, '1');
 };
 
-const closePost = () => {
-  if (product.value?.post) {
-    product.value.post.status = POST_STATUSES.CLOSED;
-  }
-};
+const contactActions = computed(() => ({
+  isOwner: isOwnerUser.value,
+  canClose: isPostOpen.value,
+  hasContact: hasContact.value,
+  isUnavailable: isPostUnavailable.value,
+  revealedPhone: revealedPhone.value,
+  phoneLink: phoneLink.value,
+  whatsappLink: whatsappLink.value,
+  isContactLoading: isContactLoading.value,
+  isChatLoading: isChatLoading.value,
+}));
+
+const summary = computed(() => ({
+  postId: postId.value,
+  title: post.value?.title ?? null,
+  price: formattedPrice.value,
+  cityName: postCityName.value,
+  date: formattedDate.value,
+  viewsCount: post.value?.viewsCount ?? null,
+}));
 </script>
 
 <template>
@@ -716,464 +410,62 @@ const closePost = () => {
       class="overflow-x-auto"
     />
 
-    <section
+    <ProductRemovedNotice
       v-if="isRemoved"
-      class="space-y-3 rounded-2xl border border-default bg-default p-8 text-center"
-    >
-      <h1 class="text-lg font-bold text-highlighted">
-        Este anúncio já não está disponível
-      </h1>
-
-      <p class="text-sm text-muted">
-        Foi removido ou expirou. Veja anúncios semelhantes abaixo ou explore a categoria.
-      </p>
-
-      <UButton
-        :to="{ name: 'cityId-categoryId', params: { cityId: postCityId, categoryId } }"
-        color="primary"
-        variant="soft"
-        class="justify-center"
-      >
-        Ver {{ postCategoryName }}
-      </UButton>
-    </section>
+      :categoryName="postCategoryName"
+      :categoryRoute="categoryRoute"
+    />
 
     <section v-else-if="post && seller">
       <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div class="space-y-4">
-          <div class="overflow-hidden rounded-2xl border border-default bg-default">
-            <div class="relative">
-              <UCarousel
-                v-if="hasGalleryImages"
-                ref="carousel"
-                v-slot="{ item: slide }"
-                :items="carouselSlides"
-                :arrows="carouselSlides.length > 1"
-                :prev="{ color: 'neutral', variant: 'soft', size: 'lg' }"
-                :next="{ color: 'neutral', variant: 'soft', size: 'lg' }"
-                :ui="{ container: 'flex w-full ms-0', item: 'basis-full shrink-0 ps-0' }"
-                fade
-                loop
-                class="w-full overflow-hidden"
-                @select="setActiveImage"
-              >
-                <div class="aspect-square w-full overflow-hidden sm:aspect-[4/3]">
-                  <img
-                    :src="slide.url"
-                    :alt="slide.alt"
-                    class="h-full w-full cursor-zoom-in object-cover"
-                    @click="openLightbox(slide.index)"
-                  >
-                </div>
-              </UCarousel>
+          <ProductGallery
+            :images="productImages"
+            :title="post.title"
+            :statusLabel="statusLabel"
+            :statusColor="statusColor"
+            @photo-click="trackPhotoClick"
+          />
 
-              <div
-                v-else
-                class="aspect-square w-full overflow-hidden sm:aspect-[4/3]"
-              >
-                <img
-                  :src="fallbackImage"
-                  :alt="post.title ?? ''"
-                  class="h-full w-full object-cover"
-                >
-              </div>
+          <ProductSummary
+            v-bind="summary"
+            layout="mobile"
+          />
 
-              <div class="absolute bottom-3 left-3 flex gap-2">
-                <UBadge
-                  v-if="carouselSlides.length > 1"
-                  color="neutral"
-                  variant="solid"
-                  class="bg-black/60 text-white backdrop-blur-sm"
-                >
-                  {{ activeImageIndex + 1 }} / {{ carouselSlides.length }}
-                </UBadge>
-
-                <UBadge
-                  v-if="isPostUnavailable"
-                  :color="statusColor"
-                  variant="subtle"
-                  class="backdrop-blur-sm"
-                >
-                  {{ statusLabel }}
-                </UBadge>
-              </div>
-            </div>
-
-            <div
-              v-if="carouselSlides.length > 1"
-              class="hidden gap-2 overflow-x-auto px-4 py-3 md:flex"
-            >
-              <button
-                v-for="(thumb, i) in carouselSlides"
-                :key="i"
-                type="button"
-                class="size-14 shrink-0 overflow-hidden rounded-lg border-2 transition"
-                :class="activeImageIndex === i ? 'border-primary' : 'border-transparent opacity-60 hover:opacity-100'"
-                @click="selectImage(i)"
-              >
-                <img
-                  :src="thumb.url"
-                  :alt="thumb.alt"
-                  class="h-full w-full object-cover"
-                  loading="lazy"
-                >
-              </button>
-            </div>
-          </div>
-
-          <div class="rounded-2xl border border-default bg-default px-5 py-4 lg:hidden">
-            <div class="flex items-start gap-2">
-              <p
-                class="flex-1 text-2xl font-bold text-primary"
-                v-text="formattedPrice"
-              />
-
-              <UButton
-                icon="i-lucide-heart"
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                :class="favorite ? 'text-red-500' : ''"
-                :aria-label="favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
-                @click="onFavoriteClick"
-              />
-
-              <UDropdownMenu
-                :items="shareMenuItems"
-              >
-                <UButton
-                  icon="i-lucide-share-2"
-                  color="neutral"
-                  variant="ghost"
-                  size="sm"
-                  aria-label="Partilhar anúncio"
-                />
-              </UDropdownMenu>
-            </div>
-
-            <h1
-              class="mt-1 text-lg font-bold leading-snug text-highlighted"
-              v-text="post.title"
-            />
-
-            <div class="mt-2 flex flex-wrap gap-3 text-sm text-muted">
-              <span
-                v-if="postCityName"
-                class="flex items-center gap-1"
-              >
-                <UIcon
-                  name="i-lucide-map-pin"
-                  class="size-4"
-                />
-                {{ postCityName }}
-              </span>
-
-              <span
-                v-if="formattedDate"
-                class="flex items-center gap-1"
-              >
-                <UIcon
-                  name="i-lucide-calendar-days"
-                  class="size-4"
-                />
-                {{ formattedDate }}
-              </span>
-
-              <span
-                v-if="viewsCount && viewsCount > 100"
-                class="flex items-center gap-1"
-              >
-                <UIcon
-                  name="i-lucide-eye"
-                  class="size-4"
-                />
-                {{ viewsCount }}
-              </span>
-            </div>
-          </div>
-
-          <div
-            v-if="post.description"
-            class="rounded-2xl border border-default bg-default overflow-hidden"
-          >
-            <div class="border-b border-default px-5 py-3">
-              <p
-                class="text-sm font-semibold text-highlighted"
-                v-text="'Descrição do produto'"
-              />
-            </div>
-
-            <div class="px-5 py-4">
-              <p
-                class="whitespace-pre-line break-words text-sm leading-relaxed text-toned"
-                v-text="post.description"
-              />
-            </div>
-          </div>
-
-          <div
-            v-if="productDetails.length"
-            class="rounded-2xl border border-default bg-default overflow-hidden"
-          >
-            <div class="border-b border-default px-5 py-3">
-              <p
-                class="text-sm font-semibold text-highlighted"
-                v-text="'Detalhes'"
-              />
-            </div>
-
-            <dl class="divide-y divide-default">
-              <div
-                v-for="item in productDetails"
-                :key="item.label"
-                class="flex items-start gap-3 px-5 py-3"
-              >
-                <UIcon
-                  :name="item.icon"
-                  class="mt-0.5 size-4 shrink-0 text-muted"
-                />
-
-                <dt
-                  class="w-28 shrink-0 text-sm text-muted"
-                  v-text="item.label"
-                />
-
-                <dd
-                  class="min-w-0 flex-1 break-words text-sm font-medium text-highlighted"
-                  v-text="item.value"
-                />
-              </div>
-            </dl>
-          </div>
+          <ProductDescription
+            :description="post.description"
+            :details="productDetails"
+          />
         </div>
 
         <aside class="space-y-4 lg:sticky lg:top-[74px] lg:self-start">
-          <div class="hidden rounded-2xl border border-default bg-default px-5 py-4 lg:block">
-            <div class="flex items-start gap-2">
-              <h1
-                class="flex-1 text-xl font-bold text-highlighted"
-                v-text="post.title"
-              />
+          <ProductSummary
+            v-bind="summary"
+            layout="desktop"
+          />
 
-              <UButton
-                icon="i-lucide-heart"
-                color="neutral"
-                variant="ghost"
-                size="sm"
-                :class="favorite ? 'text-red-500' : ''"
-                :aria-label="favorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
-                @click="onFavoriteClick"
-              />
-
-              <UDropdownMenu
-                :items="shareMenuItems"
-              >
-                <UButton
-                  icon="i-lucide-share-2"
-                  color="neutral"
-                  variant="ghost"
-                  size="sm"
-                  aria-label="Partilhar anúncio"
-                />
-              </UDropdownMenu>
-            </div>
-
-            <p
-              class="mt-1 text-2xl font-bold text-primary"
-              v-text="formattedPrice"
-            />
-
-            <div class="mt-2 flex flex-wrap gap-3 text-sm text-muted">
-              <span
-                v-if="postCityName"
-                class="flex items-center gap-1"
-              >
-                <UIcon
-                  name="i-lucide-map-pin"
-                  class="size-4"
-                />
-                {{ postCityName }}
-              </span>
-
-              <span
-                v-if="formattedDate"
-                class="flex items-center gap-1"
-              >
-                <UIcon
-                  name="i-lucide-calendar-days"
-                  class="size-4"
-                />
-                {{ formattedDate }}
-              </span>
-
-              <span
-                v-if="viewsCount && viewsCount > 100"
-                class="flex items-center gap-1"
-              >
-                <UIcon
-                  name="i-lucide-eye"
-                  class="size-4"
-                />
-                {{ viewsCount }}
-              </span>
-            </div>
-          </div>
-
-          <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
-            <div class="px-5 py-4">
-              <UUser
-                :name="seller.name ?? undefined"
-                :avatar="sellerAvatar"
-                :to="sellerProfileRoute"
-                size="lg"
-              >
-                <template
-                  v-if="hasSellerMeta"
-                  #description
-                >
-                  <span
-                    v-if="sellerMemberSince"
-                    class="block"
-                    v-text="sellerMemberSince"
-                  />
-
-                  <span
-                    v-if="sellerActivePosts"
-                    class="block"
-                    v-text="sellerActivePosts"
-                  />
-                </template>
-
-                <template
-                  v-else
-                  #description
-                >
-                  Vendedor
-                </template>
-              </UUser>
-            </div>
-
+          <ProductSellerCard
+            :seller="seller"
+            :profileRoute="sellerProfileRoute"
+          >
             <div class="hidden px-5 py-4 space-y-2 lg:block">
-              <UButton
-                v-if="!isOwnerUser"
-                label="Conversar"
-                icon="i-lucide-message-circle"
-                color="primary"
-                variant="soft"
-                block
-                :loading="isChatLoading"
-                :disabled="isPostUnavailable"
-                @click="openChat"
+              <ProductContactActions
+                v-bind="contactActions"
+                layout="sidebar"
+                @chat="openChat"
+                @close-post="openClosePostModal"
+                @show-contact="showContact"
+                @call="trackCall"
+                @whatsapp="trackWhatsapp"
               />
-
-              <UButton
-                v-if="hasControlButtons && isOwnerUser"
-                label="Fechar anúncio"
-                icon="i-lucide-lock"
-                color="neutral"
-                variant="soft"
-                block
-                @click="isClosePostModalVisible = true"
-              />
-
-              <template v-else-if="!hasContact">
-                <UButton
-                  label="Contacto indisponível"
-                  icon="i-lucide-phone-off"
-                  color="neutral"
-                  variant="soft"
-                  block
-                  disabled
-                />
-              </template>
-
-              <template v-else-if="!revealedPhone">
-                <UButton
-                  label="Mostrar contacto"
-                  icon="i-lucide-phone"
-                  color="primary"
-                  block
-                  :loading="isContactLoading"
-                  :disabled="isPostUnavailable"
-                  @click="showContact"
-                />
-              </template>
-
-              <template v-else>
-                <p
-                  class="text-center text-sm font-semibold text-highlighted"
-                  v-text="revealedPhone"
-                />
-
-                <UButton
-                  label="Ligar ao vendedor"
-                  :href="phoneLink"
-                  icon="i-lucide-phone"
-                  color="primary"
-                  block
-                  :disabled="!phoneLink || isPostUnavailable"
-                  @click="onCallClick"
-                />
-
-                <UButton
-                  v-if="whatsappLink"
-                  label="WhatsApp"
-                  :href="whatsappLink"
-                  target="_blank"
-                  icon="i-simple-icons-whatsapp"
-                  block
-                  :disabled="isPostUnavailable"
-                  class="bg-[#25D366] hover:bg-[#1ebe5b] text-white"
-                  @click="onWhatsappClick"
-                />
-              </template>
             </div>
-          </div>
+          </ProductSellerCard>
 
-          <div class="rounded-2xl border border-default bg-default px-5 py-4">
-            <div class="flex items-center gap-2">
-              <UIcon
-                name="i-lucide-shield-check"
-                class="size-4 shrink-0 text-primary"
-              />
-
-              <p class="text-sm font-semibold text-highlighted">
-                Dicas de segurança
-              </p>
-            </div>
-
-            <ul class="mt-3 space-y-2 text-xs leading-relaxed text-muted">
-              <li class="flex gap-2">
-                <span aria-hidden="true">•</span>
-                Encontre-se com o vendedor em locais públicos e movimentados
-              </li>
-
-              <li class="flex gap-2">
-                <span aria-hidden="true">•</span>
-                Verifique o produto antes de pagar — nunca envie dinheiro adiantado
-              </li>
-
-              <li class="flex gap-2">
-                <span aria-hidden="true">•</span>
-                Desconfie de preços muito abaixo do mercado
-              </li>
-            </ul>
-
-            <button
-              v-if="!isOwnerUser"
-              type="button"
-              :disabled="isReported"
-              class="mt-3 flex items-center gap-1.5 text-xs font-medium text-muted transition enabled:hover:text-error disabled:cursor-default"
-              @click="openReport"
-            >
-              <UIcon
-                name="i-lucide-flag"
-                class="size-3.5"
-              />
-
-              <span v-text="reportLabel" />
-            </button>
-          </div>
+          <ProductSafetyTips
+            :canReport="!isOwnerUser"
+            :isReported="isReported"
+            @report="openReport"
+          />
         </aside>
       </div>
 
@@ -1185,72 +477,15 @@ const closePost = () => {
           />
 
           <div class="flex gap-2">
-            <UButton
-              v-if="!isOwnerUser"
-              label="Conversar"
-              icon="i-lucide-message-circle"
-              color="primary"
-              variant="soft"
-              class="flex-1"
-              :loading="isChatLoading"
-              :disabled="isPostUnavailable"
-              @click="openChat"
+            <ProductContactActions
+              v-bind="contactActions"
+              layout="bar"
+              @chat="openChat"
+              @close-post="openClosePostModal"
+              @show-contact="showContact"
+              @call="trackCall"
+              @whatsapp="trackWhatsapp"
             />
-
-            <UButton
-              v-if="hasControlButtons && isOwnerUser"
-              label="Fechar anúncio"
-              icon="i-lucide-lock"
-              color="neutral"
-              variant="soft"
-              class="flex-1"
-              @click="isClosePostModalVisible = true"
-            />
-
-            <UButton
-              v-else-if="!hasContact"
-              label="Contacto indisponível"
-              icon="i-lucide-phone-off"
-              color="neutral"
-              variant="soft"
-              class="flex-1"
-              disabled
-            />
-
-            <UButton
-              v-else-if="!revealedPhone"
-              label="Mostrar contacto"
-              icon="i-lucide-phone"
-              color="primary"
-              class="flex-1"
-              :loading="isContactLoading"
-              :disabled="isPostUnavailable"
-              @click="showContact"
-            />
-
-            <template v-else>
-              <UButton
-                label="Ligar ao vendedor"
-                :href="phoneLink"
-                icon="i-lucide-phone"
-                color="primary"
-                class="flex-1"
-                :disabled="!phoneLink || isPostUnavailable"
-                @click="onCallClick"
-              />
-
-              <UButton
-                v-if="whatsappLink"
-                icon="i-simple-icons-whatsapp"
-                size="md"
-                :href="whatsappLink"
-                target="_blank"
-                aria-label="Contactar no WhatsApp"
-                class="bg-[#25D366] hover:bg-[#1ebe5b] text-white"
-                :disabled="isPostUnavailable"
-                @click="onWhatsappClick"
-              />
-            </template>
           </div>
         </div>
       </div>
@@ -1258,22 +493,15 @@ const closePost = () => {
       <LazyProductCloseModal
         v-if="isClosePostModalVisible"
         :postId="postId"
-        @change-status="closePost"
-        @close="isClosePostModalVisible = false"
+        @change-status="markPostClosed"
+        @close="closeClosePostModal"
       />
 
       <LazyProductReportModal
         v-if="isReportModalVisible"
         :postId="postId"
         @reported="onReported"
-        @close="isReportModalVisible = false"
-      />
-
-      <ProductGalleryLightbox
-        v-model:open="isLightboxOpen"
-        :images="carouselSlides"
-        :startIndex="activeImageIndex"
-        @select="selectImage"
+        @close="closeReport"
       />
     </section>
 
