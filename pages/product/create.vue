@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useDebounceFn, useEventListener } from '@vueuse/core';
 import { useField, useForm } from 'vee-validate';
-import { array, object, string } from 'yup';
-import formatCurrency from '~/utils/formatCurrency';
 import { useApi } from '~/composables/useApi';
+import { dataUrlToFile, useImageCompression } from '~/composables/useImageCompression';
+import { usePostPhotos } from '~/composables/usePostPhotos';
 import { usePosts } from '~/composables/usePosts';
 import { useUser } from '~/composables/useUser';
 import {
@@ -14,10 +14,21 @@ import {
   VIEW_POST_FORM_STEP,
 } from '~/constants/analytics-events';
 import { CATEGORIES } from '~/constants/categories';
-import { CITIES } from '~/constants/cities';
+import { getCityById } from '~/constants/cities';
+import {
+  createPostFormSchema,
+  FIELD_STEP,
+  getEmptyPostForm,
+  getTitlePlaceholder,
+  STEP_FIELDS,
+  WIZARD_STEPS,
+  type PublishedPost,
+} from '~/constants/postForm';
 import { getProductAttributeFields } from '~/constants/productAttributes';
+import type { ImageInput } from '~/types/post';
 import { loadDraftImages, saveDraftImages } from '~/utils/draftImagesStore';
-import { createUuid, MAX_POST_PHOTOS, parsePostId, splitByPhotoLimit } from '~/utils/postDraft';
+import formatCurrency from '~/utils/formatCurrency';
+import { createUuid, MAX_POST_PHOTOS, parsePostId } from '~/utils/postDraft';
 import { getPublishError, PHONE_REQUIRED_TEXT, type PublishError } from '~/utils/publishError';
 
 
@@ -26,17 +37,7 @@ import { getPublishError, PHONE_REQUIRED_TEXT, type PublishError } from '~/utils
 const { currentUser, isLoggedIn, fetchProfile } = useUser();
 const api = useApi();
 
-const needPhoneNumber = computed(() => currentUser.value && !currentUser.value.phone);
-
-type Image = {
-  base64: string;
-  mimeType: string;
-};
-
-type SelectItem = {
-  label: string;
-  value: string;
-};
+const isPhoneRequired = computed(() => !!currentUser.value && !currentUser.value.phone);
 
 const metaTitle = 'Publicar anúncio grátis - Ambo Market';
 const metaDescription = 'Crie um anúncio classificado grátis na Ambo Market. Adicione cidade, categoria, preço, descrição e fotos em poucos passos.';
@@ -60,51 +61,8 @@ const {
   validateField,
   setFieldValue,
 } = useForm({
-  initialValues: {
-    category: '',
-    subcategory: '',
-    brand: '',
-    productName: '',
-    price: '',
-    description: '',
-    images: [],
-    cityId: '',
-    attributes: {},
-  },
-  validationSchema: object({
-    category: string().required('Este campo é obrigatório'),
-    subcategory: string()
-      .test('subcategory-required', 'Este campo é obrigatório', function(value) {
-        const categoryId = this.parent.category;
-        const category = CATEGORIES.find(c => c.id === categoryId);
-
-        if (category?.subcategories?.length) {
-          return !!value;
-        }
-
-        return true;
-      }),
-    brand: string()
-      .test('brand-required', 'Este campo é obrigatório', function(value) {
-        const categoryId = this.parent.category;
-        const subcategoryId = this.parent.subcategory;
-        const category = CATEGORIES.find(c => c.id === categoryId);
-        const subcategory = category?.subcategories?.find(sc => sc.id === subcategoryId);
-
-        if (subcategory?.brands?.length) {
-          return !!value;
-        }
-
-        return true;
-      }),
-    productName: string()
-      .required('Este campo é obrigatório')
-      .max(70, 'Ultrapassou o limite de 70 caracteres.'),
-    price: string().required('Este campo é obrigatório'),
-    description: string().required('Este campo é obrigatório'),
-    images: array().min(1, 'Por favor, adicione pelo menos uma foto'),
-    cityId: string().required('Este campo é obrigatório'),
-  }),
+  initialValues: getEmptyPostForm(),
+  validationSchema: createPostFormSchema(),
 });
 
 const { value: category, resetField: resetCategory } = useField<string>('category');
@@ -113,46 +71,16 @@ const { value: brand, resetField: resetBrand } = useField<string>('brand');
 const { value: productName } = useField<string>('productName');
 const { value: price } = useField<string>('price');
 const { value: description } = useField<string>('description');
-const { value: images } = useField<Image[]>('images');
+const { value: images } = useField<ImageInput[]>('images');
 const { value: cityId } = useField<string>('cityId');
 const { value: attributes } = useField<Record<string, unknown>>('attributes');
 
-const toOptions = (arr?: Array<{ id: string; name: string }>): SelectItem[] =>
-  (arr ?? []).map(({ id, name }) => ({ value: id, label: name }));
-
-const currentCategory = computed(() => CATEGORIES.find(c => c.id === category.value));
+const currentCategory = computed(() => CATEGORIES.find(item => item.id === category.value));
 const currentSubcategory = computed(() =>
-  currentCategory.value?.subcategories?.find(sc => sc.id === subcategory.value) ?? null,
-);
-
-const categoriesItems = computed<SelectItem[]>(() => toOptions(CATEGORIES));
-const subcategoriesItems = computed<SelectItem[]>(() => toOptions(currentCategory.value?.subcategories));
-const brandsItems = computed<SelectItem[]>(() => toOptions(currentSubcategory.value?.brands));
-const citiesItems = computed<SelectItem[]>(() => CITIES
-  .filter(city => city.id !== 'all')
-  .map(city => ({ value: city.id, label: city.name })));
+  currentCategory.value?.subcategories?.find(item => item.id === subcategory.value) ?? null);
 
 const attributeFields = computed(() => getProductAttributeFields(category.value, subcategory.value));
-
-// бренды: короткий список - чипы в один тап, длинный - селект с поиском
-const MAX_BRAND_CHIPS = 12;
-const showBrandChips = computed(() => brandsItems.value.length > 0 && brandsItems.value.length <= MAX_BRAND_CHIPS);
-
-// пример названия под выбранную категорию - вместо абстрактной подсказки
-const TITLE_EXAMPLES: Record<string, string> = {
-  vehicles: 'Ex: Toyota Corolla 2015 automático',
-  'real-estate': 'Ex: Apartamento T3 no Talatona',
-  electronics: 'Ex: iPhone 12 128GB azul',
-  fashion: 'Ex: Ténis Nike Air Max 42 novos',
-  jobs: 'Ex: Motorista com carta de condução',
-  services: 'Ex: Eletricista ao domicílio',
-  animals: 'Ex: Pastor Alemão 3 meses vacinado',
-  hobby: 'Ex: Guitarra acústica Yamaha',
-  kids: 'Ex: Carrinho de bebé pouco usado',
-  home: 'Ex: Sofá de 3 lugares em pele',
-};
-
-const titlePlaceholder = computed(() => TITLE_EXAMPLES[category.value] || 'Ex: iPhone 12 128GB azul');
+const titlePlaceholder = computed(() => getTitlePlaceholder(category.value));
 
 // город почти всегда совпадает с выбранным на сайте; если там "вся страна",
 // подставляем Луанду: оттуда большинство объявлений
@@ -168,25 +96,6 @@ const prefillCity = () => {
   const siteCityId = location.value.cityId;
 
   cityId.value = siteCityId && siteCityId !== 'all' ? siteCityId : DEFAULT_CITY_ID;
-};
-
-const WIZARD_STEPS = ['Categoria', 'Fotos', 'Detalhes'];
-
-// поля, которые должны быть валидны для перехода с шага дальше
-const STEP_FIELDS: Record<number, string[]> = {
-  1: ['category', 'subcategory', 'brand'],
-  2: ['images', 'productName'],
-};
-
-const FIELD_STEP: Record<string, number> = {
-  category: 1,
-  subcategory: 1,
-  brand: 1,
-  images: 2,
-  productName: 2,
-  price: 3,
-  cityId: 3,
-  description: 3,
 };
 
 const step = ref(1);
@@ -234,6 +143,14 @@ const { pushEvent } = useAnalyticsEvent();
 
 const isClearConfirmVisible = ref(false);
 
+const showClearConfirm = () => {
+  isClearConfirmVisible.value = true;
+};
+
+const hideClearConfirm = () => {
+  isClearConfirmVisible.value = false;
+};
+
 watch(step, (currentStep) => {
   isClearConfirmVisible.value = false;
   window.scrollTo({ top: 0 });
@@ -244,7 +161,7 @@ watch(step, (currentStep) => {
 // они в IndexedDB, а useState отдаёт их сразу при SPA-возврате с /auth.
 const DRAFT_KEY = 'post-draft';
 
-const draftImages = useState<Image[]>('createPostDraftImages', () => []);
+const draftImages = useState<ImageInput[]>('createPostDraftImages', () => []);
 
 // id будущего объявления живёт вместе с черновиком: повторная отправка того же
 // черновика (потерянный ответ, перезагрузка) не создаёт второе объявление
@@ -320,14 +237,7 @@ onMounted(() => {
 
       resetForm({
         values: {
-          category: '',
-          subcategory: '',
-          brand: '',
-          productName: '',
-          price: '',
-          description: '',
-          cityId: '',
-          attributes: {},
+          ...getEmptyPostForm(),
           ...draftFields,
           images: draftImages.value,
         },
@@ -369,86 +279,20 @@ watch(images, () => {
   }
 }, { deep: true });
 
-const photoLimitNotice = ref('');
-
-const deletePhoto = (index: number) => {
-  images.value.splice(index, 1);
-  photoLimitNotice.value = '';
-};
-
-const makeCover = (index: number) => {
-  const [photo] = index > 0 ? images.value.splice(index, 1) : [];
-
-  if (photo) {
-    images.value.unshift(photo);
+const {
+  isCompressing,
+  compressProgress,
+  compressError,
+  photoLimitNotice,
+  deletePhoto,
+  makeCover,
+  addFiles,
+} = usePostPhotos(images, () => {
+  // push не запускает проверку поля: без неё ошибка "добавьте фото" оставалась на экране
+  if (errors.value.images) {
+    validateField('images');
   }
-};
-
-const fileInput = ref<HTMLInputElement | null>(null);
-
-const { compressOne, compressMany } = useImageCompression();
-
-// сжатие на клиенте: телефонам на медленном интернете легче отдать
-// ~200КБ webp, чем 5МБ оригинал; сервер больше не перекодирует
-const isCompressing = ref(false);
-const compressProgress = ref('');
-
-const handleFileUpload = async (event: Event) => {
-  const input = event.target as HTMLInputElement;
-
-  if (!input?.files?.length) {
-    return;
-  }
-
-  // лишние фото отсекаем до сжатия: сервер отклонил бы весь запрос уже после загрузки
-  const { accepted: files, rejectedCount } = splitByPhotoLimit(Array.from(input.files), images.value.length);
-
-  input.value = '';
-
-  if (rejectedCount) {
-    const rejectedText = rejectedCount === 1 ?
-      '1 foto não foi adicionada' :
-      `${rejectedCount} fotos não foram adicionadas`;
-
-    photoLimitNotice.value = `Máximo de ${MAX_POST_PHOTOS} fotos por anúncio: ${rejectedText}.`;
-  } else {
-    photoLimitNotice.value = '';
-  }
-
-  if (!files.length) {
-    return;
-  }
-
-  isCompressing.value = true;
-  compressProgress.value = `0 / ${files.length}`;
-
-  try {
-    const { done, failed } = await compressMany(files, 'photo', (processed, total) => {
-      compressProgress.value = `${processed} / ${total}`;
-    });
-
-    images.value.push(...done);
-
-    // push не запускает проверку поля: без неё ошибка "добавьте фото" оставалась на экране
-    if (done.length && errors.value.images) {
-      validateField('images');
-    }
-
-    if (failed.length) {
-      compressError.value = failed.length === 1 ?
-        'Uma foto não pôde ser processada. Tente outro ficheiro.' :
-        `${failed.length} fotos não puderam ser processadas. Tente outros ficheiros.`;
-    } else {
-      compressError.value = '';
-    }
-  } finally {
-    isCompressing.value = false;
-  }
-};
-
-const compressError = ref('');
-
-const loadFile = () => fileInput.value?.click();
+});
 
 const hasDraftContent = computed(() =>
   !!(category.value || productName.value || price.value || description.value || images.value.length));
@@ -459,58 +303,19 @@ const clearFields = () => {
   isClearConfirmVisible.value = false;
   step.value = 1;
 
-  resetForm({
-    values: {
-      category: '',
-      subcategory: '',
-      brand: '',
-      productName: '',
-      price: '',
-      description: '',
-      images: [],
-      cityId: '',
-      attributes: {},
-    },
-  });
+  resetForm({ values: getEmptyPostForm() });
 
   prefillCity();
 };
 
+const { compressOne } = useImageCompression();
+
 const isLoading = ref(false);
 const publishError = ref<PublishError | null>(null);
-
-type PublishedPost = {
-  id: string;
-  title: string;
-  price: string;
-  cityName: string;
-  image: string;
-  // для ссылки на объявление в кнопках шеринга
-  rawPrice: string;
-  cityId: string;
-  categoryId: string;
-  subcategoryId: string;
-  brandId: string;
-};
 
 // экран успеха живёт на этой же странице и не зависит от загрузки страницы
 // объявления: раньше на медленной сети был виден только сброс формы
 const publishedPost = ref<PublishedPost | null>(null);
-
-const publishedPostShare = computed(() => publishedPost.value && {
-  id: publishedPost.value.id,
-  title: publishedPost.value.title,
-  price: publishedPost.value.rawPrice,
-  cityId: publishedPost.value.cityId,
-  categoryId: publishedPost.value.categoryId,
-  subcategoryId: publishedPost.value.subcategoryId,
-  brandId: publishedPost.value.brandId,
-});
-
-const publishedPostRoute = computed(() => publishedPost.value && {
-  name: 'product-productId',
-  params: { productId: publishedPost.value.id },
-});
 
 const startNewPost = () => {
   publishedPost.value = null;
@@ -552,7 +357,7 @@ const showPhoneNotice = async () => {
   phoneBlock.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 
-watch(needPhoneNumber, (isNeeded) => {
+watch(isPhoneRequired, (isNeeded) => {
   if (!isNeeded) {
     isPhoneNoticeVisible.value = false;
   }
@@ -585,10 +390,8 @@ const publishErrorActions = computed(() => {
 
 // при невалидном сабмите ошибка может быть на скрытом шаге -
 // возвращаем пользователя к самому раннему шагу с проблемой
-const onInvalidSubmit = ({ errors: submitErrors }: { errors: Record<string, string> }) => {
-  const steps = Object.keys(submitErrors)
-    .map(field => FIELD_STEP[field])
-    .filter(Boolean);
+const onInvalidSubmit = ({ errors: submitErrors }: { errors: Partial<Record<string, string>> }) => {
+  const steps = Object.keys(submitErrors).flatMap(field => FIELD_STEP[field] ?? []);
 
   if (steps.length) {
     step.value = Math.min(...steps);
@@ -610,7 +413,7 @@ const createPost = handleSubmit.withControlled(async () => {
   }
 
   // без телефона сервер откажет: не гоняем фото впустую
-  if (needPhoneNumber.value) {
+  if (isPhoneRequired.value) {
     pushEvent(PUBLISH_POST_BLOCKED, { reason: 'phone' });
 
     return showPhoneNotice();
@@ -621,8 +424,14 @@ const createPost = handleSubmit.withControlled(async () => {
   publishError.value = null;
 
   try {
+    const [coverImage] = images.value;
+
+    if (!coverImage) {
+      return;
+    }
+
     const preview = await compressOne(
-      dataUrlToFile(images.value[0].base64, 'preview'),
+      dataUrlToFile(coverImage.base64, 'preview'),
       'preview',
     ).catch(() => null);
 
@@ -644,8 +453,8 @@ const createPost = handleSubmit.withControlled(async () => {
       id,
       title: productName.value,
       price: String(formatCurrency(price.value)),
-      cityName: citiesItems.value.find(city => city.value === cityId.value)?.label ?? '',
-      image: images.value[0].base64,
+      cityName: getCityById(cityId.value)?.name ?? '',
+      image: coverImage.base64,
       rawPrice: price.value,
       cityId: cityId.value,
       categoryId: category.value,
@@ -680,6 +489,25 @@ const createPost = handleSubmit.withControlled(async () => {
   }
 }, onInvalidSubmit);
 
+const clearCategory = () => resetCategory({ value: '' });
+const clearSubcategory = () => resetSubcategory({ value: '' });
+
+const phoneNotice = computed(() => (isPhoneNoticeVisible.value ? PHONE_REQUIRED_TEXT : ''));
+const stepCategoryErrors = computed(() => ({
+  category: errors.value.category,
+  subcategory: errors.value.subcategory,
+  brand: errors.value.brand,
+}));
+const stepDetailsErrors = computed(() => ({
+  price: errors.value.price,
+  cityId: errors.value.cityId,
+  description: errors.value.description,
+}));
+const isLoginHintVisible = computed(() => isLastStep.value && !isLoggedIn.value);
+const isPublishErrorVisible = computed(() => isLastStep.value && !!publishError.value);
+const isPhoneBlockVisible = computed(() => step.value === 3 && isPhoneRequired.value);
+const hasPrevStep = computed(() => step.value > 1);
+
 // Сброс через resetField самого поля, а не setFieldValue: после "Continuar" поле
 // помечено как проверенное, и ошибка "обязательное поле" появлялась бы сразу,
 // как только показан список. Отметку о проверке снимает только этот сброс.
@@ -705,84 +533,11 @@ watch(subcategory, () => {
 
 <template>
   <div class="mx-auto w-full max-w-3xl space-y-3">
-    <div
+    <PostFormPublishedCard
       v-if="publishedPost"
-      class="space-y-5 rounded-2xl border border-default bg-default px-5 py-8 text-center"
-    >
-      <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-success/10 text-success">
-        <UIcon
-          name="i-lucide-check"
-          class="size-7"
-        />
-      </div>
-
-      <div>
-        <h1 class="text-lg font-bold text-highlighted">
-          Anúncio publicado!
-        </h1>
-
-        <p class="mt-1 text-sm text-muted">
-          Já está visível para os compradores.
-        </p>
-      </div>
-
-      <div class="flex items-center gap-3 rounded-xl border border-default p-3 text-left">
-        <img
-          :src="publishedPost.image"
-          alt=""
-          class="size-16 shrink-0 rounded-lg bg-muted object-cover"
-        >
-
-        <div class="min-w-0">
-          <p
-            class="truncate text-sm font-bold text-highlighted"
-            v-text="publishedPost.price"
-          />
-
-          <p
-            class="truncate text-sm text-toned"
-            v-text="publishedPost.title"
-          />
-
-          <p
-            class="truncate text-xs text-muted"
-            v-text="publishedPost.cityName"
-          />
-        </div>
-      </div>
-
-      <div class="space-y-2">
-        <p class="text-sm text-muted">
-          Partilhe o anúncio para vender mais depressa.
-        </p>
-
-        <ProductShareButtons
-          v-if="publishedPostShare"
-          :post="publishedPostShare"
-          placement="post_publish"
-        />
-      </div>
-
-      <div class="flex gap-2">
-        <UButton
-          :to="publishedPostRoute ?? undefined"
-          color="neutral"
-          variant="ghost"
-          label="Ver anúncio"
-          class="flex-1 justify-center"
-        />
-
-        <UButton
-          type="button"
-          color="neutral"
-          variant="ghost"
-          icon="i-lucide-plus"
-          label="Publicar outro"
-          class="flex-1 justify-center"
-          @click="startNewPost"
-        />
-      </div>
-    </div>
+      :post="publishedPost"
+      @new-post="startNewPost"
+    />
 
     <div
       v-if="!publishedPost"
@@ -803,274 +558,31 @@ watch(subcategory, () => {
       @submit.prevent="createPost"
       @keydown.enter="blurOnEnter"
     >
-      <div class="flex items-center gap-2 rounded-2xl border border-default bg-default px-5 py-3">
-        <template
-          v-for="(label, index) in WIZARD_STEPS"
-          :key="label"
-        >
-          <div
-            v-if="index"
-            class="h-px flex-1 bg-accented"
-          />
+      <PostFormStepper
+        :steps="WIZARD_STEPS"
+        :current="step"
+      />
 
-          <div class="flex items-center gap-1.5">
-            <span
-              class="flex size-6 items-center justify-center rounded-full text-xs font-semibold"
-              :class="step > index ? 'bg-primary text-inverted' : 'bg-elevated text-muted'"
-              v-text="index + 1"
-            />
-
-            <span
-              class="text-xs"
-              :class="step === index + 1 ? 'font-medium text-highlighted' : 'text-muted'"
-              v-text="label"
-            />
-          </div>
-        </template>
-      </div>
-
-      <div
+      <PostFormStepCategory
         v-if="step === 1"
-        class="rounded-2xl border border-default bg-default p-5 space-y-5"
-      >
-        <div>
-          <p class="text-sm font-semibold text-highlighted">
-            O que está a vender?
-          </p>
+        :categoryId="category"
+        :subcategoryId="subcategory"
+        :brandId="brand"
+        :errors="stepCategoryErrors"
+        @select-category="selectCategory"
+        @select-subcategory="selectSubcategory"
+        @select-brand="selectBrand"
+        @reset-category="clearCategory"
+        @reset-subcategory="clearSubcategory"
+      />
 
-          <p
-            v-if="errors.category"
-            class="mt-1 text-sm text-error"
-            v-text="errors.category"
-          />
-
-          <div
-            v-if="currentCategory"
-            class="mt-3 flex items-center gap-2 rounded-xl border border-primary bg-primary/5 px-3 py-2 text-sm font-medium text-primary"
-          >
-            <UIcon
-              :name="currentCategory.icon"
-              class="size-5 shrink-0"
-            />
-
-            <span
-              class="min-w-0 flex-1 truncate"
-              v-text="currentCategory.name"
-            />
-
-            <UButton
-              type="button"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              label="Alterar"
-              @click="resetCategory({ value: '' })"
-            />
-          </div>
-
-          <div
-            v-else
-            class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3"
-          >
-            <button
-              v-for="categoryOption in CATEGORIES"
-              :key="categoryOption.id"
-              type="button"
-              class="flex items-center gap-2 rounded-xl border border-default px-3 py-3 text-left text-sm text-toned transition hover:border-accented"
-              @click="selectCategory(categoryOption.id)"
-            >
-              <UIcon
-                :name="categoryOption.icon"
-                class="size-5 shrink-0"
-              />
-
-              <span
-                class="leading-snug"
-                v-text="categoryOption.name"
-              />
-            </button>
-          </div>
-        </div>
-
-        <div v-if="currentCategory?.subcategories?.length">
-          <p class="text-sm font-semibold text-highlighted">
-            Subcategoria
-          </p>
-
-          <p
-            v-if="errors.subcategory"
-            class="mt-1 text-sm text-error"
-            v-text="errors.subcategory"
-          />
-
-          <div
-            v-if="currentSubcategory"
-            class="mt-3 flex items-center gap-2 rounded-xl border border-primary bg-primary/5 px-3 py-2 text-sm font-medium text-primary"
-          >
-            <UIcon
-              v-if="currentSubcategory.icon"
-              :name="currentSubcategory.icon"
-              class="size-5 shrink-0"
-            />
-
-            <span
-              class="min-w-0 flex-1 truncate"
-              v-text="currentSubcategory.name"
-            />
-
-            <UButton
-              type="button"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              label="Alterar"
-              @click="resetSubcategory({ value: '' })"
-            />
-          </div>
-
-          <div
-            v-else
-            class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3"
-          >
-            <button
-              v-for="subcategoryOption in currentCategory.subcategories"
-              :key="subcategoryOption.id"
-              type="button"
-              class="flex items-center gap-2 rounded-xl border border-default px-3 py-3 text-left text-sm text-toned transition hover:border-accented"
-              @click="selectSubcategory(subcategoryOption.id)"
-            >
-              <UIcon
-                v-if="subcategoryOption.icon"
-                :name="subcategoryOption.icon"
-                class="size-5 shrink-0"
-              />
-
-              <span
-                class="leading-snug"
-                v-text="subcategoryOption.name"
-              />
-            </button>
-          </div>
-        </div>
-
-        <div v-if="brandsItems.length">
-          <p class="text-sm font-semibold text-highlighted">
-            Marca
-          </p>
-
-          <p
-            v-if="errors.brand"
-            class="mt-1 text-sm text-error"
-            v-text="errors.brand"
-          />
-
-          <div
-            v-if="showBrandChips"
-            class="mt-3 flex flex-wrap gap-2"
-          >
-            <button
-              v-for="brandOption in brandsItems"
-              :key="brandOption.value"
-              type="button"
-              class="rounded-full border px-3 py-1.5 text-sm transition"
-              :class="brand === brandOption.value ?
-                'border-primary bg-primary/5 font-medium text-primary' :
-                'border-default text-toned hover:border-accented'"
-              @click="selectBrand(brandOption.value)"
-            >
-              {{ brandOption.label }}
-            </button>
-          </div>
-
-          <USelectMenu
-            v-else
-            :modelValue="brand"
-            :items="brandsItems"
-            valueKey="value"
-            placeholder="Procurar marca..."
-            size="lg"
-            class="mt-3 w-full"
-            @update:model-value="selectBrand"
-          />
-        </div>
-      </div>
-
-      <div
+      <PostFormStepDetails
         v-if="step === 3"
-        class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden"
-      >
-        <div class="px-5 py-4">
-          <UFormField
-            label="Preço"
-            :error="errors.price"
-            name="price"
-            required
-          >
-            <UInput
-              v-model="price"
-              name="price"
-              type="number"
-              min="0"
-              inputmode="numeric"
-              placeholder="0"
-              size="lg"
-              class="w-full"
-              :ui="{ trailing: 'pointer-events-none' }"
-            >
-              <template #trailing>
-                <span class="text-sm text-muted">kz</span>
-              </template>
-            </UInput>
-
-            <template #hint>
-              <span
-                v-if="Number(price) > 0"
-                class="text-xs text-muted"
-                v-text="formatCurrency(price)"
-              />
-            </template>
-          </UFormField>
-        </div>
-
-        <div class="px-5 py-4">
-          <UFormField
-            label="Cidade"
-            :error="errors.cityId"
-            name="city"
-            required
-          >
-            <USelect
-              v-model="cityId"
-              :items="citiesItems"
-              valueKey="value"
-              labelKey="label"
-              placeholder="Selecione uma cidade"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-        </div>
-
-        <div class="px-5 py-4">
-          <UFormField
-            label="Descrição"
-            :error="errors.description"
-            name="description"
-            required
-          >
-            <UTextarea
-              v-model="description"
-              name="description"
-              placeholder="Estado do produto, tempo de uso, motivo da venda, entrega..."
-              :rows="5"
-              :maxrows="10"
-              autoresize
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-        </div>
-      </div>
+        v-model:price="price"
+        v-model:cityId="cityId"
+        v-model:description="description"
+        :errors="stepDetailsErrors"
+      />
 
       <ProductAttributesFields
         v-if="step === 3"
@@ -1079,171 +591,30 @@ watch(subcategory, () => {
       />
 
       <div
-        v-if="step === 3 && needPhoneNumber"
+        v-if="isPhoneBlockVisible"
         ref="phoneBlock"
       >
-        <LazyUserPhone :notice="isPhoneNoticeVisible ? PHONE_REQUIRED_TEXT : ''" />
+        <LazyUserPhone :notice="phoneNotice" />
       </div>
 
-      <div
+      <PostFormStepPhotos
         v-if="step === 2"
-        class="rounded-2xl border border-default bg-default p-5 space-y-4"
-      >
-        <div>
-          <div class="flex items-center justify-between gap-3">
-            <p class="text-sm font-semibold text-highlighted">
-              Fotos
-            </p>
-
-            <span
-              class="text-xs text-muted"
-              v-text="`${images.length}/${MAX_POST_PHOTOS}`"
-            />
-          </div>
-
-          <p class="mt-0.5 text-xs text-muted">
-            A primeira foto é a capa. Toque noutra foto para a tornar capa.
-          </p>
-
-          <p
-            v-if="errors.images"
-            class="mt-1 text-sm text-error"
-            v-text="errors.images"
-          />
-        </div>
-
-        <input
-          ref="fileInput"
-          class="hidden"
-          accept="image/jpeg,image/png,image/webp,image/bmp"
-          type="file"
-          multiple
-          @change="handleFileUpload"
-        >
-
-        <p
-          v-if="isCompressing"
-          class="text-sm text-muted"
-        >
-          A preparar fotos… {{ compressProgress }}
-        </p>
-
-        <p
-          v-else-if="compressError"
-          class="text-sm text-error"
-          v-text="compressError"
-        />
-
-        <p
-          v-if="photoLimitNotice"
-          class="text-sm text-error"
-          v-text="photoLimitNotice"
-        />
-
-        <div
-          v-if="images.length"
-          class="grid grid-cols-3 gap-2 sm:grid-cols-4"
-        >
-          <div
-            v-for="(image, index) in images"
-            :key="`product_image_${index}`"
-            class="group relative"
-          >
-            <button
-              type="button"
-              class="block aspect-square w-full overflow-hidden rounded-xl border bg-muted"
-              :class="index === 0 ? 'border-primary' : 'border-default'"
-              :aria-label="index === 0 ? 'Foto de capa' : 'Tornar capa'"
-              @click="makeCover(index)"
-            >
-              <img
-                :src="image.base64"
-                :alt="`Foto ${index + 1}`"
-                class="size-full object-cover"
-              >
-            </button>
-
-            <button
-              type="button"
-              class="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-black/80"
-              aria-label="Remover foto"
-              @click="deletePhoto(index)"
-            >
-              <UIcon
-                name="i-lucide-x"
-                class="size-3.5"
-              />
-            </button>
-
-            <span
-              v-if="index === 0"
-              class="pointer-events-none absolute bottom-1.5 left-1.5 rounded-md bg-primary/90 px-1.5 py-0.5 text-[10px] font-semibold text-white"
-            >
-              Capa
-            </span>
-          </div>
-
-          <button
-            v-if="images.length < MAX_POST_PHOTOS"
-            type="button"
-            class="aspect-square rounded-xl border-2 border-dashed border-default flex flex-col items-center justify-center gap-1 text-muted transition hover:border-primary hover:text-primary"
-            @click="loadFile"
-          >
-            <UIcon
-              name="i-lucide-plus"
-              class="size-5"
-            />
-          </button>
-        </div>
-
-        <UButton
-          v-if="!images.length"
-          type="button"
-          color="neutral"
-          variant="soft"
-          size="lg"
-          icon="i-lucide-image-plus"
-          label="Adicionar fotos"
-          block
-          @click="loadFile"
-        />
-
-        <p class="text-xs text-muted">
-          Até {{ MAX_POST_PHOTOS }} fotos claras em JPG ou PNG.
-        </p>
-      </div>
-
-      <div
-        v-if="step === 2"
-        class="rounded-2xl border border-default bg-default px-5 py-4"
-      >
-        <UFormField
-          label="Título do anúncio"
-          :error="errors.productName"
-          name="productName"
-          required
-        >
-          <UInput
-            v-model="productName"
-            name="productName"
-            type="text"
-            :placeholder="titlePlaceholder"
-            maxlength="70"
-            size="lg"
-            class="w-full"
-          />
-
-          <template #hint>
-            <span
-              class="text-xs text-muted"
-              v-text="`${productName.length}/70`"
-            />
-          </template>
-        </UFormField>
-      </div>
+        v-model:title="productName"
+        :images="images"
+        :imagesError="errors.images"
+        :isCompressing="isCompressing"
+        :compressProgress="compressProgress"
+        :compressError="compressError"
+        :photoLimitNotice="photoLimitNotice"
+        :titleError="errors.productName"
+        :titlePlaceholder="titlePlaceholder"
+        @add-files="addFiles"
+        @make-cover="makeCover"
+        @delete-photo="deletePhoto"
+      />
 
       <UAlert
-        v-if="isLastStep && publishError"
+        v-if="isPublishErrorVisible"
         color="error"
         variant="soft"
         title="Não foi possível publicar o anúncio"
@@ -1253,7 +624,7 @@ watch(subcategory, () => {
 
       <div class="flex flex-col-reverse gap-2 sm:flex-row">
         <UButton
-          v-if="step > 1"
+          v-if="hasPrevStep"
           type="button"
           color="neutral"
           variant="soft"
@@ -1287,7 +658,7 @@ watch(subcategory, () => {
       </div>
 
       <p
-        v-if="isLastStep && !isLoggedIn"
+        v-if="isLoginHintVisible"
         class="text-center text-xs text-muted"
       >
         Para publicar, inicie sessão no próximo passo — o anúncio fica guardado.
@@ -1302,7 +673,7 @@ watch(subcategory, () => {
           size="lg"
           label="Limpar formulário"
           block
-          @click="isClearConfirmVisible = true"
+          @click="showClearConfirm"
         />
 
         <div
@@ -1331,7 +702,7 @@ watch(subcategory, () => {
               size="lg"
               label="Cancelar"
               class="flex-1 justify-center"
-              @click="isClearConfirmVisible = false"
+              @click="hideClearConfirm"
             />
           </div>
         </div>
