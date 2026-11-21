@@ -8,8 +8,7 @@ const isNum = (v: any): v is number => typeof v === 'number' && !Number.isNaN(v)
 // маппим snake_case из БД -> camelCase API + вложенность
 function mapRowToPost(row: any) {
   return {
-    id: row.id, // uuid (новый)
-    fsId: row.fs_id ?? null, // если ещё не убрали
+    id: row.id,
     categoryId: row.category_id ?? null,
     subcategoryId: row.subcategory_id ?? null,
     brandId: row.brand_id ?? null,

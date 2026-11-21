@@ -1,12 +1,10 @@
 import { serverSupabaseServiceRole } from '#supabase/server';
 import { getCityIdByName } from '~/constants/cities';
+import { isUuid } from '~/utils/uuid';
 
-
-const isFirestoreId = (s: string) => /^[A-Za-z0-9_-]{20}$/.test(s);
 
 const mapRowToPost = (row: any) => ({
   id: row.id,
-  fsId: row.fs_id ?? null, // можно удалить позже
   categoryId: row.category_id ?? null,
   subcategoryId: row.subcategory_id ?? null,
   brandId: row.brand_id ?? null,
@@ -21,7 +19,6 @@ const mapRowToPost = (row: any) => ({
   },
   title: row.title ?? null,
   status: row.status ?? null,
-  userId: row.user_id ?? null, // старое поле для совместимости
   authorId: row.author_id ?? null,
   attributes: row.attributes ?? null,
   viewsCount: typeof row.views_count === 'number' ? row.views_count : null,
@@ -29,16 +26,19 @@ const mapRowToPost = (row: any) => ({
 
 export default defineEventHandler(async (event) => {
   const id = event.context.params!.id as string;
+
+  if (!isUuid(id)) {
+    throw createError({ statusCode: 404, statusMessage: 'Post not found' });
+  }
+
   // service-role: клиентский доступ к profiles закрыт; телефон наружу
   // не отдаём (только hasContact), контакт — через /contact
   const client = serverSupabaseServiceRole(event);
 
-  // 1) пост (можно 'posts' если нет view)
-  const column = isFirestoreId(id) ? 'fs_id' : 'id';
   const { data: postRow, error: postErr } = await client
-    .from('post_with_author') // или 'posts'
+    .from('post_with_author')
     .select('*')
-    .eq(column, id)
+    .eq('id', id)
     .maybeSingle();
 
   if (postErr) {
@@ -51,16 +51,11 @@ export default defineEventHandler(async (event) => {
 
   const post = mapRowToPost(postRow);
 
-  // 2) автор из profiles (без доступа к auth.users)
   const user = {
     id: post.authorId,
-    creationTime: null as string | null, // не трогаем (нет в profiles)
-    emailVerified: null as boolean | null, // не трогаем
+    creationTime: null as string | null,
     name: null as string | null,
     photoURL: null as string | null,
-    disabled: null as boolean | null, // нет аналога — оставим null
-    email: null as string | null,
-    phone: null as string | null,
     hasContact: false,
     activePostsCount: 0,
   };

@@ -1,8 +1,7 @@
 import { serverSupabaseServiceRole } from '#supabase/server';
 import { checkRateLimit } from '~~/server/utils/rateLimit';
+import { isUuid } from '~/utils/uuid';
 
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Телефон продавца по клику «Mostrar contacto».
@@ -14,7 +13,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export default defineEventHandler(async (event) => {
   const postId = event.context.params?.id as string;
 
-  if (!UUID_RE.test(postId)) {
+  if (!isUuid(postId)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid post id' });
   }
 

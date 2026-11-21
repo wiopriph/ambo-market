@@ -240,8 +240,6 @@ export default defineEventHandler(async (event) => {
     .from('posts')
     .insert({
       id: postId,
-      'fs_id': null,
-      'user_id': user.id,
       'author_id': user.id,
       title,
       description,

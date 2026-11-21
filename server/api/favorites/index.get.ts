@@ -7,7 +7,6 @@ const isNum = (v: any): v is number => typeof v === 'number' && !Number.isNaN(v)
 function mapRowToPost(row: any) {
   return {
     id: row.id,
-    fsId: row.fs_id ?? null,
     categoryId: row.category_id ?? null,
     subcategoryId: row.subcategory_id ?? null,
     brandId: row.brand_id ?? null,

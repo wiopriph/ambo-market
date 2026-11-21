@@ -614,7 +614,7 @@ const postSchema = computed(() => (post.value ?
       {
         id: seller.value.id,
         name: seller.value.name,
-        url: absoluteUrl({ name: 'user-userUid-status', params: { userUid: seller.value.id } }),
+        url: absoluteUrl({ name: 'user-userId-status', params: { userId: seller.value.id } }),
       } :
       undefined,
   }) :
@@ -1035,7 +1035,7 @@ const closePost = () => {
               <UUser
                 :name="seller.name"
                 :avatar="sellerAvatar"
-                :to="{ name: 'user-userUid-status', params: { userUid: seller.id } }"
+                :to="{ name: 'user-userId-status', params: { userId: seller.id } }"
                 size="lg"
               >
                 <template
@@ -1293,7 +1293,7 @@ const closePost = () => {
     <ProductRelatedGrid
       title="Mais anúncios deste vendedor"
       :posts="sellerPostsList"
-      :moreTo="sellerMorePostsLabel && seller ? { name: 'user-userUid-status', params: { userUid: seller.id } } : undefined"
+      :moreTo="sellerMorePostsLabel && seller ? { name: 'user-userId-status', params: { userId: seller.id } } : undefined"
       :moreLabel="sellerMorePostsLabel"
       @select="onSellerPostClick"
       @more="onSellerAllPostsClick"

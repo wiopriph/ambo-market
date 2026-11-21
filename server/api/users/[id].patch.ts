@@ -78,9 +78,7 @@ export default defineEventHandler(async (event) => {
         id: current?.id ?? userId,
         name: current?.display_name ?? null,
         creationTime: current?.created_at ?? null,
-        emailVerified: false,
         photoURL: current?.avatar_url ?? null,
-        disabled: false,
         email: current?.email ?? null,
         phone: current?.phone ?? null,
       };
@@ -119,9 +117,7 @@ export default defineEventHandler(async (event) => {
     id: data.id,
     name: data.display_name ?? null,
     creationTime: data.created_at ?? null,
-    emailVerified: false,
     photoURL: data.avatar_url ?? null,
-    disabled: false,
     email: data.email ?? null,
     phone: data.phone ?? null,
   };

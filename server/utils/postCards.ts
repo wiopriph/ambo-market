@@ -5,7 +5,6 @@ import { getCityIdByName } from '~/constants/cities';
 export function mapRowToPostCard(row: any) {
   return {
     id: row.id,
-    fsId: row.fs_id ?? null,
     categoryId: row.category_id ?? null,
     subcategoryId: row.subcategory_id ?? null,
     brandId: row.brand_id ?? null,
@@ -18,7 +17,6 @@ export function mapRowToPostCard(row: any) {
       cityName: row.location_city ?? row.location_display_name ?? null,
     },
     title: row.title ?? null,
-    userId: row.user_id ?? null,
     authorId: row.author_id ?? null,
     status: row.status ?? null,
   };

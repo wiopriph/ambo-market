@@ -10,9 +10,9 @@ definePageMeta({
 
     if (isLoggedIn.value && uid.value) {
       return navigateTo({
-        name: 'user-userUid-status',
+        name: 'user-userId-status',
         params: {
-          userUid: uid.value,
+          userId: uid.value,
         },
       });
     }

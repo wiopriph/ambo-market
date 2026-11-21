@@ -9,7 +9,6 @@ export type Post = {
   price: number;
   description: string;
   title: string;
-  userId: string;
   categoryId: string;
   subcategoryId?: string;
   brandId?: string;
@@ -25,11 +24,9 @@ export type User = {
   id: string;
   hasContact?: boolean;
   creationTime: string;
-  emailVerified: boolean;
   name: string;
   phone?: string;
   photoURL: string;
-  disabled: boolean;
   activePostsCount?: number;
 };
 

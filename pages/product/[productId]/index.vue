@@ -3,28 +3,12 @@ import type { Post } from '~/composables/usePosts/types';
 import { getPostRoute } from '~/utils/getPostRoute';
 
 
-interface User {
-  id: string,
-  creationTime: string,
-  emailVerified: string,
-  name: string,
-  photoURL: string,
-  disabled: boolean,
-}
-
-interface PostByIdResponse {
-  post: Post;
-  user: User;
-}
-
 useHead({ meta: [{ key: 'robots', name: 'robots', content: 'noindex, nofollow' }] });
 
 definePageMeta({
   middleware: defineNuxtRouteMiddleware(async (to) => {
     try {
-      const response = await $fetch<{ post: any; user: any }>(`/api/posts/${to.params.productId}`);
-
-      const { post } = response as PostByIdResponse;
+      const { post } = await $fetch<{ post: Post }>(`/api/posts/${to.params.productId}`);
 
       const route = getPostRoute({
         productId: post?.id,

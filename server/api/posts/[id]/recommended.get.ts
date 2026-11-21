@@ -1,8 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server';
 import { mapRowToPostCard } from '~~/server/utils/postCards';
+import { isUuid } from '~/utils/uuid';
 
-
-const isFirestoreId = (s: string) => /^[A-Za-z0-9]{20}$/.test(s);
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event);
@@ -10,12 +9,14 @@ export default defineEventHandler(async (event) => {
   const q = getQuery(event);
   const limit = Math.min(Number(q.limit || 5), 20);
 
-  // 1) получаем текущий пост
-  const idColumn = isFirestoreId(id) ? 'fs_id' : 'id';
+  if (!isUuid(id)) {
+    throw createError({ statusCode: 404, statusMessage: 'Post not found' });
+  }
+
   const { data: current, error: curErr } = await client
-    .from('posts') // можно заменить на 'post_with_author', если нужно
-    .select('id, fs_id, category_id, subcategory_id, brand_id, status, created_at')
-    .eq(idColumn, id)
+    .from('posts')
+    .select('id, category_id, subcategory_id, brand_id, status, created_at')
+    .eq('id', id)
     .maybeSingle();
 
   if (curErr) {

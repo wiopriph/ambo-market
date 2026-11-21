@@ -42,7 +42,6 @@ export interface Post {
   description: string;
   location: Location;
   title: string;
-  userId: string;
   categoryId: string;
   subcategoryId: string;
   brandId?: string;

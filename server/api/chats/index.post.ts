@@ -1,8 +1,7 @@
 import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
 import { sendTelegramMessage } from '~~/server/utils/telegram';
+import { isUuid } from '~/utils/uuid';
 
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Начать (или вернуть существующий) диалог по объявлению. */
 export default defineEventHandler(async (event) => {
@@ -14,7 +13,7 @@ export default defineEventHandler(async (event) => {
 
   const { postId } = await readBody<{ postId?: string }>(event) ?? {};
 
-  if (!postId || !UUID_RE.test(postId)) {
+  if (!postId || !isUuid(postId)) {
     throw createError({ statusCode: 400, statusMessage: 'Anúncio inválido' });
   }
 

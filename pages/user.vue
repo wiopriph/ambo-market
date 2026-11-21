@@ -5,30 +5,11 @@ import { formatFullDate } from '~/utils/formatDate';
 
 const route = useRoute();
 
-definePageMeta({
-  middleware: defineNuxtRouteMiddleware(async (to) => {
-    const userUid = to.params.userUid as string;
-    const isFirebaseUid = (s: string) => /^[A-Za-z0-9]{24,40}$/.test(s);
-
-    if (isFirebaseUid(userUid)) {
-      try {
-        const { newId } = await $fetch<{ newId: string }>(`/api/users/map/${userUid}`);
-
-        if (newId) {
-          return navigateTo(`/user/${newId}`, { redirectCode: 301 });
-        }
-      } catch {
-        return abortNavigation({ statusCode: 404, statusMessage: 'User not found' });
-      }
-    }
-  }),
-});
-
 const { data: user, error: userError } = await useAsyncData(
-  () => `user-${route.params.userUid}`,
+  () => `user-${route.params.userId}`,
   async () => {
     try {
-      return await $fetch<any>(`/api/users/${route.params.userUid}`);
+      return await $fetch<any>(`/api/users/${route.params.userId}`);
     } catch (error_: any) {
       if (error_?.statusCode === 404 || error_?.message === 'User not found') {
         throw createError({ statusCode: 404, statusMessage: 'Not found', fatal: true });
@@ -37,7 +18,7 @@ const { data: user, error: userError } = await useAsyncData(
       throw createError({ statusCode: 500, statusMessage: 'Failed to load user data', fatal: true });
     }
   },
-  { watch: [() => route.params.userUid] },
+  { watch: [() => route.params.userId] },
 );
 
 if (userError?.value) {
@@ -45,16 +26,16 @@ if (userError?.value) {
 }
 
 const { data: allPosts } = await useAsyncData(
-  () => `user-posts-all-${route.params.userUid}`,
-  () => $fetch<any[]>(`/api/users/${route.params.userUid}/posts`),
-  { watch: [() => route.params.userUid] },
+  () => `user-posts-all-${route.params.userId}`,
+  () => $fetch<any[]>(`/api/users/${route.params.userId}/posts`),
+  { watch: [() => route.params.userId] },
 );
 
 const { uid } = useUser();
 
-const isCurrentUser = computed(() => !!uid.value && uid.value === route.params.userUid);
+const isCurrentUser = computed(() => !!uid.value && uid.value === route.params.userId);
 
-const userName = computed(() => user.value?.name || `User_${String(route.params.userUid).slice(0, 4)}`);
+const userName = computed(() => user.value?.name || `User_${String(route.params.userId).slice(0, 4)}`);
 
 const userAvatar = computed(() => ({
   src: user.value?.photoURL,
@@ -105,7 +86,7 @@ useHead({
       dateCreated: user.value?.creationTime,
       mainEntity: {
         '@type': 'Person',
-        identifier: route.params.userUid,
+        identifier: route.params.userId,
         name: userName.value,
         image: user.value?.photoURL,
       },

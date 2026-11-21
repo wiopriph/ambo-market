@@ -2,9 +2,8 @@ import { createHash } from 'node:crypto';
 import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
 import { checkRateLimit } from '~~/server/utils/rateLimit';
 import { moderationKeyboard, sendTelegramMessage } from '~~/server/utils/telegram';
+import { isUuid } from '~/utils/uuid';
 
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const REPORT_REASONS = ['fraud', 'prohibited', 'spam', 'misleading', 'other'] as const;
 
@@ -25,7 +24,7 @@ const AUTO_HOLD_THRESHOLD = 3;
 export default defineEventHandler(async (event) => {
   const postId = event.context.params?.id as string;
 
-  if (!UUID_RE.test(postId)) {
+  if (!isUuid(postId)) {
     throw createError({ statusCode: 400, statusMessage: 'Invalid post id' });
   }
 

@@ -1,4 +1,5 @@
 import { serverSupabaseServiceRole, serverSupabaseUser } from '#supabase/server';
+import { isUuid } from '~/utils/uuid';
 
 
 async function getCurrentUserSafe(event) {
@@ -11,6 +12,11 @@ async function getCurrentUserSafe(event) {
 
 export default defineEventHandler(async (event) => {
   const userId = event.context.params!.id as string;
+
+  if (!isUuid(userId)) {
+    throw createError({ statusCode: 404, statusMessage: 'User not found' });
+  }
+
   // service-role: клиентский доступ к profiles закрыт (phone/email не должны
   // утекать через авто-REST). Ответ шейпится по isSelf ниже.
   const client = serverSupabaseServiceRole(event);
@@ -36,9 +42,7 @@ export default defineEventHandler(async (event) => {
     id: profile.id,
     name: profile.display_name ?? null,
     creationTime: profile.created_at ?? null,
-    emailVerified: false,
     photoURL: profile.avatar_url ?? null,
-    disabled: false,
     ...(isSelf ? { email: profile.email ?? null, phone: profile.phone ?? null } : {}),
   };
 });

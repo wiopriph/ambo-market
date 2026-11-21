@@ -13,12 +13,12 @@ definePageMeta({
 
 const route = useRoute();
 
-const userUid = computed(() => route.params.userUid as string);
+const userId = computed(() => route.params.userId as string);
 const currentStatus = computed(() => route.params.status as string || 'all');
 
 const { data: posts } = await useAsyncData(
-  () => `posts-${userUid.value}-${currentStatus.value}`,
-  () => $fetch(`/api/users/${userUid.value}/posts`, { params: { status: route.params.status } }),
+  () => `posts-${userId.value}-${currentStatus.value}`,
+  () => $fetch(`/api/users/${userId.value}/posts`, { params: { status: route.params.status } }),
   { watch: [() => route.params] },
 );
 
@@ -29,9 +29,9 @@ const EMPTY_TEXTS: Record<string, string> = {
 };
 
 const tabs = computed(() => [
-  { label: 'Todos', to: { name: 'user-userUid-status', params: { userUid: userUid.value, status: undefined } } },
-  { label: 'Ativo', to: { name: 'user-userUid-status', params: { userUid: userUid.value, status: 'open' } } },
-  { label: 'Vendido', to: { name: 'user-userUid-status', params: { userUid: userUid.value, status: 'closed' } } },
+  { label: 'Todos', to: { name: 'user-userId-status', params: { userId: userId.value, status: undefined } } },
+  { label: 'Ativo', to: { name: 'user-userId-status', params: { userId: userId.value, status: 'open' } } },
+  { label: 'Vendido', to: { name: 'user-userId-status', params: { userId: userId.value, status: 'closed' } } },
 ]);
 
 const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS.all);
