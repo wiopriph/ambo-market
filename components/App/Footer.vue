@@ -35,6 +35,7 @@ const cityLinks = computed(() =>
 );
 
 const aboutLinks = [
+  { label: 'Publicar anúncio', to: { name: 'product-create' } },
   { label: 'Sobre', to: { name: 'about' } },
   { label: 'Blog', to: { name: 'blog' } },
   { label: 'Termos de Uso', to: { name: 'terms' } },
