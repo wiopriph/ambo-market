@@ -67,7 +67,3 @@ export function getCityIdByName(cityName: string): string {
 
   return cityInfo?.id ?? 'all';
 }
-
-export function getCityByName(cityName: string): City | undefined {
-  return cityMapByName.get(cityName && cityName.toLowerCase());
-}

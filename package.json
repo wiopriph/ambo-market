@@ -20,9 +20,9 @@
     "@nuxt/ui": "4.8.1",
     "@nuxtjs/sitemap": "8.0.15",
     "@nuxtjs/supabase": "1.6.2",
+    "@vueuse/core": "14.4.0",
     "better-sqlite3": "12.10.0",
     "browser-image-compression": "^2.0.2",
-    "lodash.debounce": "4.0.8",
     "maska": "3.2.0",
     "nuxt": "4.4.6",
     "vue": "3.5.35",
@@ -31,16 +31,14 @@
   "devDependencies": {
     "@iconify-json/lucide": "^1.2.146",
     "@iconify-json/simple-icons": "^1.2.100",
-    "@types/lodash": "4.17.24",
     "@types/node": "^26.6.6",
-    "@vee-validate/yup": "4.15.1",
     "@wiopriph/eslint-config": "github:wiopriph/nuxt4-eslint-config",
-    "sass": "1.100.0",
     "typescript": "5.9.3",
     "vee-validate": "4.15.1",
     "vite-svg-loader": "5.1.1",
     "vitest": "5.0.5",
-    "vue-tsc": "3.3.14"
+    "vue-tsc": "3.3.14",
+    "yup": "^1.7.1"
   },
   "overrides": {
     "@rollup/plugin-replace": "6.0.2"

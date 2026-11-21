@@ -9,7 +9,6 @@ interface BreadcrumbItem {
 
 interface Props {
   items: BreadcrumbItem[];
-  disableMicrodata?: boolean;
 }
 
 const props = defineProps<Props>();
@@ -20,13 +19,11 @@ const breadcrumbItems = computed(() =>
 );
 
 // свой key: на странице уже есть скрипт с key "jsonld", одинаковые ключи затирают друг друга
-const script = computed(() => (props.disableMicrodata ?
-  [] :
-  [{
-    key: 'jsonld-breadcrumbs',
-    type: 'application/ld+json',
-    innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...breadcrumbList(props.items) }),
-  }]));
+const script = computed(() => [{
+  key: 'jsonld-breadcrumbs',
+  type: 'application/ld+json',
+  innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...breadcrumbList(props.items) }),
+}]);
 
 useHead({ script });
 </script>
