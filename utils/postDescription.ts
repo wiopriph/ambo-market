@@ -23,18 +23,23 @@ function cutSnippet(text: string): string {
   return `${cut.replace(/[\s,;:.\-–—]+$/u, '')}…`;
 }
 
+// текст объявления одной строкой, без эмодзи и разметки из мессенджеров
+export function cleanPostText(text?: string | null): string {
+  return (text ?? '')
+    .normalize('NFC')
+    .replace(DECORATION_PATTERN, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(EDGE_JUNK_PATTERN, '')
+    .trim();
+}
+
 /**
  * Meta description объявления: начало его собственного текста и город.
  * Раньше сюда же подклеивался шаблон категории, и описания разных
  * объявлений начинались одинаково.
  */
 export function buildPostDescription({ description, title, city }: PostDescriptionInput): string {
-  const cleanDescription = (description ?? '')
-    .normalize('NFC')
-    .replace(DECORATION_PATTERN, ' ')
-    .replace(/\s+/g, ' ')
-    .replace(EDGE_JUNK_PATTERN, '')
-    .trim();
+  const cleanDescription = cleanPostText(description);
 
   const snippet = cutSnippet(cleanDescription || (title ?? '').replace(/\s+/g, ' ').trim());
 

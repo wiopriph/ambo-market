@@ -13,39 +13,22 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const router = useRouter();
-const config = useRuntimeConfig();
+const { breadcrumbList } = useJsonLd();
 
 const breadcrumbItems = computed(() =>
   props.items.map(item => ({ label: item.title, to: item.to })),
 );
 
-const script = computed(() => [{
-  type: 'application/ld+json',
-  innerHTML: JSON.stringify({
-    '@context': 'https://schema.org/',
-    '@type': 'BreadcrumbList',
-    itemListElement: props.items.map((item, index) => {
-      const crumb: Record<string, unknown> = {
-        '@type': 'ListItem',
-        position: index + 1,
-        name: item.title,
-      };
+// свой key: на странице уже есть скрипт с key "jsonld", одинаковые ключи затирают друг друга
+const script = computed(() => (props.disableMicrodata ?
+  [] :
+  [{
+    key: 'jsonld-breadcrumbs',
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...breadcrumbList(props.items) }),
+  }]));
 
-      if (item.to) {
-        const resolved = router.resolve(item.to);
-
-        if (resolved?.href) crumb.item = `${config.public.appBaseUrl}${resolved.href}`;
-      }
-
-      return crumb;
-    }),
-  }),
-}]);
-
-if (!props.disableMicrodata) {
-  useHead({ script: script.value });
-}
+useHead({ script });
 </script>
 
 <template>
