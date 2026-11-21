@@ -1,15 +1,6 @@
 import type { DirectiveBinding } from 'vue';
 
-/**
- * Директива отложенного вызова функции, вызываемой вводом в <input> или <textarea>
- *
- * @param {function} value - аргумент для функции
- * @param {string | undefined} arg - аргумент для setTimeout
- *
- * Допустимые варианты:
- * v-debounce="() => void"
- * v-debounce:1000="() => void"
- */
+/** v-debounce="handler" или v-debounce:1000="handler" (задержка в мс) для input и textarea. */
 
 const DEFAULT_DELAY = 300;
 const ALLOWED_HTML_TAGS = [

@@ -10,10 +10,10 @@
 --
 --   2. profiles.update.self  (UPDATE, roles={authenticated}, auth.uid()=id)
 --      Залогиненный мог обнулить свой phone из DevTools, минуя валидацию
---      API — отсюда продавцы без контакта.
+--      API - отсюда продавцы без контакта.
 --
 -- Приложение к profiles с клиента не обращается: чтение профиля идёт через
--- серверные API на service-role, запись — через PATCH (тоже service-role).
+-- серверные API на service-role, запись - через PATCH (тоже service-role).
 -- Поэтому прямой клиентский доступ к таблице закрываем целиком.
 
 -- ── 1. Снять клиентские политики ─────────────────────────────────────────
@@ -21,7 +21,7 @@ drop policy if exists "profiles.read.all" on profiles;
 drop policy if exists "profiles.update.self" on profiles;
 
 -- ── 2. Отозвать табличные привилегии у клиентских ролей ──────────────────
--- Service role ходит мимо RLS и грантов — серверные API не затрагиваются.
+-- Service role ходит мимо RLS и грантов - серверные API не затрагиваются.
 revoke all on profiles from anon, authenticated;
 
 -- ── 3. Предохранитель на уровне БД ───────────────────────────────────────

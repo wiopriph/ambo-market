@@ -1,5 +1,5 @@
 /**
- * /luanda/ и /luanda — для Google это разные URL. Канонизируем 301-м
+ * /luanda/ и /luanda - для Google это разные URL. Канонизируем 301-м
  * на вариант без слэша (кроме корня); query сохраняется.
  */
 export default defineEventHandler((event) => {

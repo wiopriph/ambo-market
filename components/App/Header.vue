@@ -34,8 +34,8 @@ const {
 const goToLogin = () => {
   pushEvent(CLICK_LOGIN_BUTTON);
 
-  // на страницах авторизации текущий URL в redirect не заворачиваем —
-  // иначе каждый клик по «Entrar» вкладывает redirect в redirect
+  // на страницах авторизации текущий URL в redirect не заворачиваем -
+  // иначе каждый клик по "Entrar" вкладывает redirect в redirect
   if (String(route.name ?? '').startsWith('auth')) {
     navigateTo({ name: 'auth', query: route.query });
 

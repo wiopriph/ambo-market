@@ -4,7 +4,7 @@ import { getListingPages } from '~~/server/utils/listingPages';
 
 
 /**
- * Листинги (город/категория/подкатегория/бренд) — только реально
+ * Листинги (город/категория/подкатегория/бренд) - только реально
  * наполненные комбинации из базы, не декартово произведение справочников.
  */
 export default defineSitemapEventHandler(async (event) => {

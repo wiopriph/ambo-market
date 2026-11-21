@@ -4,11 +4,11 @@ import { isUuid } from '~/utils/uuid';
 
 
 /**
- * Телефон продавца по клику «Mostrar contacto».
+ * Телефон продавца по клику "Mostrar contacto".
  *
  * Номер намеренно не входит в /api/posts/[id]: отдельный эндпоинт
  * с rate-limit делает массовый парсинг базы продавцов дорогим,
- * а клик по кнопке — первой измеримой метрикой лида (view_contact).
+ * а клик по кнопке - первой измеримой метрикой лида (view_contact).
  */
 export default defineEventHandler(async (event) => {
   const postId = event.context.params?.id as string;
@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Invalid post id' });
   }
 
-  // покупателю хватает с запасом, парсеру базы — нет
+  // покупателю хватает с запасом, парсеру базы - нет
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'unknown';
 
   if (!checkRateLimit(`contact:${ip}`, 30, 60 * 60 * 1000)) {

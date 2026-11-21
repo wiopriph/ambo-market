@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router';
-// h3-утилиты не автоимпортируются в компонентах — только в server/
+// h3-утилиты не автоимпортируются в компонентах - только в server/
 import { setResponseHeader, setResponseStatus } from 'h3';
 import formatCurrency from '~/utils/formatCurrency';
 import { POST_STATUSES } from '~/constants/post-statuses';
@@ -118,11 +118,11 @@ const postCityId = computed(() => postLocation.value?.cityId ?? 'all');
 const postCityName = computed(() => postLocation.value?.cityName);
 
 // Канонический путь собирается из данных поста: если запрошенный URL не совпал
-// (устаревшая ссылка, у поста сменились категория или город) — отдаём 301.
+// (устаревшая ссылка, у поста сменились категория или город) - отдаём 301.
 //
 // ВАЖНО: navigateTo обязан вызываться здесь, в scope setup, а не внутри обработчика
 // useAsyncData. Там после первого await теряется асинхронный контекст Nuxt, navigateTo
-// падает с «nuxt instance unavailable», и это исключение ловил catch того же обработчика,
+// падает с "nuxt instance unavailable", и это исключение ловил catch того же обработчика,
 // превращая любой неканонический URL в 500 вместо 301.
 const canonicalRoute = computed(() => getPostRoute({
   productId: post.value?.id ?? '',
@@ -141,8 +141,8 @@ if (post.value && !isCanonicalUrl.value) {
 
 const isRemoved = computed(() => post.value?.status === POST_STATUSES.REMOVED);
 
-// удалённое объявление: HTTP 410 Gone + X-Robots-Tag — из индекса такой URL
-// вылетает быстрее, чем с 404; людям вместо ошибки — страница с похожими
+// удалённое объявление: HTTP 410 Gone + X-Robots-Tag - из индекса такой URL
+// вылетает быстрее, чем с 404; людям вместо ошибки - страница с похожими
 if (import.meta.server && isRemoved.value) {
   const event = useRequestEvent();
 
@@ -268,7 +268,7 @@ const sellerAvatar = computed(() => ({
   text: seller.value?.name?.slice(0, 2).toUpperCase(),
 }));
 
-// телефон не приходит с постом — раскрывается по клику «Mostrar contacto»:
+// телефон не приходит с постом - раскрывается по клику "Mostrar contacto":
 // защита от парсинга базы продавцов + метрика лида view_contact
 const revealedPhone = ref<string | null>(null);
 const isContactLoading = ref(false);
@@ -514,7 +514,7 @@ const seo = computed(() => {
     title: post.value?.title,
     city: postCityName.value,
   });
-  // полноразмерное фото (до 1920px) — превью 360px слишком мелкое для og:image
+  // полноразмерное фото (до 1920px) - превью 360px слишком мелкое для og:image
   const image = post.value?.images?.[0] || post.value?.preview || '';
 
   return { title, description, image };
@@ -539,7 +539,7 @@ const meta = computed(() => {
     tags.push({ key: 'robots', name: 'robots', content: 'noindex, follow' });
   }
 
-  // без фото тег не ставим — сработает глобальный дефолт из plugins/seo.ts
+  // без фото тег не ставим - сработает глобальный дефолт из plugins/seo.ts
   if (seo.value.image) {
     tags.push(
       { key: 'og:image', property: 'og:image', content: seo.value.image },
@@ -647,7 +647,6 @@ if (import.meta.client) {
 }
 
 
-// ── чат с продавцом ──
 const isChatLoading = ref(false);
 
 const openChat = async () => {
@@ -678,7 +677,6 @@ const openChat = async () => {
 
 const isClosePostModalVisible = ref(false);
 
-// ── жалоба на объявление ──
 const isReportModalVisible = ref(false);
 const isReported = ref(false);
 
@@ -734,9 +732,7 @@ const closePost = () => {
 
     <section v-else-if="post && seller">
       <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <!-- Left column -->
         <div class="space-y-4">
-          <!-- Gallery -->
           <div class="overflow-hidden rounded-2xl border border-default bg-default">
             <div class="relative">
               <UCarousel
@@ -795,7 +791,6 @@ const closePost = () => {
               </div>
             </div>
 
-            <!-- Thumbnails -->
             <div
               v-if="carouselSlides.length > 1"
               class="hidden gap-2 overflow-x-auto px-4 py-3 md:flex"
@@ -818,7 +813,6 @@ const closePost = () => {
             </div>
           </div>
 
-          <!-- Title + meta (mobile) -->
           <div class="rounded-2xl border border-default bg-default px-5 py-4 lg:hidden">
             <div class="flex items-start gap-2">
               <p
@@ -890,7 +884,6 @@ const closePost = () => {
             </div>
           </div>
 
-          <!-- Description -->
           <div
             v-if="post.description"
             class="rounded-2xl border border-default bg-default overflow-hidden"
@@ -910,7 +903,6 @@ const closePost = () => {
             </div>
           </div>
 
-          <!-- Details -->
           <div
             v-if="productDetails.length"
             class="rounded-2xl border border-default bg-default overflow-hidden"
@@ -947,9 +939,7 @@ const closePost = () => {
           </div>
         </div>
 
-        <!-- Right: sticky sidebar -->
         <aside class="space-y-4 lg:sticky lg:top-[74px] lg:self-start">
-          <!-- Title + meta (desktop) -->
           <div class="hidden rounded-2xl border border-default bg-default px-5 py-4 lg:block">
             <div class="flex items-start gap-2">
               <h1
@@ -1021,7 +1011,6 @@ const closePost = () => {
             </div>
           </div>
 
-          <!-- Contact card -->
           <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
             <div class="px-5 py-4">
               <UUser
@@ -1133,7 +1122,6 @@ const closePost = () => {
             </div>
           </div>
 
-          <!-- Dicas de segurança -->
           <div class="rounded-2xl border border-default bg-default px-5 py-4">
             <div class="flex items-center gap-2">
               <UIcon
@@ -1181,7 +1169,6 @@ const closePost = () => {
         </aside>
       </div>
 
-      <!-- Mobile sticky CTA -->
       <div class="fixed inset-x-0 bottom-0 z-20 border-t border-default bg-default/95 backdrop-blur-sm lg:hidden">
         <div class="px-4 py-3 space-y-2">
           <p
@@ -1296,7 +1283,6 @@ const closePost = () => {
       :posts="recommendedPostsList"
     />
 
-    <!-- SEO text -->
     <div
       v-if="post"
       class="rounded-2xl border border-default bg-default px-5 py-4"

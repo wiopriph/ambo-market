@@ -3,7 +3,7 @@
 -- middleware validate-subcategory отдаёт 404 на неизвестную подкатегорию,
 -- поэтому объявления, оставшиеся в home/appliances, стали бы недоступны.
 --
--- Переносим их в electronics/appliances — ту же «Eletrodomésticos»,
+-- Переносим их в electronics/appliances - ту же "Eletrodomésticos",
 -- которая осталась в списке. На момент миграции таких объявлений два,
 -- оба закрытые (фильтры для воды).
 

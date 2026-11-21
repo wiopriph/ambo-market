@@ -1,12 +1,4 @@
-/**
- * Форматирование денежной суммы под локаль и валюту
- *
- * @param {number | string | null} value - число для форматирования; для null вернётся пустая строка
- * @param {number} fractionDigits - количество знаков после запятой
- * @param {'currency' | 'decimal'} style - decimal - без валютного знака
- * @param {string} locale - локаль ('en-US', 'pt-PT', и т.д.)
- * @returns {string | number} отформатированное значение или оригинал
- */
+/** Сумма в kz; для null и undefined - пустая строка, нечисловое значение возвращается как есть. */
 export default function(
   value: string | number | null | undefined,
   fractionDigits = 0,

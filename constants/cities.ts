@@ -57,20 +57,11 @@ const cityMapByName = new Map<string, City>(CITIES.map(city => [city.name.toLowe
 
 export const CITIES_IDS: string[] = CITIES.map(({ id }) => id);
 
-/**
- * Поиск города по cityId
- * @param cityId - id города
- * @returns {City | undefined} Возвращает объект города или undefined, если не найден.
- */
 export function getCityById(cityId: string): City | undefined {
   return cityMapById.get(cityId);
 }
 
-/**
- * Получение id по имени города
- * @param cityName - имя города
- * @returns {string} Возвращает id города или 'all', если город не найден.
- */
+/** Для неизвестного города возвращает 'all'. */
 export function getCityIdByName(cityName: string): string {
   const cityInfo = cityMapByName.get(cityName && cityName.toLowerCase());
 

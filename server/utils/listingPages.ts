@@ -23,7 +23,7 @@ type RpcRow = {
 };
 
 // валидные пути по справочнику категорий: старые посты могут ссылаться
-// на удалённые подкатегории/бренды — такие комбинации в sitemap не нужны
+// на удалённые подкатегории/бренды - такие комбинации в sitemap не нужны
 const VALID_LISTING_KEYS = new Set<string>();
 
 for (const category of CATEGORIES) {
@@ -50,7 +50,7 @@ function finalize(
     .sort((a, b) => a.path.localeCompare(b.path));
 }
 
-/** Ключ 'cat/sub/brand' уровня строки; null — строка невалидна для URL. */
+/** Ключ 'cat/sub/brand' уровня строки; null - строка невалидна для URL. */
 function listingKey(row: RpcRow): string | null {
   const withCity = !(row.mask & 8);
   const withCategory = !(row.mask & 4);
@@ -121,7 +121,7 @@ function fromRpc(rows: RpcRow[], minCount: number): ListingPage[] {
 /**
  * Живые страницы листингов: не декартово произведение справочников,
  * а реальные комбинации из открытых объявлений с порогом наполненности.
- * Агрегация — в базе (get_listing_pages, GROUPING SETS), масштабируется
+ * Агрегация - в базе (get_listing_pages, GROUPING SETS), масштабируется
  * до миллионов постов.
  */
 export async function getListingPages(

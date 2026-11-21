@@ -27,7 +27,7 @@ export const CATEGORIES: Category[] = [
         id: 'phones',
         name: 'Telemóveis',
         icon: 'i-lucide-smartphone',
-        // По популярности: Apple лидирует в наших объявлениях, Transsion — на рынке Африки.
+        // По популярности: Apple лидирует в наших объявлениях, Transsion - на рынке Африки.
         brands: [
           { id: 'apple', name: 'Apple' },
           { id: 'samsung', name: 'Samsung' },
@@ -113,7 +113,7 @@ export const CATEGORIES: Category[] = [
         id: 'motorcycles',
         name: 'Motos e Scooters',
         icon: 'i-lucide-bike',
-        // По популярности: Bajaj/Haojue/Haojin — больше половины продаж мото в Анголе.
+        // По популярности: Bajaj/Haojue/Haojin - больше половины продаж мото в Анголе.
         brands: [
           { id: 'bajaj', name: 'Bajaj' },
           { id: 'haojue', name: 'Haojue' },

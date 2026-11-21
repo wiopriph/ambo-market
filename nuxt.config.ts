@@ -181,7 +181,7 @@ export default defineNuxtConfig({
   hooks: {
     // SQLite для @nuxt/content нужен только клиентским запросам в блоге,
     // но Vite прогревает его на каждой странице: modulepreload js-чанка (59KB gz)
-    // + prefetch wasm-бинаря (383KB gz). Вырезаем из прогрева — при реальном
+    // + prefetch wasm-бинаря (383KB gz). Вырезаем из прогрева - при реальном
     // использовании динамический импорт подгрузит их сам.
     'build:manifest'(manifest) {
       for (const chunk of Object.values(manifest)) {

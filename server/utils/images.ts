@@ -79,10 +79,7 @@ async function uploadImage(
   return data.publicUrl;
 }
 
-/**
- * Сохранить фотку поста в бакет и вернуть public URL
- * path: post/<postId>/<uuid>.<ext>
- */
+/** Путь в бакете: post/<postId>/<uuid>.<ext>; возвращает public URL. */
 export function uploadPostImage(
   client: StorageClient,
   image: ImageInput,
@@ -92,10 +89,7 @@ export function uploadPostImage(
   return uploadImage(client, image, `post/${postId}`, opts?.bucketName ?? 'media', false);
 }
 
-/**
- * Сохранить аватар пользователя в бакет и вернуть public URL
- * path: user/<userId>/<uuid>.<ext>
- */
+/** Путь в бакете: user/<userId>/<uuid>.<ext>; возвращает public URL. */
 export function uploadProfileImage(
   client: StorageClient,
   image: ImageInput,

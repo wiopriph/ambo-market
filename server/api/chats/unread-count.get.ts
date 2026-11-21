@@ -2,7 +2,6 @@ import { serverSupabaseServiceRole } from '#supabase/server';
 import { requireUser } from '~~/server/utils/auth';
 
 
-/** Непрочитанные сообщения во всех моих диалогах. */
 export default defineEventHandler(async (event) => {
   const user = await requireUser(event);
 

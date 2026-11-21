@@ -21,7 +21,7 @@ import { createUuid, MAX_POST_PHOTOS, parsePostId, splitByPhotoLimit } from '~/u
 import { getPublishError, PHONE_REQUIRED_TEXT, type PublishError } from '~/utils/publishError';
 
 
-// страница доступна без логина: авторизация запрашивается на шаге «Публикации»,
+// страница доступна без логина: авторизация запрашивается на шаге "Публикации",
 // заполненная форма переживает переход на /auth и обратно через черновик
 const { currentUser, isLoggedIn, fetchProfile } = useUser();
 const api = useApi();
@@ -134,11 +134,11 @@ const citiesItems = computed<SelectItem[]>(() => CITIES
 
 const attributeFields = computed(() => getProductAttributeFields(category.value, subcategory.value));
 
-// бренды: короткий список — чипы в один тап, длинный — селект с поиском
+// бренды: короткий список - чипы в один тап, длинный - селект с поиском
 const MAX_BRAND_CHIPS = 12;
 const showBrandChips = computed(() => brandsItems.value.length > 0 && brandsItems.value.length <= MAX_BRAND_CHIPS);
 
-// пример названия под выбранную категорию — вместо абстрактной подсказки
+// пример названия под выбранную категорию - вместо абстрактной подсказки
 const TITLE_EXAMPLES: Record<string, string> = {
   vehicles: 'Ex: Toyota Corolla 2015 automático',
   'real-estate': 'Ex: Apartamento T3 no Talatona',
@@ -170,7 +170,6 @@ const prefillCity = () => {
   cityId.value = siteCityId && siteCityId !== 'all' ? siteCityId : DEFAULT_CITY_ID;
 };
 
-// ── шаги визарда ──────────────────────────────────────────────────────
 const WIZARD_STEPS = ['Categoria', 'Fotos', 'Detalhes'];
 
 // поля, которые должны быть валидны для перехода с шага дальше
@@ -241,7 +240,6 @@ watch(step, (currentStep) => {
   pushEvent(VIEW_POST_FORM_STEP, { step: currentStep });
 });
 
-// ── черновик ──────────────────────────────────────────────────────────
 // Текстовые поля лежат в localStorage. Фото (base64) туда не влезают:
 // они в IndexedDB, а useState отдаёт их сразу при SPA-возврате с /auth.
 const DRAFT_KEY = 'post-draft';
@@ -304,7 +302,7 @@ const restoreDraftImages = async () => {
   isDraftImagesLoaded = true;
 };
 
-// watch(category/subcategory) сбрасывают зависимые поля — при программном
+// watch(category/subcategory) сбрасывают зависимые поля - при программном
 // восстановлении черновика этот сброс затирал восстановленные значения
 let isRestoringDraft = false;
 
@@ -570,7 +568,7 @@ const publishErrorActions = computed(() => {
   return [];
 });
 
-// при невалидном сабмите ошибка может быть на скрытом шаге —
+// при невалидном сабмите ошибка может быть на скрытом шаге -
 // возвращаем пользователя к самому раннему шагу с проблемой
 const onInvalidSubmit = ({ errors: submitErrors }: { errors: Record<string, string> }) => {
   const steps = Object.keys(submitErrors)
@@ -587,7 +585,7 @@ const createPost = handleSubmit.withControlled(async () => {
     return;
   }
 
-  // гость: сохраняем черновик и уводим на вход — после логина
+  // гость: сохраняем черновик и уводим на вход - после логина
   // возврат сюда, форма восстановится из черновика
   if (!isLoggedIn.value) {
     pushEvent(PUBLISH_POST_BLOCKED, { reason: 'login' });

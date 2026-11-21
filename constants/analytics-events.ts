@@ -13,8 +13,6 @@ export const CLICK_CHATS_BUTTON = 'click_chats_button';
 export const CLICK_MY_ADS_BUTTON = 'click_my_ads_button';
 export const CLICK_SETTINGS_BUTTON = 'click_settings_button';
 
-// Карусель категорий
-// export const CLICK_CATEGORY_CAROUSEL = 'click_category_carousel'; // category_id
 
 // Карточка объявления
 export const CLICK_PRODUCT_CARD = 'click_product_card'; // product_id

@@ -77,7 +77,7 @@ useHead({
     { key: 'twitter:card', name: 'twitter:card', content: 'summary' },
     { key: 'twitter:title', property: 'twitter:title', content: title.value },
     { key: 'twitter:description', property: 'twitter:description', content: description.value },
-    // без фото og:image не ставим — сработает глобальный дефолт из plugins/seo.ts
+    // без фото og:image не ставим - сработает глобальный дефолт из plugins/seo.ts
     ...(user.value?.avatarUrl ?
       [
         { key: 'og:image', property: 'og:image', content: user.value.avatarUrl },

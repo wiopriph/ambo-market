@@ -8,7 +8,6 @@ import { sendTelegramMessage } from '~~/server/utils/telegram';
 import type { ChatMessage } from '~/types/chat';
 
 
-/** Отправить сообщение в диалог. */
 export default defineEventHandler(async (event): Promise<ChatMessage> => {
   const user = await requireUser(event);
 

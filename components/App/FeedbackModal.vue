@@ -18,7 +18,7 @@ const TYPE_OPTIONS: { value: FeedbackType; label: string }[] = [
 const type = ref<FeedbackType>('idea');
 const message = ref('');
 const contact = ref('');
-const honeypot = ref(''); // ловушка для ботов, скрыта от людей
+const honeypot = ref('');
 
 const isLoading = ref(false);
 const isSent = ref(false);

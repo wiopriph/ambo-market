@@ -20,7 +20,7 @@ type ItemListPost = {
 /**
  * Хелперы для JSON-LD (schema.org).
  *
- * Каждый хелпер возвращает объект-сущность без @context —
+ * Каждый хелпер возвращает объект-сущность без @context -
  * его добавляет jsonLdScript, собирая одну <script type="application/ld+json">.
  */
 export function useJsonLd() {

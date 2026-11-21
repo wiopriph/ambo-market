@@ -64,7 +64,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     switch (action) {
-      // ── 🗑 удалить объявление ────────────────────────────────────────
+      // удалить объявление
       case 'del': {
         const { data: post } = await client
           .from('posts')
@@ -97,7 +97,7 @@ export default defineEventHandler(async (event) => {
         return { ok: true };
       }
 
-      // ── 🚫 бан: шаг подтверждения ────────────────────────────────────
+      // бан: шаг подтверждения
       case 'ban': {
         await editTelegramKeyboard(chatId, messageId, banConfirmKeyboard(postId));
         await answerCallback(callback.id, 'Подтвердить?');
@@ -112,7 +112,7 @@ export default defineEventHandler(async (event) => {
         return { ok: true };
       }
 
-      // ── 🚫 бан подтверждён ───────────────────────────────────────────
+      // бан подтверждён
       case 'banc': {
         const { data: post } = await client
           .from('posts')
@@ -155,7 +155,7 @@ export default defineEventHandler(async (event) => {
         return { ok: true };
       }
 
-      // ── 📘 опубликовать ссылку на страницу Facebook ─────────────────
+      // опубликовать ссылку на страницу Facebook
       case 'fb': {
         if (!facebook?.pageId || !facebook?.pageToken) {
           await answerCallback(callback.id, 'FB не настроен', true);
@@ -182,7 +182,7 @@ export default defineEventHandler(async (event) => {
           .join('\n');
 
         // FB создаёт link-post долго (скрапит og-теги, бывает >15 с), а Telegram
-        // ждёт ответ вебхука и при задержке шлёт апдейт повторно — получился бы
+        // ждёт ответ вебхука и при задержке шлёт апдейт повторно - получился бы
         // дубль поста. Поэтому отвечаем сразу, кнопки убираем, публикуем в фоне
         // и дописываем результат отдельным edit; при ошибке кнопки возвращаем.
         await answerCallback(callback.id, 'Публикую в FB…');
@@ -223,7 +223,7 @@ export default defineEventHandler(async (event) => {
     }
   } catch (error: any) {
     console.error('Telegram webhook failed:', error);
-    // тост с ошибкой; сообщение не трогаем — кнопки остаются, можно повторить
+    // тост с ошибкой; сообщение не трогаем - кнопки остаются, можно повторить
     await answerCallback(callback.id, `Ошибка: ${String(error?.message ?? 'сбой').slice(0, 50)}`, true);
 
     return { ok: true };

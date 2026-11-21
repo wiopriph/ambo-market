@@ -47,7 +47,6 @@ export function useFavorites() {
         await api.favorites.add(postId);
       }
     } catch (error) {
-      // откат при ошибке
       favoriteIds.value = wasFavorite ?
         [...favoriteIds.value, postId] :
         favoriteIds.value.filter(id => id !== postId);

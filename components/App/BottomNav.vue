@@ -17,12 +17,12 @@ const { isLoggedIn } = useUser();
 const { count: unreadCount } = useChatUnread();
 
 // у страницы товара свой закреплённый блок контактов, а переписка
-// на мобилке полноэкранная — навигацию там не показываем
+// на мобилке полноэкранная - навигацию там не показываем
 const isProductPage = computed(() => String(route.name ?? '').includes('productId'));
 const isChatDetailPage = computed(() => route.name === 'my-chats-chatId');
 
-// на страницах авторизации текущий URL в redirect не заворачиваем —
-// иначе каждый клик по «Entrar» вкладывает redirect в redirect
+// на страницах авторизации текущий URL в redirect не заворачиваем -
+// иначе каждый клик по "Entrar" вкладывает redirect в redirect
 const loginRoute = computed(() => {
   if (String(route.name ?? '').startsWith('auth')) {
     return { name: 'auth', query: route.query };

@@ -35,7 +35,6 @@ const messages = ref<ChatMessage[]>([...data.value.messages]);
 
 const postRoute = computed(() => post.value?.categoryId ? getPostCardRoute(post.value) : null);
 
-// ── прокрутка к последнему сообщению ──
 const scrollArea = ref<HTMLElement | null>(null);
 
 const scrollToBottom = () => {
@@ -59,7 +58,6 @@ const markRead = () => {
     .catch(() => {});
 };
 
-// ── realtime: новые сообщения приходят без перезагрузки ──
 const supabase = useSupabaseClient();
 
 let channel: RealtimeChannel | null = null;
@@ -109,7 +107,6 @@ onUnmounted(() => {
   }
 });
 
-// ── отправка ──
 const draft = ref('');
 const isSending = ref(false);
 
@@ -143,7 +140,6 @@ const formatTime = (iso: string) =>
 
 <template>
   <div class="fixed inset-x-0 top-0 z-40 flex h-dvh flex-col bg-default md:static md:z-auto md:h-[70vh] md:overflow-hidden md:rounded-2xl md:border md:border-default">
-    <!-- шапка: собеседник и объявление -->
     <div class="flex items-center gap-3 border-b border-default px-4 py-3">
       <UButton
         icon="i-lucide-arrow-left"
@@ -189,7 +185,6 @@ const formatTime = (iso: string) =>
       >
     </div>
 
-    <!-- сообщения -->
     <div
       ref="scrollArea"
       class="flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-3"
@@ -226,7 +221,6 @@ const formatTime = (iso: string) =>
       </div>
     </div>
 
-    <!-- ввод -->
     <form
       class="flex items-end gap-2 border-t border-default px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3"
       @submit.prevent="send"

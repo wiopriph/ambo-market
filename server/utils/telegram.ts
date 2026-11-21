@@ -1,8 +1,8 @@
 /**
- * Telegram Bot API — голые fetch-запросы, без библиотек.
+ * Telegram Bot API - голые fetch-запросы, без библиотек.
  *
  * Исходящие уведомления модерации + кнопки. Без NUXT_TELEGRAM_BOT_TOKEN /
- * NUXT_TELEGRAM_CHAT_ID тихо ничего не делает — фича опциональна.
+ * NUXT_TELEGRAM_CHAT_ID тихо ничего не делает - фича опциональна.
  */
 
 type InlineButton = { text: string; 'callback_data'?: string; url?: string };
@@ -43,7 +43,7 @@ export async function sendTelegramMessage(text: string, keyboard?: InlineKeyboar
   });
 }
 
-/** Перерисовать текст сообщения; без keyboard — кнопки убираются. */
+/** Перерисовать текст сообщения; без keyboard - кнопки убираются. */
 export async function editTelegramMessage(
   chatId: number | string,
   messageId: number,
@@ -72,7 +72,7 @@ export async function editTelegramKeyboard(
   });
 }
 
-/** Ответ на нажатие кнопки — гасит спиннер, показывает тост. */
+/** Ответ на нажатие кнопки - гасит спиннер, показывает тост. */
 export async function answerCallback(callbackId: string, text?: string, alert = false): Promise<void> {
   await callTelegram('answerCallbackQuery', {
     'callback_query_id': callbackId,
@@ -81,7 +81,6 @@ export async function answerCallback(callbackId: string, text?: string, alert = 
   });
 }
 
-// ── клавиатуры модерации ──────────────────────────────────────────────────
 // callback_data ≤ 64 байта: <действие>:<postId>
 
 /** Три кнопки под уведомлением о новом объявлении или жалобе. */
@@ -93,7 +92,6 @@ export function moderationKeyboard(postId: string): InlineKeyboard {
   ]];
 }
 
-/** Подтверждение бана. */
 export function banConfirmKeyboard(postId: string): InlineKeyboard {
   return [[
     { text: '✅ Да, забанить', 'callback_data': `banc:${postId}` },

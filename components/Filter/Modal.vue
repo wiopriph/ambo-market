@@ -50,7 +50,6 @@ const brandsItems = computed(() => {
   return subcategory?.brands?.map(({ id, name }) => ({ value: id, label: name })) ?? [];
 });
 
-// --- Фильтры по атрибутам ---
 
 const attributeFields = computed(() =>
   getFilterableAttributeFields(newCategoryId.value, newSubcategoryId.value));
@@ -147,7 +146,7 @@ watch(open, (val) => {
   }
 });
 
-// сбросы — только на действия пользователя (не на программную инициализацию при открытии)
+// сбросы - только на действия пользователя (не на программную инициализацию при открытии)
 const onCategoryChange = (value: string) => {
   pushEvent(SELECT_CATEGORY, { 'category_id': value });
   newSubcategoryId.value = '';

@@ -166,15 +166,14 @@ export default defineEventHandler(async (event) => {
 
   const locationData = parseLocation(location);
 
-  // блоклист: телефон автора или казино-номер/фраза в тексте.
   const blockMatch = await checkBlocklist(client, {
     phone: profile.phone,
     text: `${title} ${description}`,
   });
 
-  // матч по НОМЕРУ — стопроцентный спамер: тихий пермабан, ничего не сохраняем
-  // (ни фото, ни пост). Ответ выглядит успешным, редирект уйдёт в 404 — «глюк».
-  // Матч по текстовой фразе может быть ложным — тот пойдёт в шэдоу-hold ниже.
+  // матч по НОМЕРУ - стопроцентный спамер: тихий пермабан, ничего не сохраняем
+  // (ни фото, ни пост). Ответ выглядит успешным, редирект уйдёт в 404 - "глюк".
+  // Матч по текстовой фразе может быть ложным - тот пойдёт в шэдоу-hold ниже.
   if (blockMatch?.kind === 'phone') {
     await banUser(client, user.id);
     await blockPhone(client, profile.phone, 'auto: post com número bloqueado');

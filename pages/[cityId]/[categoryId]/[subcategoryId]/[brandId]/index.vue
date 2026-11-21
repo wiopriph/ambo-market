@@ -850,7 +850,7 @@ const { data: posts } = await useAsyncData(
   { watch: [() => [route.query, route.params]] },
 );
 
-// BreadcrumbList для листингов рендерит UIBreadcrumbs — здесь только ItemList
+// BreadcrumbList для листингов рендерит UIBreadcrumbs - здесь только ItemList
 const { productItemList, jsonLdScript } = useJsonLd();
 
 useHead({

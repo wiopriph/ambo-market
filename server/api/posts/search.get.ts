@@ -64,12 +64,12 @@ export default defineEventHandler(async (event): Promise<PostsSearchResponse> =>
   if (searchText) {
     // полнотекстовый поиск: морфология (casas→casa, vendo→vender),
     // без учёта акцентов (movel→móvel), title весит больше description.
-    // websearch — терпимый к вводу парсер (пробелы = И, кавычки = фраза).
+    // websearch - терпимый к вводу парсер (пробелы = И, кавычки = фраза).
     search = search.textSearch('fts', searchText, { type: 'websearch', config: 'pt_unaccent' });
   }
 
   // Фильтры по атрибутам (attr_fuel=diesel,gasoline / attr_year_min=2015 / attr_furnished=1).
-  // Ключи берём только из схемы категории — значения из URL никогда не попадают в путь колонки.
+  // Ключи берём только из схемы категории - значения из URL никогда не попадают в путь колонки.
   if (categoryId && subcategoryId) {
     for (const field of getFilterableAttributeFields(categoryId, subcategoryId)) {
       if (field.type === 'select') {
@@ -89,7 +89,7 @@ export default defineEventHandler(async (event): Promise<PostsSearchResponse> =>
         const min = Number(query[`attr_${field.key}_min`]);
         const max = Number(query[`attr_${field.key}_max`]);
 
-        // attributes->key — сравнение как jsonb-число (значения нормализуются при создании поста)
+        // attributes->key - сравнение как jsonb-число (значения нормализуются при создании поста)
         if (isNum(min)) {
           search = search.gte(`attributes->${field.key}`, min);
         }

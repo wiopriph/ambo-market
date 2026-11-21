@@ -42,15 +42,14 @@ const SHOE_SIZES = toOptions(['35', '36', '37', '38', '39', '40', '41', '42', '4
 const KIDS_AGE_RANGES = toOptions(['0-1 ano', '1-3 anos', '4-6 anos', '7-9 anos', '10-12 anos', '13+ anos']);
 
 /**
- * Ключ карты — `${categoryId}/${subcategoryId}`.
+ * Ключ карты - `${categoryId}/${subcategoryId}`.
  * subcategoryId по себе НЕ уникален между категориями (ex: "furniture" есть
  * и в kids, и в home), поэтому используем составной ключ, а не просто id.
  *
- * Чтобы добавить новую категорию атрибутов — допиши запись сюда,
+ * Чтобы добавить новую категорию атрибутов - допиши запись сюда,
  * форма и карточка товара подхватят её автоматически.
  */
 export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
-  // Veículos
   'vehicles/cars': [
     { key: 'year', label: 'Ano', type: 'number', placeholder: 'Ex: 2018' },
     { key: 'mileage', label: 'Quilometragem', type: 'number', unit: 'km', placeholder: 'Ex: 55000' },
@@ -127,7 +126,6 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     conditionField(CONDITION_3),
   ],
 
-  // Imóveis
   'real-estate/rent': [
     { key: 'area', label: 'Área', type: 'number', unit: 'm²', placeholder: 'Ex: 80' },
     { key: 'rooms', label: 'Quartos (T)', type: 'select', options: toOptions(['T0', 'T1', 'T2', 'T3', 'T4', 'T5+']) },
@@ -182,7 +180,6 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     { key: 'documented', label: 'Documentação Regularizada', type: 'boolean' },
   ],
 
-  // Eletrónicos
   'electronics/phones': [
     { key: 'storage', label: 'Armazenamento', type: 'select', options: toOptions(['32GB', '64GB', '128GB', '256GB', '512GB', '1TB']) },
     { key: 'ram', label: 'Memória RAM', type: 'select', options: toOptions(['2GB', '4GB', '6GB', '8GB', '12GB', '16GB']) },
@@ -254,7 +251,6 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     conditionField(CONDITION_3),
   ],
 
-  // Moda
   'fashion/men': [
     { key: 'size', label: 'Tamanho', type: 'select', options: CLOTHING_SIZES },
     conditionField(),
@@ -285,7 +281,6 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     { key: 'sealed', label: 'Lacrado', type: 'boolean' },
   ],
 
-  // Emprego
   'jobs/vacancies': [
     {
       key: 'employmentType',
@@ -325,7 +320,6 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     },
   ],
 
-  // Serviços
   'services/construction': [
     { key: 'experienceYears', label: 'Anos de Experiência', type: 'number' },
     {
@@ -391,7 +385,6 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     },
   ],
 
-  // Animais
   'animals/pets': [
     {
       key: 'species',
@@ -417,7 +410,6 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     conditionField(),
   ],
 
-  // Passatempos
   'hobby/sport': [
     { key: 'itemType', label: 'Tipo de Item', type: 'text', placeholder: 'Ex: Bicicleta, Bola, Equipamento de Ginásio' },
     conditionField(),
@@ -451,7 +443,6 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     conditionField(),
   ],
 
-  // Bebés e Crianças
   'kids/clothes': [
     { key: 'ageRange', label: 'Faixa Etária', type: 'select', options: KIDS_AGE_RANGES },
     { key: 'size', label: 'Tamanho', type: 'text', placeholder: 'Ex: 2 anos, 4 anos' },
@@ -472,7 +463,6 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     conditionField(),
   ],
 
-  // Casa
   'home/furniture': [
     { key: 'itemType', label: 'Tipo de Móvel', type: 'text', placeholder: 'Ex: Sofá, Cama, Roupeiro' },
     { key: 'material', label: 'Material', type: 'text', placeholder: 'Ex: Madeira, Metal' },
@@ -512,7 +502,7 @@ export function getProductAttributeFields(categoryId?: string | null, subcategor
 
 /**
  * Поля, по которым можно фильтровать листинг:
- * select — мультивыбор значений, number — диапазон от/до, boolean — переключатель.
+ * select - мультивыбор значений, number - диапазон от/до, boolean - переключатель.
  * text не фильтруется (свободный ввод).
  */
 export function getFilterableAttributeFields(categoryId?: string | null, subcategoryId?: string | null): AttributeField[] {

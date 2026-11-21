@@ -37,7 +37,6 @@ export function usePosts() {
   };
 
   const filters = useState<Filters>('filters', () => ({ ...DEFAULT_FILTERS }));
-  // атрибутные фильтры: { attr_fuel: 'diesel,gasoline', attr_year_min: '2015' }
   const attrs = useState<Record<string, string>>('attrFilters', () => ({}));
   const currentFilters = computed(() => getObjectDifferences(filters.value, DEFAULT_FILTERS));
   const hasActiveFilters = computed(() =>

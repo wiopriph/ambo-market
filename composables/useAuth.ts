@@ -10,7 +10,6 @@ export function useAuth() {
 
   const signOut = () => client.auth.signOut();
 
-  // 👉 отправка письма для сброса пароля
   const resetPassword = (email: string) =>
     client.auth.resetPasswordForEmail(email);
 
@@ -24,7 +23,7 @@ export function useAuth() {
     client.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: window.location.origin, // или `${origin}/auth/callback`
+        redirectTo: window.location.origin,
       },
     });
 

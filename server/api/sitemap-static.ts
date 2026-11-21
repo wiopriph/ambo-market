@@ -1,7 +1,6 @@
 import type { SitemapUrlInput } from '#sitemap/types';
 
 
-/** Статические страницы. */
 export default defineSitemapEventHandler(() => [
   '/',
   '/cities',

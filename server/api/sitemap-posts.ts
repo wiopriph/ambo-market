@@ -3,7 +3,7 @@ import { serverSupabaseClient } from '#supabase/server';
 import { getCityIdByName } from '~/constants/cities';
 
 
-// Лимит протокола sitemap — 50 000 URL на файл; берём с запасом.
+// Лимит протокола sitemap - 50 000 URL на файл; берём с запасом.
 const MAX_URLS = 45000;
 
 type PostRow = {

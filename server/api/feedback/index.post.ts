@@ -15,10 +15,10 @@ export default defineEventHandler(async (event) => {
     contact?: string;
     type?: string;
     pageUrl?: string;
-    honeypot?: string; // ловушка для ботов: люди это поле не видят
+    honeypot?: string;
   }>(event);
 
-  // honeypot заполнен -> бот. Отвечаем «ок», чтобы не выдавать логику.
+  // honeypot заполнен -> бот. Отвечаем "ок", чтобы не выдавать логику.
   if (body?.honeypot) {
     return { ok: true };
   }
@@ -33,7 +33,6 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'A mensagem é muito longa' });
   }
 
-  // rate-limit: не больше 5 сообщений с одного IP за 10 минут
   const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'unknown';
 
   if (!checkRateLimit(`feedback:${ip}`, 5, 10 * 60 * 1000)) {

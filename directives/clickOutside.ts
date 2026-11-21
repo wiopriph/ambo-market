@@ -33,7 +33,7 @@ const clickOutsideDirective = {
   mounted(el: HTMLElement, { value: handler }: { value: (event: Event, el: HTMLElement) => void }) {
     if (typeof window === 'undefined') {
       return;
-    } // Только на клиенте
+    }
 
     const eventHandler = (event: Event) => onClickOutside({ el, event, handler });
 
