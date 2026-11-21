@@ -47,19 +47,19 @@ const categoryContent = computed((): CategoryContent => {
 
   const map: Record<string, CategoryContent> = {
     vehicles: {
-      intro: `Compre ou venda carros, motos, camiões e outros veículos em ${loc} no Ambo Market. Encontre carros usados e novos de particulares e concessionárias: Toyota Hilux, Land Cruiser, Corolla, Hyundai Tucson, Kia Sportage, Ford Ranger, Nissan Navara, Mitsubishi L200 e muitos outros modelos. Preços em kwanza (AOA) e anúncios com fotos reais.`,
-      body: `Em ${loc}, o mercado de veículos usados é um dos mais activos da Ambo Market. Encontre pick-ups 4x4 para terrenos difíceis, berlinas para uso urbano em Luanda, ou motos para deslocamentos em Benguela e Huambo. Filtre por marca, ano, quilometragem, combustível e preço para encontrar a melhor oferta.`,
-      cta: `Publique o seu anúncio de veículo gratuitamente em ${loc} e receba contactos directos de compradores interessados!`,
+      intro: `Compre ou venda carros, motos, camiões e outros veículos em ${loc} no Ambo Market. Encontre carros usados e novos de particulares e concessionárias: Toyota Hilux, Land Cruiser, Corolla, Hyundai Tucson, Kia Sportage, Ford Ranger, Nissan Navara, Mitsubishi L200 e muitos outros modelos. Preços em kwanzas (kz) e anúncios com fotos reais.`,
+      body: `Em ${loc}, o mercado de veículos usados é um dos mais ativos da Ambo Market. Encontre pick-ups 4x4 para terrenos difíceis, berlinas para uso urbano em Luanda, ou motos para deslocações em Benguela e Huambo. Filtre por marca, ano, quilometragem, combustível e preço para encontrar a melhor oferta.`,
+      cta: `Publique o seu anúncio de veículo gratuitamente em ${loc} e receba contactos diretos de compradores interessados!`,
     },
     'real-estate': {
-      intro: `Encontre imóveis à venda e para alugar em ${loc} no Ambo Market. Apartamentos T1, T2 e T3, moradias, terrenos, escritórios comerciais e armazéns — tudo num só lugar. Imóveis em Luanda (Talatona, Miramar, Kilamba, Viana), Benguela, Huambo, Soyo e outras províncias de Angola.`,
-      body: 'O mercado imobiliário angolano está em crescimento. No Ambo Market encontrará condomínios fechados, vivendas independentes, apartamentos mobilados e não mobilados, terrenos urbanizados e espaços comerciais. Preços negociáveis em kwanza (AOA) ou USD. Anúncios de proprietários directos e imobiliárias.',
+      intro: `Encontre imóveis à venda e para arrendar em ${loc} no Ambo Market. Apartamentos T1, T2 e T3, moradias, terrenos, escritórios comerciais e armazéns — tudo num só lugar. Imóveis em Luanda (Talatona, Miramar, Kilamba, Viana), Benguela, Huambo, Soyo e outras províncias de Angola.`,
+      body: 'O mercado imobiliário angolano está em crescimento. No Ambo Market encontrará condomínios fechados, vivendas independentes, apartamentos mobilados e não mobilados, terrenos urbanizados e espaços comerciais. Preços negociáveis em kwanzas (kz) ou USD. Anúncios de proprietários diretos e imobiliárias.',
       cta: `Anuncie o seu imóvel gratuitamente em ${loc} e alcance potenciais compradores e inquilinos em todo o país!`,
     },
     electronics: {
-      intro: `Compre e venda electrónicos em ${loc} no Ambo Market. Smartphones novos e usados (iPhone, Samsung Galaxy, Xiaomi, Infinix, Tecno, Huawei), computadores portáteis, tablets, televisores, consolas de jogos PlayStation e Xbox, auscultadores, câmaras fotográficas e muito mais.`,
-      body: `Em ${loc}, encontrará electrónicos de segunda mão em excelente estado a preços acessíveis. Compre um iPhone usado, um Samsung com garantia, um portátil recondicionado ou um televisor LED a um preço justo. Todos os anúncios com fotos reais e contacto directo com o vendedor.`,
-      cta: `Anuncie o seu telemóvel, computador ou outro electrónico gratuitamente em ${loc} e venda rapidamente!`,
+      intro: `Compre e venda eletrónicos em ${loc} no Ambo Market. Smartphones novos e usados (iPhone, Samsung Galaxy, Xiaomi, Infinix, Tecno, Huawei), computadores portáteis, tablets, televisores, consolas de jogos PlayStation e Xbox, auscultadores, câmaras fotográficas e muito mais.`,
+      body: `Em ${loc}, encontrará eletrónicos de segunda mão em excelente estado a preços acessíveis. Compre um iPhone usado, um Samsung com garantia, um portátil recondicionado ou um televisor LED a um preço justo. Todos os anúncios com fotos reais e contacto direto com o vendedor.`,
+      cta: `Anuncie o seu telemóvel, computador ou outro eletrónico gratuitamente em ${loc} e venda rapidamente!`,
     },
     fashion: {
       intro: `Encontre roupas, calçado e acessórios em ${loc} no Ambo Market. Vestuário masculino e feminino, roupa infantil, capulanas, sapatilhas Nike, Adidas, Jordan, malas, bijutaria, óculos de sol e muito mais — de segunda mão ou novos, a preços imbatíveis.`,
@@ -68,22 +68,22 @@ const categoryContent = computed((): CategoryContent => {
     },
     jobs: {
       intro: `Encontre emprego em ${loc} no Ambo Market. Vagas de trabalho em Luanda, Benguela, Huambo, Soyo, Malanje e outras cidades de Angola. Empregos em petróleo e gás, construção civil, tecnologia, saúde, educação, comércio e serviços. Candidatos e empresas, publiquem gratuitamente.`,
-      body: 'O mercado de trabalho angolano oferece oportunidades em múltiplos sectores. Encontrará vagas para engenheiros, técnicos, motoristas, administrativos, vendedores, professores, médicos e profissionais de TI. Empresas angolanas e multinacionais publicam ofertas no Ambo Market diariamente.',
+      body: 'O mercado de trabalho angolano oferece oportunidades em múltiplos setores. Encontrará vagas para engenheiros, técnicos, motoristas, administrativos, vendedores, professores, médicos e profissionais de TI. Empresas angolanas e multinacionais publicam ofertas no Ambo Market diariamente.',
       cta: `Publique uma vaga ou o seu currículo gratuitamente em ${loc} e encontre o emprego ideal no Ambo Market!`,
     },
     services: {
-      intro: `Encontre prestadores de serviços em ${loc} no Ambo Market. Electricistas, canalizadores, carpinteiros, pintores, mecânicos, técnicos de informática, criadores de sites, designers, fotógrafos, professores particulares e muito mais — todos disponíveis para contratar.`,
-      body: `Em ${loc}, encontrará profissionais qualificados para qualquer necessidade: reparação de electrodomésticos, obras de construção civil, serviços de limpeza, transporte e mudanças, aulas particulares e serviços digitais. Compare preços e contrate directamente.`,
+      intro: `Encontre prestadores de serviços em ${loc} no Ambo Market. Eletricistas, canalizadores, carpinteiros, pintores, mecânicos, técnicos de informática, criadores de sites, designers, fotógrafos, professores particulares e muito mais — todos disponíveis para contratar.`,
+      body: `Em ${loc}, encontrará profissionais qualificados para qualquer necessidade: reparação de eletrodomésticos, obras de construção civil, serviços de limpeza, transporte e mudanças, aulas particulares e serviços digitais. Compare preços e contrate diretamente.`,
       cta: `Ofereça os seus serviços gratuitamente em ${loc} — publique no Ambo Market e expanda a sua clientela!`,
     },
     animals: {
-      intro: `Compre, venda ou adopte animais em ${loc} no Ambo Market. Cães de raça (Pastor Alemão, Labrador, Rottweiler, Boerboel), gatos, aves, peixes ornamentais, animais de fazenda (gado, ovelhas, cabras, porcos, galinhas) e aves de capoeira. Animais saudáveis de criadores e particulares.`,
-      body: `Em ${loc}, o Ambo Market é o sítio certo para quem quer adoptar um animal de estimação ou comprar animais de exploração agrícola. Encontrará cachorros vacinados com pedigree, gatos domésticos, pássaros exóticos e gado para a sua fazenda. Anúncios com fotos e preços negociáveis.`,
+      intro: `Compre, venda ou adote animais em ${loc} no Ambo Market. Cães de raça (Pastor Alemão, Labrador, Rottweiler, Boerboel), gatos, aves, peixes ornamentais, animais de fazenda (gado, ovelhas, cabras, porcos, galinhas) e aves de capoeira. Animais saudáveis de criadores e particulares.`,
+      body: `Em ${loc}, o Ambo Market é o sítio certo para quem quer adotar um animal de estimação ou comprar animais de exploração agrícola. Encontrará cachorros vacinados com pedigree, gatos domésticos, pássaros exóticos e gado para a sua fazenda. Anúncios com fotos e preços negociáveis.`,
       cta: `Publique o seu anúncio de animal gratuitamente em ${loc} e encontre o comprador ou o lar certo!`,
     },
     hobby: {
-      intro: `Encontre artigos de lazer e hobbies em ${loc} no Ambo Market. Instrumentos musicais (guitarras, teclados, bateria, djembe), equipamento desportivo, bicicletas, livros, jogos de tabuleiro, coleccionáveis, material de pesca e de campismo — novos e usados a preços acessíveis.`,
-      body: `Em ${loc}, apaixonados por música, desporto, leitura e outras actividades encontram no Ambo Market tudo o que precisam. Compre uma guitarra usada, venda o seu equipamento de ginásio, troque livros ou encontre material de pesca de segunda mão. Grande variedade, preços competitivos.`,
+      intro: `Encontre artigos de lazer e hobbies em ${loc} no Ambo Market. Instrumentos musicais (guitarras, teclados, bateria, djembe), equipamento desportivo, bicicletas, livros, jogos de tabuleiro, colecionáveis, material de pesca e de campismo — novos e usados a preços acessíveis.`,
+      body: `Em ${loc}, apaixonados por música, desporto, leitura e outras atividades encontram no Ambo Market tudo o que precisam. Compre uma guitarra usada, venda o seu equipamento de ginásio, troque livros ou encontre material de pesca de segunda mão. Grande variedade, preços competitivos.`,
       cta: `Venda ou compre artigos de lazer gratuitamente em ${loc} — publique o seu anúncio no Ambo Market!`,
     },
     kids: {
@@ -99,8 +99,8 @@ const categoryContent = computed((): CategoryContent => {
   };
 
   return map[props.categoryId] ?? {
-    intro: `Encontre ${categoryName.value} em ${loc} no Ambo Market. Anúncios de particulares e empresas, com fotos reais e preços negociáveis em kwanza (AOA).`,
-    body: `No Ambo Market encontrará anúncios de ${categoryName.value} de toda a Angola. Compre, venda ou troque — sem comissões, sem intermediários, directamente entre comprador e vendedor.`,
+    intro: `Encontre ${categoryName.value} em ${loc} no Ambo Market. Anúncios de particulares e empresas, com fotos reais e preços negociáveis em kwanzas (kz).`,
+    body: `No Ambo Market encontrará anúncios de ${categoryName.value} de toda a Angola. Compre, venda ou troque — sem comissões, sem intermediários, diretamente entre comprador e vendedor.`,
     cta: `Publique o seu anúncio de ${categoryName.value} gratuitamente em ${loc} e comece a receber contactos hoje!`,
   };
 });
@@ -131,8 +131,8 @@ const categoryContent = computed((): CategoryContent => {
         </p>
 
         <p>
-          Publique gratuitamente sem limites. Adicione fotos, defina o preço em kwanza (AOA) e comece a receber
-          contactos directos de compradores interessados — sem comissões nem taxas ocultas.
+          Publique gratuitamente sem limites. Adicione fotos, defina o preço em kwanzas (kz) e comece a receber
+          contactos diretos de compradores interessados — sem comissões nem taxas ocultas.
         </p>
       </li>
 
@@ -155,18 +155,18 @@ const categoryContent = computed((): CategoryContent => {
         </p>
 
         <p>
-          Filtre por cidade, preço, estado (novo ou segunda mão) e outras características para encontrar exactamente o
+          Filtre por cidade, preço, estado (novo ou segunda mão) e outras características para encontrar exatamente o
           que procura em segundos.
         </p>
       </li>
 
       <li>
         <p class="font-medium text-highlighted">
-          Negociação Directa e Segura
+          Negociação Direta e Segura
         </p>
 
         <p>
-          Contacte directamente os vendedores, negocie o preço e combine a entrega ou encontro. Prefira locais públicos
+          Contacte diretamente os vendedores, negocie o preço e combine a entrega ou encontro. Prefira locais públicos
           e verifique sempre o produto antes de pagar.
         </p>
       </li>
@@ -188,11 +188,11 @@ const categoryContent = computed((): CategoryContent => {
       </li>
 
       <li>
-        Clique em "Publicar Anúncio" e seleccione a categoria "{{ categoryName }}".
+        Clique em "Publicar Anúncio" e selecione a categoria "{{ categoryName }}".
       </li>
 
       <li>
-        Adicione uma descrição detalhada, fotos de qualidade e um preço justo em kwanza (AOA).
+        Adicione uma descrição detalhada, fotos de qualidade e um preço justo em kwanzas (kz).
       </li>
 
       <li>
@@ -214,7 +214,7 @@ const categoryContent = computed((): CategoryContent => {
     </p>
 
     <p>
-      Navegue pelos anúncios, compare preços e fale directamente com os vendedores. O Ambo Market é um marketplace
+      Navegue pelos anúncios, compare preços e fale diretamente com os vendedores. O Ambo Market é um marketplace
       de classificados em Angola — simples, gratuito e para todos.
     </p>
   </div>

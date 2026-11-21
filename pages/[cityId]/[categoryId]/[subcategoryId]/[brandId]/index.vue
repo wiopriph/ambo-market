@@ -35,12 +35,12 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       city: {
         h1: 'Motos à Venda em {city}',
         title: 'Compre e Venda Motos em {city} | Ambo Market',
-        description: 'Explore anúncios de várias marcas de motas em {city}. Publique seu anúncio gratuitamente.',
+        description: 'Explore anúncios de várias marcas de motos em {city}. Publique o seu anúncio gratuitamente.',
       },
       everywhere: {
         h1: 'Motos à Venda',
         title: 'Compre e Venda Motos em Angola | Ambo Market',
-        description: 'Veja motas de diferentes marcas à venda em Angola. Anuncie ou compre com facilidade.',
+        description: 'Veja motos de diferentes marcas à venda em Angola. Anuncie ou compre com facilidade.',
       },
     },
     honda: {
@@ -64,7 +64,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'Motos Yamaha',
         title: 'Motos Yamaha em Angola – YBR, Fazer, MT-07, R1 | Ambo Market',
-        description: 'Motas Yamaha à venda em Angola: YBR, Fazer, NMAX, MT-07, MT-09, R1 e crosseiros. Novos e usados de particulares. Preços competitivos. Anuncie grátis.',
+        description: 'Motos Yamaha à venda em Angola: YBR, Fazer, NMAX, MT-07, MT-09, R1 e crosseiros. Novos e usados de particulares. Preços competitivos. Anuncie grátis.',
       },
     },
     suzuki: {
@@ -76,7 +76,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'Motos Suzuki',
         title: 'Motos Suzuki em Angola – GSX, DR-Z, V-Strom | Ambo Market',
-        description: 'Motas Suzuki à venda em Angola: GSX-R, DR-Z 400, V-Strom, Intruder e scooters. Novos e segunda mão. Particulares e concessionárias. Anuncie grátis.',
+        description: 'Motos Suzuki à venda em Angola: GSX-R, DR-Z 400, V-Strom, Intruder e scooters. Novos e segunda mão. Particulares e concessionárias. Anuncie grátis.',
       },
     },
     kawasaki: {
@@ -155,7 +155,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       city: {
         h1: 'Motos Bajaj em {city}',
         title: 'Motos Bajaj em {city} – Boxer, CT 100, Pulsar | Ambo Market',
-        description: 'Bajaj em {city}: Boxer 100, CT 100, Pulsar e mais. A moto de trabalho número 1 de Angola. Novas e usadas em kwanza. Anuncie grátis.',
+        description: 'Bajaj em {city}: Boxer 100, CT 100, Pulsar e mais. A moto de trabalho número 1 de Angola. Novas e usadas em kwanzas. Anuncie grátis.',
       },
       everywhere: {
         h1: 'Motos Bajaj',
@@ -179,7 +179,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       city: {
         h1: 'Motos Haojin em {city}',
         title: 'Motos Haojin em {city} – HJ150, HJ125 | Ambo Market',
-        description: 'Haojin em {city}: HJ125, HJ150 e mais. Motos de trabalho acessíveis e fáceis de manter. Novas e usadas em kwanza no Ambo Market.',
+        description: 'Haojin em {city}: HJ125, HJ150 e mais. Motos de trabalho acessíveis e fáceis de manter. Novas e usadas em kwanzas no Ambo Market.',
       },
       everywhere: {
         h1: 'Motos Haojin',
@@ -378,7 +378,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'Carros Honda',
         title: 'Carros Honda em Angola – Civic, CR-V, Fit, Accord | Ambo Market',
-        description: 'Honda à venda em Angola: Civic, CR-V, Fit, Accord e HR-V. Novos e usados com preços em kwanza. Anuncie grátis no Ambo Market.',
+        description: 'Honda à venda em Angola: Civic, CR-V, Fit, Accord e HR-V. Novos e usados com preços em kwanzas. Anuncie grátis no Ambo Market.',
       },
     },
     gac: {
@@ -402,7 +402,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'Chery à Venda',
         title: 'Carros Chery em Angola – Tiggo 4, Tiggo 7, Tiggo 8 | Ambo Market',
-        description: 'Chery à venda em Angola: linha Tiggo e Arrizo com importador oficial no país. Novos e usados com preços em kwanza. Anuncie grátis.',
+        description: 'Chery à venda em Angola: linha Tiggo e Arrizo com importador oficial no país. Novos e usados com preços em kwanzas. Anuncie grátis.',
       },
     },
     jac: {
@@ -414,7 +414,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'JAC à Venda',
         title: 'JAC Motors em Angola – Pick-ups T8, T6, SUVs JS4 | Ambo Market',
-        description: 'JAC Motors à venda em Angola: pick-ups, SUVs e camiões ligeiros para trabalho. Novos e usados em kwanza. Anuncie grátis no Ambo Market.',
+        description: 'JAC Motors à venda em Angola: pick-ups, SUVs e camiões ligeiros para trabalho. Novos e usados em kwanzas. Anuncie grátis no Ambo Market.',
       },
     },
     changan: {
@@ -452,7 +452,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'Telemóveis à Venda',
         title: 'Compre e Venda Telemóveis em Angola | Ambo Market',
-        description: 'Veja telemóveis de todas as marcas à venda em Angola. Novos e usados, com fotos e preços em kwanza.',
+        description: 'Veja telemóveis de todas as marcas à venda em Angola. Novos e usados, com fotos e preços em kwanzas.',
       },
     },
     apple: {
@@ -488,7 +488,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'Telemóveis itel',
         title: 'Compre e Venda itel em Angola | Ambo Market',
-        description: 'Encontre opções económicas e confiáveis de itel em Angola. Novos e usados.',
+        description: 'Encontre opções económicas e fiáveis de itel em Angola. Novos e usados.',
       },
     },
     tecno: {
@@ -531,7 +531,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       city: {
         h1: 'Telemóveis OPPO em {city}',
         title: 'Compre e Venda OPPO em {city} | Ambo Market',
-        description: 'Modelos OPPO A Series, Reno Series e outros disponíveis em {city}. Publique seu anúncio.',
+        description: 'Modelos OPPO A Series, Reno Series e outros disponíveis em {city}. Publique o seu anúncio.',
       },
       everywhere: {
         h1: 'Telemóveis OPPO',
@@ -548,7 +548,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'Telemóveis Infinix',
         title: 'Infinix em Angola – Hot, Note, Smart, Zero | Ambo Market',
-        description: 'Infinix à venda em Angola: Hot, Note, Smart e Zero. Uma das marcas mais vendidas de África. Novos e usados em kwanza. Anuncie grátis.',
+        description: 'Infinix à venda em Angola: Hot, Note, Smart e Zero. Uma das marcas mais vendidas de África. Novos e usados em kwanzas. Anuncie grátis.',
       },
     },
     honor: {
@@ -560,7 +560,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'Telemóveis Honor',
         title: 'Honor em Angola – X series, Magic, Honor 90 | Ambo Market',
-        description: 'Honor à venda em Angola: séries X, Number e Magic. Marca em rápido crescimento em África. Novos e usados em kwanza. Anuncie grátis.',
+        description: 'Honor à venda em Angola: séries X, Number e Magic. Marca em rápido crescimento em África. Novos e usados em kwanzas. Anuncie grátis.',
       },
     },
   },
@@ -569,7 +569,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       city: {
         h1: 'Computadores em {city}',
         title: 'Comprar e Vender Computadores em {city} | Ambo Market',
-        description: 'Veja computadores de várias marcas em {city} – opções acessíveis e confiáveis disponíveis.',
+        description: 'Veja computadores de várias marcas em {city} – opções acessíveis e fiáveis disponíveis.',
       },
       everywhere: {
         h1: 'Computadores em Angola',
@@ -581,7 +581,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       city: {
         h1: 'Computadores HP em {city}',
         title: 'Compre e Venda HP em {city} | Ambo Market',
-        description: 'Encontre laptops e PCs HP em {city} – modelos Pavilion, EliteBook, ProBook e mais.',
+        description: 'Encontre portáteis e PCs HP em {city} – modelos Pavilion, EliteBook, ProBook e mais.',
       },
       everywhere: {
         h1: 'Computadores HP',
@@ -598,7 +598,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       everywhere: {
         h1: 'Computadores Dell',
         title: 'Compre e Venda Dell em Angola | Ambo Market',
-        description: 'Descubra laptops e desktops Dell em Angola. Alta performance e confiabilidade.',
+        description: 'Descubra portáteis e desktops Dell em Angola. Alta performance e confiabilidade.',
       },
     },
     asus: {
@@ -641,7 +641,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       city: {
         h1: 'Computadores Acer em {city}',
         title: 'Compre e Venda Acer em {city} | Ambo Market',
-        description: 'Laptops Acer Aspire, Nitro, Swift e mais à venda em {city}.',
+        description: 'Portáteis Acer Aspire, Nitro, Swift e mais à venda em {city}.',
       },
       everywhere: {
         h1: 'Computadores Acer',
@@ -665,7 +665,7 @@ const BRAND_SEO: Record<string, Record<string, { city: SeoEntry; everywhere: Seo
       city: {
         h1: 'Computadores Huawei em {city}',
         title: 'Compre e Venda Huawei em {city} | Ambo Market',
-        description: 'Laptops Huawei MateBook e outros modelos disponíveis em {city}.',
+        description: 'Portáteis Huawei MateBook e outros modelos disponíveis em {city}.',
       },
       everywhere: {
         h1: 'Computadores Huawei',

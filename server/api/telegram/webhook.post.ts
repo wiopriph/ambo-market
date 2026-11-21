@@ -182,7 +182,7 @@ export default defineEventHandler(async (event) => {
 
         const baseUrl = (pub.appBaseUrl || 'https://ambo.market').replace(/\/$/, '');
         const link = `${baseUrl}/product/${postId}`;
-        const price = post.price ? `${Number(post.price).toLocaleString('pt-AO')} Kz` : '';
+        const price = post.price ? `${Number(post.price).toLocaleString('pt-AO')} kz` : '';
         const message = [post.title, price, post.location_city ? `📍 ${post.location_city}` : '']
           .filter(Boolean)
           .join('\n');

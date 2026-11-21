@@ -3,7 +3,7 @@ import { CITIES } from '~/constants/cities';
 
 
 const title = 'Classificados por Cidade em Angola – Luanda, Benguela, Huambo, Soyo | Ambo Market';
-const description = 'Encontre classificados na sua cidade: Luanda, Benguela, Huambo, Soyo, Malanje e mais. Compre, venda e negocie perto de você no Ambo Market.';
+const description = 'Encontre classificados na sua cidade: Luanda, Benguela, Huambo, Soyo, Malanje e mais. Compre, venda e negoceie perto de si no Ambo Market.';
 
 useHead({
   title,
@@ -35,7 +35,7 @@ const cities = computed(() => CITIES.map(city => ({
       </h1>
 
       <p class="mt-0.5 text-sm text-muted">
-        Encontre classificados em Angola ou vá direto para anúncios perto de você.
+        Encontre classificados em Angola ou vá direto para anúncios perto de si.
       </p>
     </div>
 

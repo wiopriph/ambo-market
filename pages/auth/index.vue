@@ -38,7 +38,7 @@ watch(
 const isPublishRedirect = computed(() => route.query.redirect === '/product/create');
 
 const title = 'Entrar no Ambo Market';
-const description = 'Acesse sua conta Ambo Market para gerir anúncios, mensagens e favoritos.';
+const description = 'Aceda à sua conta Ambo Market para gerir anúncios, mensagens e favoritos.';
 
 useHead({
   title,
@@ -161,7 +161,7 @@ const createAccount = () => {
         v-else
         class="mt-0.5 text-sm text-muted"
       >
-        Entre para continuar e gerenciar seus anúncios.
+        Entre para continuar e gerir os seus anúncios.
       </p>
     </div>
 
@@ -212,7 +212,7 @@ const createAccount = () => {
 
         <div class="px-5 py-4">
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-sm font-medium text-highlighted">Senha</span>
+            <span class="text-sm font-medium text-highlighted">Palavra-passe</span>
 
             <UButton
               type="button"
@@ -222,7 +222,7 @@ const createAccount = () => {
               class="px-0 h-auto"
               @click="goToForgotPassword"
             >
-              Esqueceu sua senha?
+              Esqueceu-se da palavra-passe?
             </UButton>
           </div>
 
@@ -230,7 +230,7 @@ const createAccount = () => {
             v-model="password"
             name="password"
             type="password"
-            aria-label="Senha"
+            aria-label="Palavra-passe"
             autocomplete="current-password"
             size="lg"
             class="w-full"

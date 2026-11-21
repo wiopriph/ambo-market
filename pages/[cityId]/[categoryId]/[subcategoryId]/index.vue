@@ -35,7 +35,7 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
       city: {
         h1: '{name} à Venda em {city}',
         title: 'Carros Novos e Usados em {city} – Toyota, Honda, Hyundai | Ambo Market',
-        description: 'Compre ou venda carros em {city}: sedans, SUVs, pickups e mais. Toyota, Honda, Hyundai, Mitsubishi e outras marcas. Compare preços e contacte vendedores directamente.',
+        description: 'Compre ou venda carros em {city}: sedans, SUVs, pickups e mais. Toyota, Honda, Hyundai, Mitsubishi e outras marcas. Compare preços e contacte vendedores diretamente.',
       },
       everywhere: {
         h1: '{name} à Venda',
@@ -46,13 +46,13 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
     motorcycles: {
       city: {
         h1: '{name} à Venda em {city}',
-        title: 'Motas e Scooters Novos e Usados em {city} | Ambo Market',
-        description: 'Compre ou venda motas em {city}: Honda, Yamaha, Suzuki, Kawasaki e scooters. Novos e segunda mão a preços competitivos. Anuncie a sua moto grátis no Ambo Market.',
+        title: 'Motos e Scooters Novos e Usados em {city} | Ambo Market',
+        description: 'Compre ou venda motos em {city}: Honda, Yamaha, Suzuki, Kawasaki e scooters. Novos e segunda mão a preços competitivos. Anuncie a sua moto grátis no Ambo Market.',
       },
       everywhere: {
         h1: '{name} à Venda',
-        title: 'Motas e Scooters em Angola – Honda, Yamaha, Suzuki | Ambo Market',
-        description: 'Motas à venda em Angola: Honda CG, Yamaha YBR, Suzuki GSX, Kawasaki Ninja e scooters. Novos e usados de particulares. Publique o seu anúncio grátis.',
+        title: 'Motos e Scooters em Angola – Honda, Yamaha, Suzuki | Ambo Market',
+        description: 'Motos à venda em Angola: Honda CG, Yamaha YBR, Suzuki GSX, Kawasaki Ninja e scooters. Novos e usados de particulares. Publique o seu anúncio grátis.',
       },
     },
     commercial: {
@@ -82,8 +82,8 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
     parts: {
       city: {
         h1: '{name} Automóvel em {city}',
-        title: 'Peças para Carros e Motas em {city} – Pneus, Baterias e Mais | Ambo Market',
-        description: 'Peças auto em {city}: pneus, baterias, faróis, jantes, espelhos, suspensão e óleo motor. Novos e recondicionados. Contacto directo com vendedores. Anuncie grátis.',
+        title: 'Peças para Carros e Motos em {city} – Pneus, Baterias e Mais | Ambo Market',
+        description: 'Peças auto em {city}: pneus, baterias, faróis, jantes, espelhos, suspensão e óleo motor. Novos e recondicionados. Contacto direto com vendedores. Anuncie grátis.',
       },
       everywhere: {
         h1: '{name} Automóvel',
@@ -96,20 +96,20 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
     rent: {
       city: {
         h1: 'Imóveis para {name} em {city}',
-        title: 'Casas e Apartamentos para Alugar em {city} – Quartos e T1 a T4 | Ambo Market',
-        description: 'Encontre imóveis para alugar em {city}: quartos, T1, T2, T3 e T4, vivendas e moradias. Bairros populares e preços acessíveis. Anuncie o seu imóvel grátis.',
+        title: 'Casas e Apartamentos para Arrendar em {city} – Quartos e T1 a T4 | Ambo Market',
+        description: 'Encontre imóveis para arrendar em {city}: quartos, T1, T2, T3 e T4, vivendas e moradias. Bairros populares e preços acessíveis. Anuncie o seu imóvel grátis.',
       },
       everywhere: {
         h1: 'Imóveis para {name}',
-        title: 'Casas e Apartamentos para Alugar em Angola – Luanda e Mais | Ambo Market',
-        description: 'Aluguel de imóveis em Angola: apartamentos T1 a T4, quartos, moradias e viveiros em Luanda, Benguela, Huambo e todo o país. Proprietários e agências. Anuncie grátis.',
+        title: 'Casas e Apartamentos para Arrendar em Angola – Luanda e Mais | Ambo Market',
+        description: 'Arrendamento de imóveis em Angola: apartamentos T1 a T4, quartos, moradias e viveiros em Luanda, Benguela, Huambo e todo o país. Proprietários e agências. Anuncie grátis.',
       },
     },
     sale: {
       city: {
         h1: 'Imóveis à {name} em {city}',
         title: 'Casas, Apartamentos e Terrenos à Venda em {city} | Ambo Market',
-        description: 'Imóveis à venda em {city}: casas, apartamentos, viveiros e terrenos residenciais. Bons preços, contacto directo e fotos reais. Anuncie o seu imóvel grátis.',
+        description: 'Imóveis à venda em {city}: casas, apartamentos, viveiros e terrenos residenciais. Bons preços, contacto direto e fotos reais. Anuncie o seu imóvel grátis.',
       },
       everywhere: {
         h1: 'Imóveis à {name}',
@@ -121,12 +121,12 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
       city: {
         h1: '{name} em {city}',
         title: 'Lojas, Escritórios, Armazéns e Espaços Comerciais em {city} | Ambo Market',
-        description: 'Espaços comerciais em {city}: lojas para venda ou aluguel, escritórios, armazéns, galpões e restaurantes. Para empresas e investidores. Anuncie grátis.',
+        description: 'Espaços comerciais em {city}: lojas para venda ou arrendamento, escritórios, armazéns, pavilhões e restaurantes. Para empresas e investidores. Anuncie grátis.',
       },
       everywhere: {
         h1: '{name}',
         title: 'Lojas, Escritórios e Armazéns Comerciais em Angola | Ambo Market',
-        description: 'Imóveis comerciais em Angola: lojas, escritórios, armazéns e galpões para venda ou aluguel. Luanda, Benguela e outras províncias. Proprietários e agências. Grátis.',
+        description: 'Imóveis comerciais em Angola: lojas, escritórios, armazéns e pavilhões para venda ou arrendamento. Luanda, Benguela e outras províncias. Proprietários e agências. Grátis.',
       },
     },
     land: {
@@ -158,12 +158,12 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
     computers: {
       city: {
         h1: '{name} em {city}',
-        title: 'Laptops HP, Dell, Lenovo e PCs em {city} – Novos e Usados | Ambo Market',
+        title: 'Portáteis HP, Dell, Lenovo e PCs em {city} – Novos e Usados | Ambo Market',
         description: 'Portáteis e computadores em {city}: HP, Dell, Lenovo, Apple MacBook e desktops. Novos e usados. Monitores, impressoras e acessórios. Anuncie grátis.',
       },
       everywhere: {
         h1: '{name}',
-        title: 'Laptops HP, Dell, Lenovo e PCs em Angola | Ambo Market',
+        title: 'Portáteis HP, Dell, Lenovo e PCs em Angola | Ambo Market',
         description: 'Computadores em Angola: portáteis HP, Dell, Lenovo, Asus, Apple MacBook e desktops. Novos e segunda mão. Monitores, teclados, impressoras. Anuncie grátis.',
       },
     },
@@ -183,7 +183,7 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
       city: {
         h1: '{name} em {city}',
         title: 'TVs Samsung, LG, Colunas e Câmaras em {city} | Ambo Market',
-        description: 'Equipamentos de som e imagem em {city}: TVs 4K Samsung, LG, Sony, colunas Bluetooth, câmaras fotográficas e projectores. Novos e usados. Anuncie grátis.',
+        description: 'Equipamentos de som e imagem em {city}: TVs 4K Samsung, LG, Sony, colunas Bluetooth, câmaras fotográficas e projetores. Novos e usados. Anuncie grátis.',
       },
       everywhere: {
         h1: '{name}',
@@ -207,12 +207,12 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
       city: {
         h1: '{name} de Eletrónica em {city}',
         title: 'Carregadores, Capas, Auriculares e Gadgets em {city} | Ambo Market',
-        description: 'Acessórios electrónicos em {city}: carregadores, capas, auriculares, cabos HDMI, power banks, smartwatches e gadgets. Novos e usados. Anuncie grátis.',
+        description: 'Acessórios eletrónicos em {city}: carregadores, capas, auriculares, cabos HDMI, power banks, smartwatches e gadgets. Novos e usados. Anuncie grátis.',
       },
       everywhere: {
         h1: '{name} de Eletrónica',
         title: 'Carregadores, Auriculares e Gadgets em Angola | Ambo Market',
-        description: 'Acessórios electrónicos em Angola: carregadores originais e compatíveis, auriculares, smartwatches, power banks e cabos. Para telemóveis e PCs. Anuncie grátis.',
+        description: 'Acessórios eletrónicos em Angola: carregadores originais e compatíveis, auriculares, smartwatches, power banks e cabos. Para telemóveis e PCs. Anuncie grátis.',
       },
     },
   },
@@ -233,12 +233,12 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
       city: {
         h1: '{name} em {city}',
         title: 'Roupas, Vestidos e Acessórios Femininos em {city} | Ambo Market',
-        description: 'Moda feminina em {city}: vestidos, blusas, calças, saias, bolsas, perfumes e bijuteria. Tendências actuais a preços acessíveis. Novos e segunda mão. Anuncie grátis.',
+        description: 'Moda feminina em {city}: vestidos, blusas, calças, saias, malas, perfumes e bijuteria. Tendências atuais a preços acessíveis. Novos e segunda mão. Anuncie grátis.',
       },
       everywhere: {
         h1: '{name}',
-        title: 'Roupas e Acessórios Femininos em Angola – Vestidos, Bolsas | Ambo Market',
-        description: 'Moda feminina em Angola: vestidos capulana, blusas, calças, bolsas de marca, sandálias e bijuteria. Tendências actuais para todos os orçamentos. Anuncie grátis.',
+        title: 'Roupas e Acessórios Femininos em Angola – Vestidos, Malas | Ambo Market',
+        description: 'Moda feminina em Angola: vestidos capulana, blusas, calças, malas de marca, sandálias e bijuteria. Tendências atuais para todos os orçamentos. Anuncie grátis.',
       },
     },
     shoes: {
@@ -321,7 +321,7 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
       city: {
         h1: 'Serviços de {name} em {city}',
         title: 'Contrate Pedreiros, Pintores e Técnicos em {city} | Ambo Market',
-        description: 'Encontre profissionais para construção, reformas, pintura, canalização e mais em {city}. Publique ou responda a anúncios gratuitamente.',
+        description: 'Encontre profissionais para construção, remodelações, pintura, canalização e mais em {city}. Publique ou responda a anúncios gratuitamente.',
       },
       everywhere: {
         h1: 'Serviços de {name}',
@@ -426,7 +426,7 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
       everywhere: {
         h1: '{name}',
         title: 'Compre e Venda Artigos de Desporto em Angola | Ambo Market',
-        description: 'Explore anúncios de artigos desportivos em toda Angola. Publique seu anúncio ou encontre boas ofertas hoje.',
+        description: 'Explore anúncios de artigos desportivos em toda Angola. Publique o seu anúncio ou encontre boas ofertas hoje.',
       },
     },
     music: {
@@ -445,7 +445,7 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
       city: {
         h1: '{name} em {city}',
         title: 'Compre e Venda Consolas, Jogos de Tabuleiro e Acessórios em {city} | Ambo Market',
-        description: 'Ofertas de PlayStation, Xbox, Nintendo, jogos de tabuleiro e mais. Publique seu anúncio ou encontre ofertas em {city}.',
+        description: 'Ofertas de PlayStation, Xbox, Nintendo, jogos de tabuleiro e mais. Publique o seu anúncio ou encontre ofertas em {city}.',
       },
       everywhere: {
         h1: '{name}',
@@ -533,7 +533,7 @@ const SUBCATEGORY_SEO: Record<string, Record<string, { city: SeoEntry; everywher
       city: {
         h1: '{name} à Venda em {city}',
         title: 'Compre e Venda Mobiliário para Casa em {city} | Ambo Market',
-        description: 'Sofás, mesas, cadeiras, roupeiros e muito mais. Encontre boas ofertas em {city} ou publique seu anúncio gratuitamente.',
+        description: 'Sofás, mesas, cadeiras, roupeiros e muito mais. Encontre boas ofertas em {city} ou publique o seu anúncio gratuitamente.',
       },
       everywhere: {
         h1: '{name} à Venda',

@@ -106,7 +106,7 @@ const formatTime = (iso: string) => {
             <span
               v-if="chat.lastMessage.isMine"
               class="text-dimmed"
-            >Você: </span>{{ chat.lastMessage.body }}
+            >Eu: </span>{{ chat.lastMessage.body }}
           </p>
         </div>
 

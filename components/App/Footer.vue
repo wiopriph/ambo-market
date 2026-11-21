@@ -145,7 +145,7 @@ const socialLinks = [
       <div class="mt-8 border-t border-default pt-6">
         <p class="text-xs leading-relaxed text-muted">
           Ambo Market — classificados grátis em Angola. Compra e venda online em Luanda, Benguela, Huambo, Lobito,
-          Cabinda e toda Angola. Carros, imóveis, telemóveis, electrónica e serviços.
+          Cabinda e toda Angola. Carros, imóveis, telemóveis, eletrónica e serviços.
         </p>
 
         <p class="mt-3 text-xs text-muted">

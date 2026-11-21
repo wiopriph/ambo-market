@@ -42,14 +42,14 @@ const seo = computed(() => {
     return {
       h1: `Compra e venda em ${city}`,
       title: `Classificados em ${city} – Carros, Imóveis, Emprego e Mais | Ambo Market`,
-      description: `Compre e venda em ${city}: carros, imóveis, electrónicos, roupas, emprego e serviços. Anúncios grátis de particulares e empresas. Publique o seu no Ambo Market!`,
+      description: `Compre e venda em ${city}: carros, imóveis, eletrónicos, roupas, emprego e serviços. Anúncios grátis de particulares e empresas. Publique o seu no Ambo Market!`,
     };
   }
 
   return {
     h1: 'Compra e venda em toda Angola',
     title: 'Classificados em Angola – Carros, Imóveis, Emprego | Anuncie Grátis | Ambo Market',
-    description: 'Marketplace de classificados grátis em Angola: carros novos e usados, imóveis, electrónicos, emprego, serviços e muito mais. Compre, venda e negocie online com segurança.',
+    description: 'Marketplace de classificados grátis em Angola: carros novos e usados, imóveis, eletrónicos, emprego, serviços e muito mais. Compre, venda e negocie online com segurança.',
   };
 });
 

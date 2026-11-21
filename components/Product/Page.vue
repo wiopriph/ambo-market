@@ -577,7 +577,7 @@ const VEHICLE_SCHEMA_TYPES: Record<string, string> = {
 const FUEL_LABELS: Record<string, string> = {
   gasoline: 'Gasolina',
   diesel: 'Diesel',
-  electric: 'Eléctrico',
+  electric: 'Elétrico',
   hybrid: 'Híbrido',
 };
 
@@ -934,7 +934,7 @@ const closePost = () => {
                   color="neutral"
                   variant="ghost"
                   size="sm"
-                  aria-label="Compartilhar anúncio"
+                  aria-label="Partilhar anúncio"
                 />
               </UDropdownMenu>
             </div>
@@ -1069,7 +1069,7 @@ const closePost = () => {
                   color="neutral"
                   variant="ghost"
                   size="sm"
-                  aria-label="Compartilhar anúncio"
+                  aria-label="Partilhar anúncio"
                 />
               </UDropdownMenu>
             </div>

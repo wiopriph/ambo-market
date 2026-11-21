@@ -280,7 +280,7 @@ export default defineEventHandler(async (event) => {
       blockMatch ?
         `⚠️ BLOCKLIST (${blockMatch.kind}: ${blockMatch.value}) — пост в hold` :
         '🆕 Новое объявление',
-      `${title} — ${parsedPrice} Kz`,
+      `${title} — ${parsedPrice} kz`,
       `Категория: ${categoryId}${subcategoryId ? ` / ${subcategoryId}` : ''}`,
       `Город: ${locationData.cityName}`,
       `${baseUrl}/product/${postId}`,

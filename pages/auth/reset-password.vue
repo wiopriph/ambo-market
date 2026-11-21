@@ -3,8 +3,8 @@ import { useField, useForm } from 'vee-validate';
 import { object, string } from 'yup';
 
 
-const title = 'Definir nova senha do Ambo Market';
-const description = 'Crie uma nova senha para sua conta Ambo Market e recupere o acesso seguro aos seus classificados.';
+const title = 'Definir nova palavra-passe do Ambo Market';
+const description = 'Crie uma nova palavra-passe para a sua conta Ambo Market e recupere o acesso seguro aos seus classificados.';
 
 useHead({
   title,
@@ -49,15 +49,15 @@ const {
   initialValues: { password: '', confirmPassword: '' },
   validationSchema: object({
     password: string()
-      .required('A senha não pode estar vazia')
-      .min(6, 'A senha é muito curta')
-      .max(20, 'A senha é muito longa'),
+      .required('A palavra-passe não pode estar vazia')
+      .min(6, 'A palavra-passe é muito curta')
+      .max(20, 'A palavra-passe é muito longa'),
     confirmPassword: string()
       .required('Este campo é obrigatório')
       .when('password', {
         is: () => !arePasswordsEqual.value,
         then: schema => schema
-          .test('password-match', 'As senhas não coincidem', value => value === password.value),
+          .test('password-match', 'As palavras-passe não coincidem', value => value === password.value),
       }),
   }),
 });
@@ -84,7 +84,7 @@ const submitNewPassword = handleSubmit.withControlled(async () => {
     return;
   }
 
-  successMessage.value = 'Sua senha foi atualizada. Agora você pode entrar com a nova senha.';
+  successMessage.value = 'A sua palavra-passe foi atualizada. Já pode entrar com a nova palavra-passe.';
 });
 
 const goToLogin = () => {
@@ -112,14 +112,14 @@ const goToLogin = () => {
   >
     <div class="rounded-2xl border border-default bg-default px-5 py-4">
       <h1 class="text-lg font-bold text-highlighted">
-        {{ isTokenInvalid ? 'O link é inválido ou expirou' : 'Definir uma nova senha' }}
+        {{ isTokenInvalid ? 'O link é inválido ou expirou' : 'Definir uma nova palavra-passe' }}
       </h1>
 
       <p
         v-if="!isTokenInvalid"
         class="mt-0.5 text-sm text-muted"
       >
-        Digite uma nova senha para sua conta.
+        Introduza uma nova palavra-passe para a sua conta.
       </p>
     </div>
 
@@ -128,7 +128,7 @@ const goToLogin = () => {
         color="warning"
         variant="soft"
         icon="i-lucide-triangle-alert"
-        description="Solicite um novo link de redefinição de senha e tente novamente."
+        description="Solicite um novo link de redefinição de palavra-passe e tente novamente."
       />
 
       <div class="flex justify-center">
@@ -153,7 +153,7 @@ const goToLogin = () => {
         <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
           <div class="px-5 py-4">
             <UFormField
-              label="Nova senha"
+              label="Nova palavra-passe"
               :error="errors.password"
               name="password"
               required
@@ -171,7 +171,7 @@ const goToLogin = () => {
 
           <div class="px-5 py-4">
             <UFormField
-              label="Confirmar senha"
+              label="Confirmar palavra-passe"
               :error="errors.confirmPassword"
               name="confirmPassword"
               required
@@ -206,7 +206,7 @@ const goToLogin = () => {
 
         <UButton
           type="submit"
-          label="Salvar nova senha"
+          label="Guardar nova palavra-passe"
           :loading="isLoading"
           size="lg"
           block

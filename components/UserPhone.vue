@@ -89,7 +89,7 @@ const saveProfile = handleSubmit.withControlled(async () => {
           name="name"
           type="text"
           autocomplete="name"
-          placeholder="Seu nome"
+          placeholder="O seu nome"
           size="lg"
           class="w-full"
         />

@@ -96,8 +96,8 @@ const criterionLabel = (key: string, value: string) => {
 
 const searchPlaceholder = computed(() =>
   categoryId.value ?
-    `Buscar em ${getCategoryName(categoryId.value)}...` :
-    'O que procuras?',
+    `Procurar em ${getCategoryName(categoryId.value)}...` :
+    'O que procura?',
 );
 
 const isFilterOpen = ref(false);

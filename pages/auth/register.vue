@@ -58,15 +58,15 @@ const {
       .email('Formato de email incorreto')
       .required('Este campo é obrigatório'),
     password: string()
-      .required('A senha não pode estar vazia')
-      .min(6, 'A senha é muito curta')
-      .max(20, 'A senha é muito longa'),
+      .required('A palavra-passe não pode estar vazia')
+      .min(6, 'A palavra-passe é muito curta')
+      .max(20, 'A palavra-passe é muito longa'),
     confirmPassword: string()
       .required('Este campo é obrigatório')
       .when('password', {
         is: () => !arePasswordsEqual.value,
         then: schema => schema
-          .test('password-match', 'As senhas não coincidem', value => value === password.value),
+          .test('password-match', 'As palavras-passe não coincidem', value => value === password.value),
       }),
   }),
 });
@@ -117,7 +117,7 @@ const register = handleSubmit.withControlled(async () => {
         v-else
         class="mt-0.5 text-sm text-muted"
       >
-        Cadastre-se com seu e-mail e comece a usar a plataforma.
+        Registe-se com o seu e-mail e comece a usar a plataforma.
       </p>
     </div>
 
@@ -146,7 +146,7 @@ const register = handleSubmit.withControlled(async () => {
 
         <div class="px-5 py-4">
           <UFormField
-            label="Senha"
+            label="Palavra-passe"
             :error="errors.password"
             name="password"
             required
@@ -164,7 +164,7 @@ const register = handleSubmit.withControlled(async () => {
 
         <div class="px-5 py-4">
           <UFormField
-            label="Confirmar senha"
+            label="Confirmar palavra-passe"
             :error="errors.confirmPassword"
             name="confirmPassword"
             required
@@ -199,7 +199,7 @@ const register = handleSubmit.withControlled(async () => {
     </form>
 
     <p class="text-center text-xs leading-relaxed text-muted">
-      Ao criar uma conta, você concorda com nossos
+      Ao criar uma conta, concorda com os nossos
       <ULink
         :to="{ name: 'terms' }"
         target="_blank"

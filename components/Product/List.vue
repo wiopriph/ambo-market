@@ -24,7 +24,7 @@ const props = withDefaults(defineProps<ListProps>(), {
 const hasList = computed(() => Array.isArray(props.list) && props.list.length);
 
 const emptyTitle = computed(() => props.emptyTitle || 'Nada encontrado');
-const emptyDescription = computed(() => props.emptyText || 'Não encontramos o que você estava procurando. Por favor, modifique os critérios de busca, os filtros selecionados ou a categoria.');
+const emptyDescription = computed(() => props.emptyText || 'Não encontrámos o que procurava. Altere os critérios de pesquisa, os filtros selecionados ou a categoria.');
 </script>
 
 <template>

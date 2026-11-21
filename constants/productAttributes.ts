@@ -61,7 +61,7 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
       options: [
         { value: 'gasoline', label: 'Gasolina' },
         { value: 'diesel', label: 'Diesel' },
-        { value: 'electric', label: 'Eléctrico' },
+        { value: 'electric', label: 'Elétrico' },
         { value: 'hybrid', label: 'Híbrido' },
       ],
     },
@@ -235,7 +235,7 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
   'electronics/appliances': [
     {
       key: 'applianceType',
-      label: 'Tipo de Electrodoméstico',
+      label: 'Tipo de Eletrodoméstico',
       type: 'select',
       options: [
         { value: 'fridge', label: 'Frigorífico' },

@@ -40,43 +40,43 @@ const CATEGORY_SEO: Record<string, { city: SeoEntry; everywhere: SeoEntry }> = {
     everywhere: {
       h1: '{name} à venda',
       title: 'Carros, Motos e Camiões em Angola – Classificados de Veículos | Ambo Market',
-      description: 'Marketplace de veículos em Angola: carros novos e usados, motos, camiões, barcos e peças. Fotos reais, preços competitivos e contacto directo com o vendedor. Anuncie grátis.',
+      description: 'Marketplace de veículos em Angola: carros novos e usados, motos, camiões, barcos e peças. Fotos reais, preços competitivos e contacto direto com o vendedor. Anuncie grátis.',
     },
   },
   'real-estate': {
     city: {
       h1: '{name} para venda ou arrendamento em {city}',
-      title: 'Casas, Apartamentos e Terrenos para Venda ou Aluguel em {city} | Ambo Market',
-      description: 'Encontre imóveis em {city}: casas, apartamentos, quartos, terrenos e espaços comerciais para comprar ou alugar. Anúncios de proprietários e agências. Publique grátis.',
+      title: 'Casas, Apartamentos e Terrenos para Venda ou Arrendamento em {city} | Ambo Market',
+      description: 'Encontre imóveis em {city}: casas, apartamentos, quartos, terrenos e espaços comerciais para comprar ou arrendar. Anúncios de proprietários e agências. Publique grátis.',
     },
     everywhere: {
       h1: '{name} para venda ou arrendamento',
-      title: 'Casas, Apartamentos e Terrenos em Angola – Compra e Aluguel | Ambo Market',
-      description: 'Imóveis em Angola: casas para comprar ou alugar, apartamentos, terrenos e escritórios comerciais. Veja anúncios em Luanda, Benguela, Huambo e todo o país. Publique grátis.',
+      title: 'Casas, Apartamentos e Terrenos em Angola – Compra e Arrendamento | Ambo Market',
+      description: 'Imóveis em Angola: casas para comprar ou arrendar, apartamentos, terrenos e escritórios comerciais. Veja anúncios em Luanda, Benguela, Huambo e todo o país. Publique grátis.',
     },
   },
   electronics: {
     city: {
       h1: '{name} em {city}',
-      title: 'Telemóveis, Laptops, TVs e Electrónicos em {city} | Ambo Market',
-      description: 'Compre ou venda electrónicos em {city}: smartphones, laptops, TVs, consolas, eletrodomésticos e acessórios. Novos e segunda mão com garantia. Anuncie grátis.',
+      title: 'Telemóveis, Portáteis, TVs e Eletrónicos em {city} | Ambo Market',
+      description: 'Compre ou venda eletrónicos em {city}: smartphones, portáteis, TVs, consolas, eletrodomésticos e acessórios. Novos e segunda mão com garantia. Anuncie grátis.',
     },
     everywhere: {
       h1: '{name}',
-      title: 'Telemóveis, Laptops, TVs e Electrónicos em Angola | Ambo Market',
-      description: 'Electrónicos em Angola: smartphones iPhone, Samsung, Xiaomi, laptops, TVs, eletrodomésticos e muito mais. Produtos novos e usados. Compare preços e anuncie grátis.',
+      title: 'Telemóveis, Portáteis, TVs e Eletrónicos em Angola | Ambo Market',
+      description: 'Eletrónicos em Angola: smartphones iPhone, Samsung, Xiaomi, portáteis, TVs, eletrodomésticos e muito mais. Produtos novos e usados. Compare preços e anuncie grátis.',
     },
   },
   fashion: {
     city: {
       h1: '{name} em {city}',
-      title: 'Roupas, Calçados e Acessórios de Moda em {city} | Ambo Market',
-      description: 'Compre ou venda moda em {city}: roupas masculinas, femininas e infantis, calçados, bolsas, perfumes e acessórios. Novos e segunda mão. Anuncie grátis no Ambo Market.',
+      title: 'Roupa, Calçado e Acessórios de Moda em {city} | Ambo Market',
+      description: 'Compre ou venda moda em {city}: roupas masculinas, femininas e infantis, calçado, malas, perfumes e acessórios. Novos e segunda mão. Anuncie grátis no Ambo Market.',
     },
     everywhere: {
       h1: '{name}',
-      title: 'Roupas, Calçados e Acessórios de Moda em Angola | Ambo Market',
-      description: 'Moda em Angola: vestuário masculino e feminino, calçados, bolsas, relógios e acessórios. Marcas originais e preços acessíveis. Compre ou venda com facilidade. Anuncie grátis.',
+      title: 'Roupa, Calçado e Acessórios de Moda em Angola | Ambo Market',
+      description: 'Moda em Angola: vestuário masculino e feminino, calçado, malas, relógios e acessórios. Marcas originais e preços acessíveis. Compre ou venda com facilidade. Anuncie grátis.',
     },
   },
   jobs: {
@@ -95,19 +95,19 @@ const CATEGORY_SEO: Record<string, { city: SeoEntry; everywhere: SeoEntry }> = {
     city: {
       h1: '{name} em {city}',
       title: 'Serviços em {city}: Construção, Limpeza, Beleza, Reparações | Ambo Market',
-      description: 'Contrate ou ofereça serviços em {city}: construção, electricidade, canalização, limpeza, beleza, transportes, aulas, informática e mais. Anuncie gratuitamente.',
+      description: 'Contrate ou ofereça serviços em {city}: construção, eletricidade, canalização, limpeza, beleza, transportes, aulas, informática e mais. Anuncie gratuitamente.',
     },
     everywhere: {
       h1: '{name}',
       title: 'Serviços em Angola: Construção, Limpeza, Beleza, Reparações | Ambo Market',
-      description: 'Serviços em Angola: construção e remodelação, electricidade, canalização, limpeza doméstica, beleza e estética, transportes, aulas e formação. Contrate ou anuncie grátis.',
+      description: 'Serviços em Angola: construção e remodelação, eletricidade, canalização, limpeza doméstica, beleza e estética, transportes, aulas e formação. Contrate ou anuncie grátis.',
     },
   },
   animals: {
     city: {
       h1: '{name} em {city}',
       title: 'Animais de Estimação, Gado e Acessórios em {city} | Ambo Market',
-      description: 'Compre ou venda animais em {city}: cães, gatos, aves, peixe, gado e aves de capoeira. Ração, gaiolas, coleiras e acessórios pet. Anuncie grátis no Ambo Market.',
+      description: 'Compre ou venda animais em {city}: cães, gatos, aves, peixe, gado e aves de capoeira. Ração, gaiolas, coleiras e acessórios para animais. Anuncie grátis no Ambo Market.',
     },
     everywhere: {
       h1: '{name}',

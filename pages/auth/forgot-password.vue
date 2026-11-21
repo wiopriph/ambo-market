@@ -14,8 +14,8 @@ definePageMeta({
   }),
 });
 
-const title = 'Recuperar senha do Ambo Market';
-const description = 'Solicite um link para redefinir a senha da sua conta Ambo Market e volte a gerir seus classificados.';
+const title = 'Recuperar palavra-passe do Ambo Market';
+const description = 'Solicite um link para redefinir a palavra-passe da sua conta Ambo Market e volte a gerir os seus classificados.';
 
 useHead({
   title,
@@ -69,7 +69,7 @@ const resetPasswordForEmail = handleSubmit.withControlled(async () => {
     return;
   }
 
-  successMessage.value = 'Se este e-mail estiver cadastrado, enviamos um link para redefinir sua senha.';
+  successMessage.value = 'Se este e-mail estiver registado, enviámos um link para redefinir a sua palavra-passe.';
 });
 
 const goToLogin = () => {
@@ -84,11 +84,11 @@ const goToLogin = () => {
   <div class="mx-auto w-full max-w-md space-y-3">
     <div class="rounded-2xl border border-default bg-default px-5 py-4">
       <h1 class="text-lg font-bold text-highlighted">
-        Recuperação de senha
+        Recuperação de palavra-passe
       </h1>
 
       <p class="mt-0.5 text-sm text-muted">
-        Enviaremos um link para redefinir sua senha para o seu e-mail.
+        Enviaremos para o seu e-mail um link para redefinir a palavra-passe.
       </p>
     </div>
 
@@ -134,7 +134,7 @@ const goToLogin = () => {
 
       <UButton
         type="submit"
-        label="Redefinir senha"
+        label="Redefinir palavra-passe"
         :loading="isLoading"
         size="lg"
         block

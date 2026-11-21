@@ -27,7 +27,7 @@ useHead({ title: is404.value ? 'Página não encontrada' : (props.error?.message
 
       <p class="mt-2 max-w-sm text-sm text-muted">
         {{
-          is404 ? 'Essa página não existe, mas você sempre pode encontrar o que precisa na página inicial.' : props.error?.message
+          is404 ? 'Esta página não existe, mas pode sempre encontrar o que precisa na página inicial.' : props.error?.message
         }}
       </p>
 

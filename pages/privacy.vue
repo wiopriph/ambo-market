@@ -49,7 +49,7 @@ useHead({
     </p>
 
     <p>
-      Esta Política de Privacidade tem como objectivo fornecer-lhe informações sobre como a Ambo Market recolhe e
+      Esta Política de Privacidade tem como objetivo fornecer-lhe informações sobre como a Ambo Market recolhe e
       trata os seus Dados Pessoais através da sua utilização desta Plataforma.
     </p>
 
@@ -195,12 +195,12 @@ useHead({
       </p>
 
       <p>
-        Os Dados Pessoais que recolhemos directamente de si estão descritos na tabela abaixo.
+        Os Dados Pessoais que recolhemos diretamente de si estão descritos na tabela abaixo.
       </p>
 
       <p>
         "<strong>Dados Pessoais</strong>"
-        &nbsp;são informações sobre um indivíduo a partir das quais esse indivíduo é directamente identificado ou
+        &nbsp;são informações sobre um indivíduo a partir das quais esse indivíduo é diretamente identificado ou
         pode ser identificado. <strong>Não</strong>
         inclui "dados anonimizados" (informações em que a identidade de
         um indivíduo foi permanentemente removida). Contudo, <strong>inclui</strong> "dados pseudonimizados"
@@ -237,7 +237,7 @@ useHead({
                 </p>
 
                 <p>
-                  Se estiver a efectuar um test drive e/ou a adquirir um automóvel através da Ambo Market Cars,
+                  Se estiver a efetuar um test drive e/ou a adquirir um automóvel através da Ambo Market Cars,
                   iremos tratar dados adicionais, incluindo os detalhes da sua carta de condução.
                 </p>
               </td>
@@ -259,7 +259,7 @@ useHead({
               </td>
 
               <td>
-                Localização aproximada, se activar esta funcionalidade no seu dispositivo.
+                Localização aproximada, se ativar esta funcionalidade no seu dispositivo.
               </td>
             </tr>
 
@@ -269,7 +269,7 @@ useHead({
               </td>
 
               <td>
-                Detalhes sobre os seus anúncios anteriores e actuais na Plataforma, bem como detalhes dos anúncios de
+                Detalhes sobre os seus anúncios anteriores e atuais na Plataforma, bem como detalhes dos anúncios de
                 outros utilizadores que visualizou e propostas que realizou para anúncios de outros utilizadores.
               </td>
             </tr>
@@ -301,7 +301,7 @@ useHead({
               </td>
 
               <td>
-                Gravações de chamadas entre si e as nossas equipas, efectuadas para fins de monitorização e
+                Gravações de chamadas entre si e as nossas equipas, efetuadas para fins de monitorização e
                 formação.
               </td>
             </tr>
@@ -312,7 +312,7 @@ useHead({
               </td>
 
               <td>
-                Informações inferidas ou assumidas sobre o seu comportamento e interesses com base na sua actividade
+                Informações inferidas ou assumidas sobre o seu comportamento e interesses com base na sua atividade
                 na Plataforma. Normalmente, estas informações são compiladas e agrupadas em "segmentos" de forma
                 agregada.
               </td>
@@ -341,10 +341,10 @@ useHead({
       <p>
         Também recolhemos, utilizamos e partilhamos "dados agregados", como dados estatísticos ou demográficos, para
         diversas finalidades. Os dados agregados podem ser derivados dos seus Dados Pessoais, mas uma vez em forma
-        agregada deixarão de constituir Dados Pessoais, pois não revelam directa nem indirectamente a sua
+        agregada deixarão de constituir Dados Pessoais, pois não revelam direta nem indirectamente a sua
         identidade. Por exemplo, podemos agregar os seus Dados Comportamentais para calcular a percentagem de
         utilizadores que acede a uma funcionalidade específica da Plataforma. Contudo, se combinarmos ou ligarmos
-        dados agregados aos seus Dados Pessoais de forma a poder identificá-lo directa ou indirectamente,
+        dados agregados aos seus Dados Pessoais de forma a poder identificá-lo direta ou indirectamente,
         trataremos os dados combinados como Dados Pessoais, que serão utilizados em conformidade com esta Política
         de Privacidade.
       </p>
@@ -356,7 +356,7 @@ useHead({
       <p>
         Não recolhemos conscientemente quaisquer "categorias especiais de dados pessoais" sobre si (o que inclui,
         por exemplo, detalhes sobre a sua raça ou etnia, crenças religiosas ou filosóficas, opiniões políticas,
-        informações sobre a sua saúde, dados genéticos e/ou biométricos, e informações sobre infracções e
+        informações sobre a sua saúde, dados genéticos e/ou biométricos, e informações sobre infrações e
         condenações criminais).
       </p>
 
@@ -393,7 +393,7 @@ useHead({
         Utilizaremos os seus Dados Pessoais apenas para as finalidades para as quais os recolhemos, conforme listado
         abaixo, a menos que consideremos razoavelmente necessário utilizá-los para outra finalidade compatível com o
         propósito original. Se precisarmos de utilizar os seus Dados Pessoais para uma finalidade não relacionada,
-        actualizaremos esta Política de Privacidade e explicaremos a base legal que nos permite fazê-lo (consulte a
+        atualizaremos esta Política de Privacidade e explicaremos a base legal que nos permite fazê-lo (consulte a
         secção "Alterações a esta Política de Privacidade" mais abaixo).
       </p>
 
@@ -446,7 +446,7 @@ useHead({
               </th>
 
               <th scope="col">
-                Nossa base legal
+                A nossa base legal
               </th>
             </tr>
           </thead>
@@ -513,7 +513,7 @@ useHead({
 
               <td>
                 <p>
-                  Para operar a Plataforma e permitir a sua utilização, incluindo possibilitando a interacção com
+                  Para operar a Plataforma e permitir a sua utilização, incluindo possibilitando a interação com
                   outros utilizadores da Plataforma.
                 </p>
 
@@ -546,7 +546,7 @@ useHead({
               </td>
 
               <td>
-                Para compreender como você e outros utilizadores utilizam a Plataforma e para segmentar a nossa base
+                Para compreender como o Utilizador e outros utilizadores utilizam a Plataforma e para segmentar a nossa base
                 de utilizadores em grupos para fins de marketing.
               </td>
 
@@ -676,7 +676,7 @@ useHead({
               <td>
                 <p>
                   Necessitamos de partilhar alguns dos seus Dados Pessoais com outros utilizadores da Plataforma
-                  quando pretende realizar transacções com eles através da Plataforma.
+                  quando pretende realizar transações com eles através da Plataforma.
                 </p>
 
                 <p>
@@ -733,7 +733,7 @@ useHead({
 
               <td>
                 Podemos partilhar os seus Dados Pessoais com terceiros no caso de qualquer reorganização, fusão,
-                venda, joint venture, cessão, transferência ou outra disposição de toda ou parte da nossa actividade,
+                venda, joint venture, cessão, transferência ou outra disposição de toda ou parte da nossa atividade,
                 para que qualquer potencial adquirente possa continuar a operar a Plataforma. Nesse caso,
                 asseguraremos que qualquer destinatário continue a utilizar os seus Dados Pessoais em conformidade
                 com esta Política de Privacidade.
@@ -749,7 +749,7 @@ useHead({
 
       <p>
         Podemos transferir os seus Dados Pessoais para jurisdições fora do país onde se encontra, que podem não
-        oferecer o mesmo nível de protecção de dados que o seu país de origem, conforme necessário para as
+        oferecer o mesmo nível de proteção de dados que o seu país de origem, conforme necessário para as
         finalidades estabelecidas nesta Política de Privacidade. Asseguraremos sempre que quaisquer transferências
         transfronteiriças dos seus Dados Pessoais cumpram os requisitos aplicáveis.
       </p>
@@ -830,7 +830,7 @@ useHead({
         </li>
 
         <li>
-          <strong>Solicitar a correcção dos seus Dados Pessoais: </strong>Isto permite-lhe solicitar a correcção de
+          <strong>Solicitar a correção dos seus Dados Pessoais: </strong>Isto permite-lhe solicitar a correção de
           quaisquer informações incompletas ou inexactas que detenhamos sobre si.
         </li>
 
@@ -881,8 +881,8 @@ useHead({
       </p>
 
       <p>
-        Procuramos responder a todos os pedidos legítimos no prazo de um mês após a sua recepção. Ocasionalmente,
-        poderemos demorar mais de um mês se o seu pedido for particularmente complexo ou se tiver efectuado vários
+        Procuramos responder a todos os pedidos legítimos no prazo de um mês após a sua receção. Ocasionalmente,
+        poderemos demorar mais de um mês se o seu pedido for particularmente complexo ou se tiver efetuado vários
         pedidos. Nesse caso, notificá-lo-emos e manteremo-lo informado.
       </p>
 
@@ -903,7 +903,7 @@ useHead({
 
       <p>
         Se não ficar satisfeito com a nossa resposta a qualquer questão que nos coloque, poderá ter o direito de
-        apresentar uma reclamação à autoridade de protecção de dados da sua jurisdição.
+        apresentar uma reclamação à autoridade de proteção de dados da sua jurisdição.
       </p>
     </div>
 
@@ -932,7 +932,7 @@ useHead({
       </p>
 
       <p>
-        Esta Plataforma não se destina a ser utilizada por menores, e não monitorizamos activamente a idade dos
+        Esta Plataforma não se destina a ser utilizada por menores, e não monitorizamos ativamente a idade dos
         nossos utilizadores.
       </p>
 
@@ -968,12 +968,12 @@ useHead({
       </p>
 
       <p>
-        Reservamo-nos o direito de actualizar esta Política de Privacidade a qualquer momento, com ou sem aviso
+        Reservamo-nos o direito de atualizar esta Política de Privacidade a qualquer momento, com ou sem aviso
         prévio.
       </p>
 
       <p>
-        Nesse caso, actualizaremos esta página para apresentar a Política de Privacidade revista e poderemos também,
+        Nesse caso, atualizaremos esta página para apresentar a Política de Privacidade revista e poderemos também,
         em determinadas circunstâncias, notificá-lo (por exemplo, por e-mail).
       </p>
 

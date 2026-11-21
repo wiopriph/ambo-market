@@ -97,7 +97,7 @@ const script = computed(() => [
       image: image.value,
       author: {
         '@type': 'Person',
-        name: 'Equipe Ambo',
+        name: 'Equipa Ambo',
       },
       publisher: {
         '@type': 'Organization',

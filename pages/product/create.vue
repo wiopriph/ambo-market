@@ -139,7 +139,7 @@ const TITLE_EXAMPLES: Record<string, string> = {
   electronics: 'Ex: iPhone 12 128GB azul',
   fashion: 'Ex: Ténis Nike Air Max 42 novos',
   jobs: 'Ex: Motorista com carta de condução',
-  services: 'Ex: Electricista ao domicílio',
+  services: 'Ex: Eletricista ao domicílio',
   animals: 'Ex: Pastor Alemão 3 meses vacinado',
   hobby: 'Ex: Guitarra acústica Yamaha',
   kids: 'Ex: Carrinho de bebé pouco usado',
@@ -789,7 +789,7 @@ watch(subcategory, () => {
       >
         <div>
           <p class="text-sm font-semibold text-highlighted">
-            O que você está a vender?
+            O que está a vender?
           </p>
 
           <p
@@ -972,7 +972,7 @@ watch(subcategory, () => {
               :ui="{ trailing: 'pointer-events-none' }"
             >
               <template #trailing>
-                <span class="text-sm text-muted">Kz</span>
+                <span class="text-sm text-muted">kz</span>
               </template>
             </UInput>
 
@@ -1244,7 +1244,7 @@ watch(subcategory, () => {
         v-if="isLastStep && !isLoggedIn"
         class="text-center text-xs text-muted"
       >
-        Para publicar, você fará login no próximo passo — o anúncio fica guardado.
+        Para publicar, inicie sessão no próximo passo — o anúncio fica guardado.
       </p>
 
       <template v-if="hasDraftContent">
@@ -1308,7 +1308,7 @@ watch(subcategory, () => {
       </p>
 
       <p class="text-sm text-muted">
-        Não feche nem actualize a página. Com muitas fotos pode demorar um pouco.
+        Não feche nem atualize a página. Com muitas fotos pode demorar um pouco.
       </p>
     </div>
   </div>

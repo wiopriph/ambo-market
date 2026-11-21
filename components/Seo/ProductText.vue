@@ -16,7 +16,7 @@ const props = defineProps<{
     </h2>
 
     <p>
-      Encontrou um óptimo anúncio: <strong class="text-highlighted">{{ productTitle }}</strong> em {{ city }}, por
+      Encontrou um ótimo anúncio: <strong class="text-highlighted">{{ productTitle }}</strong> em {{ city }}, por
       {{ price }}, publicado por {{ seller }} na categoria {{ category }}. No Ambo Market, todos os anúncios são
       gratuitos e publicados por vendedores reais — sem intermediários, sem comissões.
     </p>
@@ -28,11 +28,11 @@ const props = defineProps<{
     <ol class="list-decimal space-y-2 pl-5">
       <li>
         <p class="font-medium text-highlighted">
-          Preços Directos de Particulares e Empresas
+          Preços Diretos de Particulares e Empresas
         </p>
 
         <p>
-          Negocie directamente com o vendedor e obtenha o melhor preço. Sem lojas intermediárias, sem margens
+          Negocie diretamente com o vendedor e obtenha o melhor preço. Sem lojas intermediárias, sem margens
           inflacionadas — o preço que vê é o preço negociado entre comprador e vendedor.
           <span v-if="productList?.length > 1"> Veja também: {{ productList.join(', ') }}.</span>
         </p>
@@ -79,7 +79,7 @@ const props = defineProps<{
 
     <p>
       Interessado em <strong class="text-highlighted">{{ productTitle }}</strong>? Clique no botão de contacto acima
-      para enviar uma mensagem ou ligar directamente ao vendedor {{ seller }}. Responda rapidamente — os melhores
+      para enviar uma mensagem ou ligar diretamente ao vendedor {{ seller }}. Responda rapidamente — os melhores
       anúncios são vendidos depressa!
     </p>
 
@@ -98,15 +98,15 @@ const props = defineProps<{
       </li>
 
       <li>
-        Clique em "Publicar Anúncio" e seleccione a categoria "{{ category }}".
+        Clique em "Publicar Anúncio" e selecione a categoria "{{ category }}".
       </li>
 
       <li>
-        Adicione fotos de qualidade, uma descrição clara e o preço em kwanza (AOA).
+        Adicione fotos de qualidade, uma descrição clara e o preço em kwanzas (kz).
       </li>
 
       <li>
-        Indique os seus dados de contacto para receber propostas directamente.
+        Indique os seus dados de contacto para receber propostas diretamente.
       </li>
 
       <li>

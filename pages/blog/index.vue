@@ -87,7 +87,7 @@ const hasPagination = computed(() => totalPages.value && totalPages.value > 1);
 
 
 const metaTitle = 'Blog Ambo Market – Dicas para Comprar e Vender Carros, Imóveis e Mais em Angola';
-const metaDescription = 'Guias e dicas para comprar e vender em Angola: como anunciar grátis, negociar carros usados, encontrar emprego, alugar imóveis e muito mais no Ambo Market.';
+const metaDescription = 'Guias e dicas para comprar e vender em Angola: como anunciar grátis, negociar carros usados, encontrar emprego, arrendar imóveis e muito mais no Ambo Market.';
 
 useHead({
   title: metaTitle,

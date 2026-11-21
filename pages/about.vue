@@ -1,12 +1,12 @@
 <script setup lang="ts">
 const metaTitle = 'Sobre a Ambo Market – Marketplace de Classificados em Angola';
-const metaDescription = 'A Ambo Market é o marketplace de classificados gratuito em Angola: compre e venda carros, imóveis, electrónicos e muito mais. Simples, seguro e para todos.';
+const metaDescription = 'A Ambo Market é o marketplace de classificados gratuito em Angola: compre e venda carros, imóveis, eletrónicos e muito mais. Simples, seguro e para todos.';
 
 const paragraphs = [
   'Acreditamos que o comércio online deve ser simples, seguro e aberto a todos.',
-  'A Ambo foi criada por uma equipe que gosta de construir produtos úteis e resolver problemas reais. Não somos uma grande corporação — somos construtores que querem tornar a compra e venda mais fácil para pessoas comuns.',
+  'A Ambo foi criada por uma equipa que gosta de construir produtos úteis e resolver problemas reais. Não somos uma grande corporação — somos construtores que querem tornar a compra e venda mais fácil para pessoas comuns.',
   'A nossa missão é criar um marketplace onde pessoas e empresas possam se conectar, negociar e crescer com confiança. Focamos em simplicidade, transparência e confiança porque estes são os fundamentos de toda transação bem-sucedida.',
-  'Somos inspirados pelos melhores marketplaces do mundo, mas estamos construindo a Ambo para a realidade das comunidades locais e dos mercados emergentes.',
+  'Somos inspirados pelos melhores marketplaces do mundo, mas estamos a construir a Ambo para a realidade das comunidades locais e dos mercados emergentes.',
   'Cada funcionalidade que criamos tem um propósito: ajudar as pessoas a comprar e vender com mais facilidade, mais segurança e menos atrito.',
   'Estamos apenas começando.',
 ];
@@ -18,7 +18,7 @@ const values = [
   },
   {
     label: 'Seguro',
-    text: 'Anúncios transparentes, moderação activa e confiança real na comunidade.',
+    text: 'Anúncios transparentes, moderação ativa e confiança real na comunidade.',
   },
   {
     label: 'Aberto a todos',

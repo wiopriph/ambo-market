@@ -42,12 +42,12 @@ useHead({
 
         (esta "<strong>Plataforma</strong>
         "), bem como qualquer informação, conteúdo ou material publicado ou disponível através da
-        Plataforma (colectivamente, o "<strong>Conteúdo</strong>").
+        Plataforma (coletivamente, o "<strong>Conteúdo</strong>").
       </p>
 
       <p>
         Estes Termos de Uso regem e condicionam o acesso e a utilização da Plataforma e do seu Conteúdo por cada
-        visitante desta Plataforma ("você").
+        visitante desta Plataforma ("Utilizador").
       </p>
     </div>
 
@@ -119,7 +119,7 @@ useHead({
         <p>
           Podemos alterar estes Termos de Uso de tempos em tempos, com ou sem aviso prévio. A nova versão destes
           Termos de Uso será disponibilizada nesta página. Se for um utilizador registado existente, poderemos
-          também notificá-lo de qualquer actualização relevante a estes Termos de Uso por e-mail (por exemplo,
+          também notificá-lo de qualquer atualização relevante a estes Termos de Uso por e-mail (por exemplo,
           quando legalmente obrigados a fazê-lo).
         </p>
 
@@ -136,8 +136,8 @@ useHead({
 
         <p>
           Podemos alterar o modo de funcionamento da Plataforma e/ou alterar qualquer Conteúdo de tempos em tempos
-          sem aviso prévio. Isto pode acontecer, por exemplo, para reflectir alterações nas funcionalidades da
-          Plataforma, no estado da tecnologia actual, nas práticas de mercado, nas leis e regulamentos aplicáveis
+          sem aviso prévio. Isto pode acontecer, por exemplo, para refletir alterações nas funcionalidades da
+          Plataforma, no estado da tecnologia atual, nas práticas de mercado, nas leis e regulamentos aplicáveis
           e/ou nas nossas prioridades de negócio.
         </p>
       </li>
@@ -191,7 +191,7 @@ useHead({
         <p>
           A Ambo Market é proprietária ou licenciada de todos os direitos (incluindo direitos de propriedade
           intelectual) na Plataforma e em qualquer Conteúdo, incluindo, sem limitação, quaisquer designs, textos,
-          gráficos e a respectiva selecção e disposição. A Plataforma e o Conteúdo são protegidos pelas leis e
+          gráficos e a respetiva seleção e disposição. A Plataforma e o Conteúdo são protegidos pelas leis e
           tratados de direitos de autor em todo o mundo. Todos esses direitos estão reservados.
         </p>
 
@@ -257,7 +257,7 @@ useHead({
             utilizar métodos manuais ou qualquer software, dispositivos, scripts, robots ou quaisquer outros meios
             ou processos (incluindo os chamados "spiders", "bots" e "crawlers") para fazer scraping da Plataforma
             e/ou do seu Conteúdo, ou de outro modo criar ou compilar (em downloads únicos ou múltiplos) uma
-            colecção, compilação, base de dados ou directório a partir da Plataforma ou do seu Conteúdo, ou
+            coleção, compilação, base de dados ou diretório a partir da Plataforma ou do seu Conteúdo, ou
             contornar ou tentar contornar quaisquer cabeçalhos de exclusão de robots que possamos implementar; ou
           </li>
 
@@ -287,9 +287,9 @@ useHead({
         </p>
 
         <p>
-          <strong>Informações exactas e actualizadas.</strong> Se criar uma Conta, todas as informações de registo
-          que submeter devem ser verdadeiras e exactas. Se, por qualquer motivo, alguma informação que submeta for
-          ou se tornar falsa, inexacta e/ou incompleta, deverá actualizá-la para manter a sua exactidão.
+          <strong>Informações exatas e atualizadas.</strong> Se criar uma Conta, todas as informações de registo
+          que submeter devem ser verdadeiras e exatas. Se, por qualquer motivo, alguma informação que submeta for
+          ou se tornar falsa, inexacta e/ou incompleta, deverá actualizá-la para manter a sua exatidão.
         </p>
 
         <p>
@@ -301,7 +301,7 @@ useHead({
         <p>
           <strong>É responsável pela sua Conta.</strong> É responsável por manter a confidencialidade das
           informações de início de sessão da sua Conta (incluindo a sua palavra-passe). Por conseguinte, é
-          responsável por todas as actividades que ocorram sob a sua Conta.
+          responsável por todas as atividades que ocorram sob a sua Conta.
         </p>
 
         <p>
@@ -370,7 +370,7 @@ useHead({
           </li>
 
           <li>
-            incluir uma descrição completa e exacta do artigo ou serviço no seu Anúncio;
+            incluir uma descrição completa e exata do artigo ou serviço no seu Anúncio;
           </li>
 
           <li>
@@ -439,8 +439,8 @@ useHead({
         </p>
 
         <p>
-          A Ambo Market permite que os utilizadores avaliem e classifiquem as suas interacções com outros
-          utilizadores da Plataforma. O objectivo das Avaliações é construir confiança e transparência na Plataforma
+          A Ambo Market permite que os utilizadores avaliem e classifiquem as suas interações com outros
+          utilizadores da Plataforma. O objetivo das Avaliações é construir confiança e transparência na Plataforma
           e promover uma comunidade respeitosa.
         </p>
 
@@ -451,7 +451,7 @@ useHead({
 
         <ul class="list-disc space-y-2 pl-5">
           <li>
-            ser factuais, exactas e representar a opinião genuína do avaliador;
+            ser factuais, exatas e representar a opinião genuína do avaliador;
           </li>
 
           <li>
@@ -469,9 +469,9 @@ useHead({
         </p>
 
         <p>
-          As Avaliações não são endossadas pela Ambo Market e não reflectem as opiniões ou pontos de vista da Ambo
+          As Avaliações não são endossadas pela Ambo Market e não refletem as opiniões ou pontos de vista da Ambo
           Market, que não aceita qualquer responsabilidade em relação a qualquer Avaliação publicada na Plataforma.
-          Toda a responsabilidade por uma Avaliação recai sobre o respectivo avaliador.
+          Toda a responsabilidade por uma Avaliação recai sobre o respetivo avaliador.
         </p>
 
         <p>
@@ -558,7 +558,7 @@ useHead({
 
         <p>
           Não seremos responsáveis por quaisquer perdas que possa sofrer se o método de pagamento que utiliza para
-          efectuar um pagamento na Plataforma não tiver fundos suficientes para cobrir o valor total desse
+          efetuar um pagamento na Plataforma não tiver fundos suficientes para cobrir o valor total desse
           pagamento.
         </p>
       </li>
@@ -583,7 +583,7 @@ useHead({
             Disponibilizamos a Plataforma e o Conteúdo "tal como estão" e "conforme disponíveis". Excluímos todas
             as condições, garantias, representações ou outros termos implícitos que possam aplicar-se à Plataforma
             ou a qualquer Conteúdo. Não seremos responsáveis perante si por qualquer perda ou dano, seja em
-            contrato, acto ilícito (incluindo negligência), violação de dever legal ou de outra forma, mesmo que
+            contrato, ato ilícito (incluindo negligência), violação de dever legal ou de outra forma, mesmo que
             previsível, decorrente de ou em conexão com a sua utilização, ou incapacidade de utilizar, a Plataforma,
             ou a sua utilização ou dependência de qualquer Conteúdo. Em particular, não seremos responsáveis
             perante si por qualquer: (i) perda de lucros, vendas, negócio ou receitas; (ii) interrupção de negócio;
@@ -605,9 +605,9 @@ useHead({
 
         <p>
           Em nenhuma circunstância a responsabilidade da Ambo Market perante si em relação à sua utilização da
-          Plataforma ou a estes Termos de Uso, independentemente da causa da acção ou da perda sofrida por si,
-          excederá o maior de: (i) o montante pago por si pelo Serviço Pago que é objecto da disputa ou reclamação
-          relevante (se aplicável); ou (ii) mil kwanzas angolanos (1.000 AOA).
+          Plataforma ou a estes Termos de Uso, independentemente da causa da ação ou da perda sofrida por si,
+          excederá o maior de: (i) o montante pago por si pelo Serviço Pago que é objeto da disputa ou reclamação
+          relevante (se aplicável); ou (ii) mil kwanzas angolanos (1.000 kz).
         </p>
       </li>
 
@@ -620,7 +620,7 @@ useHead({
           Quando considerarmos, na nossa exclusiva opinião, que violou qualquer parte destes Termos de Uso, podemos
           tomar as medidas que considerarmos adequadas a nosso exclusivo critério, incluindo, sem limitação,
           suspender ou retirar o seu direito de utilizar a Plataforma ou o seu Conteúdo, encerrar a sua Conta e/ou
-          intentar acção legal contra si.
+          intentar ação legal contra si.
         </p>
       </li>
 
@@ -640,7 +640,7 @@ useHead({
           do titular de direitos de propriedade intelectual, e considerar que qualquer Conteúdo viola o seu direito
           de propriedade intelectual ou os direitos de propriedade intelectual do titular em nome do qual está
           autorizado a agir, por favor notifique a Ambo Market em <a href="mailto:support@ambo.market">support@ambo.market</a>
-          com todos os detalhes da alegada infracção. Empregaremos todos os esforços razoáveis para remover qualquer
+          com todos os detalhes da alegada infração. Empregaremos todos os esforços razoáveis para remover qualquer
           Conteúdo infractor da Plataforma num prazo razoável.
         </p>
       </li>
@@ -652,7 +652,7 @@ useHead({
 
         <p>
           <strong>Links para sites ou conteúdo de terceiros.</strong> Quando a Plataforma contiver links para outros
-          websites e/ou conteúdo de terceiros (incluindo em Anúncios), esses links são fornecidos apenas para sua
+          websites e/ou conteúdo de terceiros (incluindo em Anúncios), esses links são fornecidos apenas para a sua
           informação e conveniência. Tais links não devem ser interpretados como aprovação da nossa parte dos
           websites linkados ou de qualquer conteúdo que possa obter dos mesmos. Não temos controlo sobre o conteúdo
           de tais websites de terceiros e excluímos toda a responsabilidade a esse respeito.
@@ -678,14 +678,14 @@ useHead({
           <strong>Não somos responsáveis por vírus.</strong> Não garantimos que a Plataforma e o Conteúdo estarão
           seguros ou isentos de bugs ou vírus. É responsável por configurar o seu dispositivo para aceder à
           Plataforma e ao Conteúdo de forma segura. Quando relevante, deve utilizar o seu próprio software de
-          protecção contra vírus.
+          proteção contra vírus.
         </p>
 
         <p>
           <strong>Não somos responsáveis por eventos fora do nosso controlo.</strong> Não seremos responsáveis por
           qualquer falha no cumprimento, ou atraso no cumprimento, de qualquer uma das nossas obrigações causada por
           eventos fora do nosso controlo razoável (cada um um "Evento de Força Maior"). Um Evento de Força Maior
-          inclui qualquer acto, evento, omissão ou acidente para além do nosso controlo razoável. O cumprimento das
+          inclui qualquer ato, evento, omissão ou acidente para além do nosso controlo razoável. O cumprimento das
           nossas obrigações ao abrigo destes Termos de Uso é considerado suspenso durante o período em que o Evento
           de Força Maior durar, e teremos uma extensão de tempo para o cumprimento durante esse período.
           Empregaremos esforços razoáveis para pôr fim ao Evento de Força Maior ou para encontrar uma solução
@@ -705,7 +705,7 @@ useHead({
         <p>
           <strong>Podemos transferir os nossos direitos e obrigações.</strong> Podemos transferir os nossos direitos
           e obrigações ao abrigo destes Termos de Uso para outra organização. Notificá-lo-emos por escrito se isso
-          acontecer, e asseguraremos que a transferência não afectará os seus direitos ao abrigo destes Termos de
+          acontecer, e asseguraremos que a transferência não afetará os seus direitos ao abrigo destes Termos de
           Uso.
         </p>
 
@@ -749,7 +749,7 @@ useHead({
           <strong>Resolução de litígios.</strong>
 
           Se surgir um litígio entre si e a Ambo Market, encorajamo-lo fortemente a contactar-nos primeiro
-          directamente para procurar uma resolução, enviando um e-mail para <a href="mailto:support@ambo.market">support@ambo.market</a>.
+          diretamente para procurar uma resolução, enviando um e-mail para <a href="mailto:support@ambo.market">support@ambo.market</a>.
           Analisaremos a sua reclamação e faremos o nosso melhor para a resolver.
         </p>
       </li>

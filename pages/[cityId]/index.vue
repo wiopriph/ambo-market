@@ -46,8 +46,8 @@ const seo = computed(() => {
   if (isPriorityCity.value) {
     return {
       h1: `Compre e Venda em ${city} – Todos os Anúncios`,
-      title: `Classificados em ${city} – Carros, Imóveis, Emprego, Electrónicos | Ambo Market`,
-      description: `Encontre ou publique anúncios em ${city}: carros novos e usados, imóveis para alugar ou comprar, emprego, electrónicos, serviços e roupas. Grátis no Ambo Market!`,
+      title: `Classificados em ${city} – Carros, Imóveis, Emprego, Eletrónicos | Ambo Market`,
+      description: `Encontre ou publique anúncios em ${city}: carros novos e usados, imóveis para arrendar ou comprar, emprego, eletrónicos, serviços e roupas. Grátis no Ambo Market!`,
     };
   }
 
