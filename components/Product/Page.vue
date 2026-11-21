@@ -361,87 +361,88 @@ const getRecommendedPostTo = (product: ProductPost) => getPostRoute({
   productId: product.id,
 });
 
+// {category} подставляется из справочника категорий: название задаётся в одном месте
 type ProductSeoEntry = { title: string };
 
 const PRODUCT_SEO: Record<string, { city: ProductSeoEntry; everywhere: ProductSeoEntry }> = {
   vehicles: {
     city: {
-      title: 'Comprar {title} em {city} | Veículos | Ambo Market',
+      title: 'Comprar {title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: 'Comprar {title} | Veículos | Ambo Market',
+      title: 'Comprar {title} | {category} | Ambo Market',
     },
   },
   'real-estate': {
     city: {
-      title: '{title} em {city} | Imóveis | Ambo Market',
+      title: '{title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: '{title} | Imóveis | Ambo Market',
+      title: '{title} | {category} | Ambo Market',
     },
   },
   electronics: {
     city: {
-      title: 'Comprar {title} em {city} | Eletrônicos | Ambo Market',
+      title: 'Comprar {title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: 'Comprar {title} | Eletrônicos | Ambo Market',
+      title: 'Comprar {title} | {category} | Ambo Market',
     },
   },
   fashion: {
     city: {
-      title: 'Comprar {title} em {city} | Moda | Ambo Market',
+      title: 'Comprar {title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: 'Comprar {title} | Moda | Ambo Market',
+      title: 'Comprar {title} | {category} | Ambo Market',
     },
   },
   jobs: {
     city: {
-      title: '{title} em {city} | Empregos | Ambo Market',
+      title: '{title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: '{title} | Empregos | Ambo Market',
+      title: '{title} | {category} | Ambo Market',
     },
   },
   services: {
     city: {
-      title: '{title} em {city} | Serviços | Ambo Market',
+      title: '{title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: '{title} | Serviços | Ambo Market',
+      title: '{title} | {category} | Ambo Market',
     },
   },
   animals: {
     city: {
-      title: 'Comprar {title} em {city} | Animais | Ambo Market',
+      title: 'Comprar {title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: 'Comprar {title} | Animais | Ambo Market',
+      title: 'Comprar {title} | {category} | Ambo Market',
     },
   },
   hobby: {
     city: {
-      title: 'Comprar {title} em {city} | Lazer & Passatempos | Ambo Market',
+      title: 'Comprar {title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: 'Comprar {title} | Lazer & Passatempos | Ambo Market',
+      title: 'Comprar {title} | {category} | Ambo Market',
     },
   },
   kids: {
     city: {
-      title: 'Comprar {title} em {city} | Artigos Infantis | Ambo Market',
+      title: 'Comprar {title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: 'Comprar {title} | Artigos Infantis | Ambo Market',
+      title: 'Comprar {title} | {category} | Ambo Market',
     },
   },
   home: {
     city: {
-      title: 'Comprar {title} em {city} | Casa & Jardim | Ambo Market',
+      title: 'Comprar {title} em {city} | {category} | Ambo Market',
     },
     everywhere: {
-      title: 'Comprar {title} | Casa & Jardim | Ambo Market',
+      title: 'Comprar {title} | {category} | Ambo Market',
     },
   },
 };
@@ -457,6 +458,7 @@ const seo = computed(() => {
   const vars = {
     title: post.value?.title ?? '',
     city: postCityName.value ?? '',
+    category: postCategoryName.value,
   };
 
   const title = entry ? fillStr(entry.title, vars) : (post.value?.title ?? '');

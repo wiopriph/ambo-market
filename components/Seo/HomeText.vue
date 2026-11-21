@@ -77,7 +77,7 @@ const cityContent = computed(():    CityContent => {
   return {
     intro: 'O Ambo Market é um marketplace de classificados grátis em Angola. Compre e venda carros, motos, imóveis, telemóveis, electrónicos, roupas, emprego, serviços e muito mais — directamente entre particulares e empresas, sem comissões e sem intermediários.',
     body: 'Encontrará anúncios de várias províncias de Angola: Luanda, Benguela, Huambo, Soyo, Malanje, Cabinda, Lobito, Lubango, Namibe e Kuito. Compre novo ou em segunda mão, com preços em kwanza (AOA).',
-    categories: 'Categorias disponíveis: Veículos (carros, motos, caminhões), Imóveis (venda e arrendamento), Electrónicos (telemóveis, computadores, TV), Moda e Vestuário, Emprego, Serviços, Animais, Passatempos, Artigos para Crianças e Casa.',
+    categories: 'Categorias disponíveis: Veículos (carros, motos, camiões), Imóveis (venda e arrendamento), Electrónicos (telemóveis, computadores, TV), Moda e Vestuário, Emprego, Serviços, Animais, Passatempos, Artigos para Crianças e Casa.',
   };
 });
 </script>

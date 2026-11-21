@@ -20,7 +20,7 @@ interface Category {
 export const CATEGORIES: Category[] = [
   {
     id: 'electronics',
-    name: 'Eletrônicos',
+    name: 'Eletrónicos',
     icon: 'i-lucide-smartphone',
     subcategories: [
       {
@@ -60,7 +60,7 @@ export const CATEGORIES: Category[] = [
       },
       {
         id: 'gaming',
-        name: 'Jogos',
+        name: 'Consolas e Videojogos',
         icon: 'i-lucide-gamepad-2',
         brands: [
           { id: 'sony', name: 'Sony' },
@@ -78,7 +78,7 @@ export const CATEGORIES: Category[] = [
 
   {
     id: 'vehicles',
-    name: 'Transporte',
+    name: 'Veículos',
     icon: 'i-lucide-car',
     subcategories: [
       {
@@ -142,7 +142,7 @@ export const CATEGORIES: Category[] = [
     name: 'Serviços',
     icon: 'i-lucide-wrench',
     subcategories: [
-      { id: 'construction', name: 'Construção e Reforma', icon: 'i-lucide-hard-hat' },
+      { id: 'construction', name: 'Construção e Remodelação', icon: 'i-lucide-hard-hat' },
       { id: 'it-dev', name: 'TI e Desenvolvimento', icon: 'i-lucide-code' },
       { id: 'education', name: 'Educação', icon: 'i-lucide-graduation-cap' },
       { id: 'beauty', name: 'Beleza e Saúde', icon: 'i-lucide-scissors' },
@@ -155,10 +155,10 @@ export const CATEGORIES: Category[] = [
     name: 'Imóveis',
     icon: 'i-lucide-house',
     subcategories: [
-      { id: 'rent', name: 'Aluguel', icon: 'i-lucide-key-round' },
+      { id: 'rent', name: 'Arrendamento', icon: 'i-lucide-key-round' },
       { id: 'sale', name: 'Venda', icon: 'i-lucide-badge-dollar-sign' },
       { id: 'commercial-property', name: 'Imóveis Comerciais', icon: 'i-lucide-building-2' },
-      { id: 'land', name: 'Terreno', icon: 'i-lucide-map' },
+      { id: 'land', name: 'Terrenos', icon: 'i-lucide-map' },
     ],
   },
 
@@ -180,8 +180,8 @@ export const CATEGORIES: Category[] = [
     subcategories: [
       { id: 'men', name: 'Moda Masculina', icon: 'i-lucide-user-round' },
       { id: 'women', name: 'Moda Feminina', icon: 'i-lucide-users-round' },
-      { id: 'shoes', name: 'Calçados', icon: 'i-lucide-footprints' },
-      { id: 'bags', name: 'Bolsas', icon: 'i-lucide-shopping-bag' },
+      { id: 'shoes', name: 'Calçado', icon: 'i-lucide-footprints' },
+      { id: 'bags', name: 'Malas e Mochilas', icon: 'i-lucide-shopping-bag' },
       { id: 'accessories-fashion', name: 'Acessórios', icon: 'i-lucide-watch' },
       { id: 'beauty-products', name: 'Produtos de Beleza', icon: 'i-lucide-sparkles' },
     ],
@@ -189,22 +189,22 @@ export const CATEGORIES: Category[] = [
 
   {
     id: 'home',
-    name: 'Casa',
+    name: 'Casa e Jardim',
     icon: 'i-lucide-house',
     subcategories: [
       { id: 'furniture', name: 'Móveis', icon: 'i-lucide-sofa' },
       { id: 'tools', name: 'Ferramentas', icon: 'i-lucide-hammer' },
       { id: 'decor', name: 'Decoração', icon: 'i-lucide-lamp' },
-      { id: 'other-home', name: 'Outros para Casa', icon: 'i-lucide-boxes' },
+      { id: 'other-home', name: 'Outros Artigos para Casa', icon: 'i-lucide-boxes' },
     ],
   },
 
   {
     id: 'hobby',
-    name: 'Passatempos',
+    name: 'Lazer e Passatempos',
     icon: 'i-lucide-palette',
     subcategories: [
-      { id: 'sport', name: 'Esporte e Lazer', icon: 'i-lucide-dumbbell' },
+      { id: 'sport', name: 'Desporto e Lazer', icon: 'i-lucide-dumbbell' },
       { id: 'music', name: 'Música e Instrumentos', icon: 'i-lucide-music' },
       { id: 'games', name: 'Livros e Jogos', icon: 'i-lucide-dice-5' },
       { id: 'collectibles', name: 'Colecionáveis e Antiguidades', icon: 'i-lucide-trophy' },
@@ -214,13 +214,13 @@ export const CATEGORIES: Category[] = [
 
   {
     id: 'kids',
-    name: 'Para Crianças',
+    name: 'Bebés e Crianças',
     icon: 'i-lucide-baby',
     subcategories: [
-      { id: 'clothes', name: 'Roupas Infantis', icon: 'i-lucide-shirt' },
+      { id: 'clothes', name: 'Roupa Infantil', icon: 'i-lucide-shirt' },
       { id: 'toys', name: 'Brinquedos', icon: 'i-lucide-blocks' },
-      { id: 'furniture', name: 'Móveis', icon: 'i-lucide-armchair' },
-      { id: 'other-kids', name: 'Outros Itens Infantis', icon: 'i-lucide-baby' },
+      { id: 'furniture', name: 'Móveis Infantis', icon: 'i-lucide-armchair' },
+      { id: 'other-kids', name: 'Outros Artigos Infantis', icon: 'i-lucide-baby' },
     ],
   },
 
@@ -229,7 +229,7 @@ export const CATEGORIES: Category[] = [
     name: 'Emprego',
     icon: 'i-lucide-briefcase-business',
     subcategories: [
-      { id: 'vacancies', name: 'Vagas', icon: 'i-lucide-clipboard-list' },
+      { id: 'vacancies', name: 'Ofertas de Emprego', icon: 'i-lucide-clipboard-list' },
       { id: 'resumes', name: 'Currículos', icon: 'i-lucide-file-user' },
     ],
   },

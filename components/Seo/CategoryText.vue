@@ -47,7 +47,7 @@ const categoryContent = computed((): CategoryContent => {
 
   const map: Record<string, CategoryContent> = {
     vehicles: {
-      intro: `Compre ou venda carros, motos, caminhões e outros veículos em ${loc} no Ambo Market. Encontre carros usados e novos de particulares e concessionárias: Toyota Hilux, Land Cruiser, Corolla, Hyundai Tucson, Kia Sportage, Ford Ranger, Nissan Navara, Mitsubishi L200 e muitos outros modelos. Preços em kwanza (AOA) e anúncios com fotos reais.`,
+      intro: `Compre ou venda carros, motos, camiões e outros veículos em ${loc} no Ambo Market. Encontre carros usados e novos de particulares e concessionárias: Toyota Hilux, Land Cruiser, Corolla, Hyundai Tucson, Kia Sportage, Ford Ranger, Nissan Navara, Mitsubishi L200 e muitos outros modelos. Preços em kwanza (AOA) e anúncios com fotos reais.`,
       body: `Em ${loc}, o mercado de veículos usados é um dos mais activos da Ambo Market. Encontre pick-ups 4x4 para terrenos difíceis, berlinas para uso urbano em Luanda, ou motos para deslocamentos em Benguela e Huambo. Filtre por marca, ano, quilometragem, combustível e preço para encontrar a melhor oferta.`,
       cta: `Publique o seu anúncio de veículo gratuitamente em ${loc} e receba contactos directos de compradores interessados!`,
     },

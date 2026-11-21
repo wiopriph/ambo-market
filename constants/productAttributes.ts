@@ -50,7 +50,7 @@ const KIDS_AGE_RANGES = toOptions(['0-1 ano', '1-3 anos', '4-6 anos', '7-9 anos'
  * форма и карточка товара подхватят её автоматически.
  */
 export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
-  // Transporte
+  // Veículos
   'vehicles/cars': [
     { key: 'year', label: 'Ano', type: 'number', placeholder: 'Ex: 2018' },
     { key: 'mileage', label: 'Quilometragem', type: 'number', unit: 'km', placeholder: 'Ex: 55000' },
@@ -182,7 +182,7 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     { key: 'documented', label: 'Documentação Regularizada', type: 'boolean' },
   ],
 
-  // Eletrônicos
+  // Eletrónicos
   'electronics/phones': [
     { key: 'storage', label: 'Armazenamento', type: 'select', options: toOptions(['32GB', '64GB', '128GB', '256GB', '512GB', '1TB']) },
     { key: 'ram', label: 'Memória RAM', type: 'select', options: toOptions(['2GB', '4GB', '6GB', '8GB', '12GB', '16GB']) },
@@ -451,7 +451,7 @@ export const PRODUCT_ATTRIBUTES: Record<string, AttributeField[]> = {
     conditionField(),
   ],
 
-  // Para Crianças
+  // Bebés e Crianças
   'kids/clothes': [
     { key: 'ageRange', label: 'Faixa Etária', type: 'select', options: KIDS_AGE_RANGES },
     { key: 'size', label: 'Tamanho', type: 'text', placeholder: 'Ex: 2 anos, 4 anos' },
