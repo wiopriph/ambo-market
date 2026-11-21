@@ -9,7 +9,17 @@ import { formatFullDate } from '~/utils/formatDate';
 import { useUser } from '~/composables/useUser';
 import { getPostRoute } from '~/utils/getPostRoute';
 import { buildPostDescription } from '~/utils/postDescription';
-import { CLICK_AD_FAVORITE, CLICK_AD_PHOTO, CLICK_CALL, CLICK_CHAT, CLICK_REPORT_AD, CLICK_WHATSAPP, VIEW_CONTACT } from '~/constants/analytics-events';
+import {
+  CLICK_AD_FAVORITE,
+  CLICK_AD_PHOTO,
+  CLICK_CALL,
+  CLICK_CHAT,
+  CLICK_REPORT_AD,
+  CLICK_SELLER_ALL_POSTS,
+  CLICK_SELLER_POST,
+  CLICK_WHATSAPP,
+  VIEW_CONTACT,
+} from '~/constants/analytics-events';
 import { useFavorites } from '~/composables/useFavorites';
 import { getBrandName, getCategoryName, getSubcategoryName } from '~/constants/categories';
 import { formatAttributeValue, getProductAttributeFields } from '~/constants/productAttributes';
@@ -64,12 +74,28 @@ if (error.value) {
   throw createError(error.value);
 }
 
+const RELATED_BLOCK_SIZE = 4;
+// похожих берём с запасом: из них убираются объявления, уже показанные в блоке продавца
+const RECOMMENDED_FETCH_LIMIT = RELATED_BLOCK_SIZE * 2;
+
 const { data: recommendedPosts } = await useAsyncData<ProductPost[]>(
   () => `recommendedPosts-${route.params.productId}`,
   async () => {
     const response = await $fetch<{
       posts: ProductPost[]
-    }>(`/api/posts/${postId.value}/recommended`, { params: { limit: 4 } });
+    }>(`/api/posts/${postId.value}/recommended`, { params: { limit: RECOMMENDED_FETCH_LIMIT } });
+
+    return response?.posts || [];
+  },
+  { watch: [() => route.params] },
+);
+
+const { data: sellerPosts } = await useAsyncData<ProductPost[]>(
+  () => `sellerPosts-${route.params.productId}`,
+  async () => {
+    const response = await $fetch<{
+      posts: ProductPost[]
+    }>(`/api/posts/${postId.value}/seller-posts`, { params: { limit: RELATED_BLOCK_SIZE } });
 
     return response?.posts || [];
   },
@@ -351,15 +377,31 @@ const copyShareLink = async () => {
   });
 };
 
-const recommendedPostsList = computed(() => recommendedPosts.value ?? []);
+const sellerPostsList = computed(() => sellerPosts.value ?? []);
 
-const getRecommendedPostTo = (product: ProductPost) => getPostRoute({
-  cityId: product.location?.cityId ?? 'all',
-  categoryId: product.categoryId,
-  subcategoryId: product.subcategoryId,
-  brandId: product.brandId,
-  productId: product.id,
+const recommendedPostsList = computed(() => {
+  const sellerPostIds = new Set(sellerPostsList.value.map(sellerPost => sellerPost.id));
+
+  return (recommendedPosts.value ?? [])
+    .filter(recommendedPost => !sellerPostIds.has(recommendedPost.id))
+    .slice(0, RELATED_BLOCK_SIZE);
 });
+
+// ссылка на профиль нужна, только если у продавца есть объявления сверх показанных
+const sellerMorePostsLabel = computed(() => {
+  const activeCount = seller.value?.activePostsCount ?? 0;
+  const otherPostsCount = activeCount - (isPostOpen.value ? 1 : 0);
+
+  return otherPostsCount > sellerPostsList.value.length ? `Ver todos (${otherPostsCount})` : '';
+});
+
+const onSellerPostClick = (sellerPost: ProductPost) => {
+  pushEvent(CLICK_SELLER_POST, { 'product_id': sellerPost.id, 'source_product_id': postId.value });
+};
+
+const onSellerAllPostsClick = () => {
+  pushEvent(CLICK_SELLER_ALL_POSTS, { 'seller_id': seller.value?.id, 'source_product_id': postId.value });
+};
 
 // {category} подставляется из справочника категорий: название задаётся в одном месте
 type ProductSeoEntry = { title: string };
@@ -1376,51 +1418,19 @@ const closePost = () => {
       />
     </section>
 
-    <!-- Related listings -->
-    <div v-if="recommendedPostsList.length">
-      <h2
-        class="mb-3 text-sm font-semibold text-highlighted"
-        v-text="'Anúncios Relacionados'"
-      />
+    <ProductRelatedGrid
+      title="Mais anúncios deste vendedor"
+      :posts="sellerPostsList"
+      :moreTo="sellerMorePostsLabel && seller ? { name: 'user-userUid-status', params: { userUid: seller.id } } : undefined"
+      :moreLabel="sellerMorePostsLabel"
+      @select="onSellerPostClick"
+      @more="onSellerAllPostsClick"
+    />
 
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <NuxtLink
-          v-for="recommendedPost in recommendedPostsList"
-          :key="recommendedPost.id"
-          :to="getRecommendedPostTo(recommendedPost)"
-          class="group overflow-hidden rounded-2xl border border-default bg-default transition hover:border-primary/40 hover:shadow-sm"
-        >
-          <div class="relative aspect-square overflow-hidden bg-muted">
-            <img
-              v-if="recommendedPost.preview"
-              :src="recommendedPost.preview"
-              :alt="recommendedPost.title"
-              class="size-full object-cover transition group-hover:scale-105"
-              loading="lazy"
-            >
-
-            <UEmpty
-              v-else
-              icon="i-lucide-image-off"
-              title="Sem foto"
-              class="h-full"
-            />
-          </div>
-
-          <div class="p-3">
-            <p
-              class="truncate text-sm font-bold text-highlighted"
-              v-text="formatCurrency(recommendedPost.price)"
-            />
-
-            <p
-              class="mt-0.5 line-clamp-2 text-xs text-muted"
-              v-text="recommendedPost.title"
-            />
-          </div>
-        </NuxtLink>
-      </div>
-    </div>
+    <ProductRelatedGrid
+      title="Anúncios Relacionados"
+      :posts="recommendedPostsList"
+    />
 
     <!-- SEO text -->
     <div

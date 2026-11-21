@@ -36,6 +36,8 @@ export const CLICK_AD_FAVORITE = 'click_ad_favorite'; // product_id
 export const CLICK_AD_PHOTO = 'click_ad_photo'; // product_id
 export const CLICK_REPORT_AD = 'click_report_ad'; // product_id
 export const CLICK_SHARE_SOCIAL = 'click_share_social'; // product_link, platform
+export const CLICK_SELLER_POST = 'click_seller_post'; // product_id, source_product_id
+export const CLICK_SELLER_ALL_POSTS = 'click_seller_all_posts'; // seller_id, source_product_id
 
 // Публикация объявления
 export const VIEW_POST_FORM_STEP = 'view_post_form_step'; // step
