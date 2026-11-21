@@ -85,14 +85,6 @@ const currentPage = computed(() => Number(route.query.page) || 1);
 
 const hasPagination = computed(() => totalPages.value && totalPages.value > 1);
 
-const setPage = (pageNumber: number) => {
-  navigateTo({
-    query: {
-      ...route.query,
-      page: pageNumber > 1 ? pageNumber : undefined,
-    },
-  });
-};
 
 const metaTitle = 'Blog Ambo Market – Dicas para Comprar e Vender Carros, Imóveis e Mais em Angola';
 const metaDescription = 'Guias e dicas para comprar e vender em Angola: como anunciar grátis, negociar carros usados, encontrar emprego, alugar imóveis e muito mais no Ambo Market.';
@@ -225,12 +217,11 @@ const breadcrumbs = [
       v-if="hasPagination"
       class="flex justify-center"
     >
-      <UPagination
+      <UIPagination
         :page="currentPage"
         :total="postCount || 0"
         :itemsPerPage="PER_PAGE"
         size="sm"
-        @update:page="setPage"
       />
     </div>
   </div>

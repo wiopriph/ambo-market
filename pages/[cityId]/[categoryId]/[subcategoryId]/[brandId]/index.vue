@@ -869,11 +869,6 @@ const totalPages = computed(() => {
 const hasPagination = computed(() => totalPages.value > 1);
 
 const scrollToTopOnLoad = useScrollToTopOnLoad(isLoading);
-
-const setPage = (pageNumber: number) => {
-  scrollToTopOnLoad();
-  navigateTo({ query: { ...route.query, page: pageNumber } });
-};
 </script>
 
 <template>
@@ -898,11 +893,11 @@ const setPage = (pageNumber: number) => {
         v-if="hasPagination"
         class="flex justify-center"
       >
-        <UPagination
+        <UIPagination
           :page="page"
           :total="totalPages * MAX_POSTS_PER_PAGE"
           :itemsPerPage="MAX_POSTS_PER_PAGE"
-          @update:page="setPage"
+          @change="scrollToTopOnLoad"
         />
       </div>
 

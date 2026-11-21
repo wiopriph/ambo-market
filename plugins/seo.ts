@@ -1,3 +1,6 @@
+import { buildCanonicalUrl } from '~/utils/canonicalUrl';
+
+
 /**
  * Глобальные SEO-теги: canonical, og:url и дефолты Open Graph.
  *
@@ -16,18 +19,7 @@ export default defineNuxtPlugin(() => {
 
   const base = computed(() => (config.public.appBaseUrl || 'https://ambo.market').replace(/\/$/, ''));
 
-  const href = computed(() => {
-    let path = route.path !== '/' ? route.path.replace(/\/$/, '') : '/';
-
-    if (path === '/all') {
-      path = '/';
-    }
-
-    const page = Number(route.query.page);
-    const pageSuffix = Number.isInteger(page) && page > 1 ? `?page=${page}` : '';
-
-    return `${base.value}${path}${pageSuffix}`;
-  });
+  const href = computed(() => buildCanonicalUrl(config.public.appBaseUrl, route.path, Number(route.query.page)));
 
   const defaultImage = computed(() => `${base.value}/og-image.png`);
 
