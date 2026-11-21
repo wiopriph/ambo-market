@@ -8,6 +8,7 @@ import type { Post as ProductPost, ProductApiResponse, User } from '~/types/prod
 import { formatFullDate } from '~/utils/formatDate';
 import { useUser } from '~/composables/useUser';
 import { getPostRoute } from '~/utils/getPostRoute';
+import { buildPostDescription } from '~/utils/postDescription';
 import { CLICK_AD_FAVORITE, CLICK_AD_PHOTO, CLICK_CALL, CLICK_CHAT, CLICK_REPORT_AD, CLICK_WHATSAPP, VIEW_CONTACT } from '~/constants/analytics-events';
 import { useFavorites } from '~/composables/useFavorites';
 import { getBrandName, getCategoryName, getSubcategoryName } from '~/constants/categories';
@@ -360,107 +361,87 @@ const getRecommendedPostTo = (product: ProductPost) => getPostRoute({
   productId: product.id,
 });
 
-type ProductSeoEntry = { title: string; description: string };
+type ProductSeoEntry = { title: string };
 
 const PRODUCT_SEO: Record<string, { city: ProductSeoEntry; everywhere: ProductSeoEntry }> = {
   vehicles: {
     city: {
       title: 'Comprar {title} em {city} | Veículos | Ambo Market',
-      description: 'Compre {title} em {city} – carros, motas, barcos e mais. Negocie directamente com o vendedor. {description}',
     },
     everywhere: {
       title: 'Comprar {title} | Veículos | Ambo Market',
-      description: 'Explore {title} à venda – carros, motas e veículos comerciais. {description}',
     },
   },
   'real-estate': {
     city: {
       title: '{title} em {city} | Imóveis | Ambo Market',
-      description: 'Encontre {title} em {city} – casas, terrenos, apartamentos e imóveis comerciais. {description}',
     },
     everywhere: {
       title: '{title} | Imóveis | Ambo Market',
-      description: 'Veja {title} para venda ou aluguel – imóveis em toda Angola. {description}',
     },
   },
   electronics: {
     city: {
       title: 'Comprar {title} em {city} | Eletrônicos | Ambo Market',
-      description: 'À procura de {title} em {city}? Veja telemóveis, computadores, TVs e mais. {description}',
     },
     everywhere: {
       title: 'Comprar {title} | Eletrônicos | Ambo Market',
-      description: 'Compre {title} no Ambo Market – smartphones, gadgets, computadores e muito mais. {description}',
     },
   },
   fashion: {
     city: {
       title: 'Comprar {title} em {city} | Moda | Ambo Market',
-      description: 'Encontre {title} em {city} – roupas, calçados e acessórios com ótimos preços. {description}',
     },
     everywhere: {
       title: 'Comprar {title} | Moda | Ambo Market',
-      description: 'Compre {title} – descubra ofertas de moda em toda Angola. {description}',
     },
   },
   jobs: {
     city: {
       title: '{title} em {city} | Empregos | Ambo Market',
-      description: 'Vaga de emprego: {title} em {city}. Candidate-se agora ou veja outras oportunidades. {description}',
     },
     everywhere: {
       title: '{title} | Empregos | Ambo Market',
-      description: 'Oferta de emprego: {title}. Encontre oportunidades de carreira em Angola. {description}',
     },
   },
   services: {
     city: {
       title: '{title} em {city} | Serviços | Ambo Market',
-      description: 'Encontre {title} em {city} – serviços confiáveis para pessoas e empresas. {description}',
     },
     everywhere: {
       title: '{title} | Serviços | Ambo Market',
-      description: 'Serviço oferecido: {title}. Publique ou encontre serviços de confiança em Angola. {description}',
     },
   },
   animals: {
     city: {
       title: 'Comprar {title} em {city} | Animais | Ambo Market',
-      description: 'Encontre {title} em {city} – animais de estimação, gado e acessórios. {description}',
     },
     everywhere: {
       title: 'Comprar {title} | Animais | Ambo Market',
-      description: '{title} – animais domésticos, exóticos ou de fazenda em toda Angola. {description}',
     },
   },
   hobby: {
     city: {
       title: 'Comprar {title} em {city} | Lazer & Passatempos | Ambo Market',
-      description: 'Encontre {title} em {city} – desporto, música, jogos, coleções e mais. {description}',
     },
     everywhere: {
       title: 'Comprar {title} | Lazer & Passatempos | Ambo Market',
-      description: 'Compre {title} no Ambo Market – tudo para os seus passatempos: jogos, música, desporto e artesanato. {description}',
     },
   },
   kids: {
     city: {
       title: 'Comprar {title} em {city} | Artigos Infantis | Ambo Market',
-      description: 'À procura de {title} em {city}? Encontre brinquedos, roupas e artigos para bebés. {description}',
     },
     everywhere: {
       title: 'Comprar {title} | Artigos Infantis | Ambo Market',
-      description: 'Compre {title} – brinquedos, roupas e muito mais para crianças em toda Angola. {description}',
     },
   },
   home: {
     city: {
       title: 'Comprar {title} em {city} | Casa & Jardim | Ambo Market',
-      description: 'Encontre {title} em {city} – móveis, decoração e mais. {description}',
     },
     everywhere: {
       title: 'Comprar {title} | Casa & Jardim | Ambo Market',
-      description: 'Explore {title} para sua casa. Compre ou venda móveis, ferramentas e acessórios. {description}',
     },
   },
 };
@@ -476,11 +457,14 @@ const seo = computed(() => {
   const vars = {
     title: post.value?.title ?? '',
     city: postCityName.value ?? '',
-    description: (post.value?.description ?? '').replace(/[\r\n]+/g, ' '),
   };
 
   const title = entry ? fillStr(entry.title, vars) : (post.value?.title ?? '');
-  const description = entry ? fillStr(entry.description, vars) : (post.value?.description ?? '');
+  const description = buildPostDescription({
+    description: post.value?.description,
+    title: post.value?.title,
+    city: postCityName.value,
+  });
   // полноразмерное фото (до 1920px) — превью 360px слишком мелкое для og:image
   const image = post.value?.images?.[0] || post.value?.preview || '';
 
