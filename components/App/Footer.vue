@@ -22,10 +22,12 @@ const categoryLinks = computed(() =>
     })),
 );
 
+// в подвале ссылки на все города, которые названы в его тексте ниже
+const FOOTER_CITY_IDS = ['luanda', 'benguela', 'huambo', 'lobito', 'lubango', 'malanje', 'cabinda'];
+
 const cityLinks = computed(() =>
   CITIES
-    .filter(city => city.id !== 'all')
-    .slice(0, 6)
+    .filter(city => FOOTER_CITY_IDS.includes(city.id))
     .map(city => ({
       label: city.name,
       to: { name: 'cityId', params: { cityId: city.id } },
