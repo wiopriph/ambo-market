@@ -3,7 +3,7 @@ title: "Como Vender no Ambo Market: Guia Passo a Passo"
 description: "Publique o seu anúncio grátis em três passos, fale com os compradores pelo chat ou WhatsApp, combine a entrega com segurança e marque o anúncio como vendido."
 image: "/images/blog/como-vender-no-ambo-market-guia-passo-a-passo.webp"
 date: "2025-05-05T12:00:00+00:00"
-dateModified: "2026-10-27T12:00:00+00:00"
+dateModified: "2026-11-21T12:00:00+00:00"
 tags: ['Vender']
 ---
 
@@ -15,7 +15,7 @@ Vender o que já não usa é uma forma simples de ganhar dinheiro, e no **Ambo M
 
 - **Grátis e sem comissão.** Publica quantos anúncios quiser e o valor da venda fica todo consigo.
 - **Compradores perto de si.** Os anúncios são organizados por cidade: Luanda, Benguela, Huambo, Lobito, Lubango, Malanje, Cabinda, Namibe, Soyo e Kuito.
-- **Contacto directo.** O comprador fala consigo pelo chat do site, por chamada ou por WhatsApp. Não há intermediários.
+- **Contacto direto.** O comprador fala consigo pelo chat do site, por chamada ou por WhatsApp. Não há intermediários.
 - **No ar em menos de um minuto.** O anúncio aparece nas pesquisas logo depois de publicar.
 
 ## Antes de começar: prepare o produto
@@ -24,13 +24,13 @@ Dois minutos de preparação valem mais do que qualquer truque:
 
 - Limpe o produto e, se for um telemóvel ou computador, faça uma cópia dos seus dados e reponha as definições de fábrica.
 - Tire as fotos com luz natural, de vários ângulos, e mostre com honestidade os riscos ou defeitos. Pode juntar **até 10 fotos**; a primeira será a capa do anúncio.
-- Pesquise anúncios parecidos no Ambo Market para ter uma ideia do preço. Se quiser aprofundar, leia [Como Precificar Seus Produtos de Forma Competitiva](/blog/como-precificar-seus-produtos-de-forma-competitiva).
+- Pesquise anúncios parecidos no Ambo Market para ter uma ideia do preço. Se quiser aprofundar, leia [Como Definir o Preço dos Seus Produtos de Forma Competitiva](/blog/como-precificar-seus-produtos-de-forma-competitiva).
 
 ## Passo 1: Escolha a categoria
 
 Toque em **Publicar anúncio** no topo do site ou no botão **+** no menu inferior do telemóvel. Não precisa de ter conta para começar a preencher: o site só pede para entrar na hora de publicar, e o que já escreveu fica guardado como rascunho.
 
-O formulário tem três passos: **Categoria**, **Fotos** e **Detalhes**. No primeiro, escolha o que está a vender. Em algumas categorias o site pede também a subcategoria e a marca, por exemplo Eletrônicos, Telemóveis, Samsung. Isso ajuda o seu anúncio a aparecer nos filtros certos.
+O formulário tem três passos: **Categoria**, **Fotos** e **Detalhes**. No primeiro, escolha o que está a vender. Em algumas categorias o site pede também a subcategoria e a marca, por exemplo Eletrónicos, Telemóveis, Samsung. Isso ajuda o seu anúncio a aparecer nos filtros certos.
 
 ![Passo 1 do formulário: escolha da categoria](/images/blog/como-vender-no-ambo-market-guia-passo-a-passo/passo-categoria.webp){width="375" .mx-auto .rounded-xl .border .border-default}
 *As dez categorias do Ambo Market. Escolha a mais próxima do seu produto.*
@@ -47,7 +47,7 @@ Bons exemplos, um por categoria:
 | Carros | Toyota Corolla 2015 automático |
 | Imóveis | Apartamento T3 no Talatona |
 | Moda | Ténis Nike Air Max 42 novos |
-| Serviços | Electricista ao domicílio |
+| Serviços | Eletricista ao domicílio |
 
 Evite títulos só com emojis ou em maiúsculas: chamam a atenção, mas escondem a informação que o comprador procura. Mais dicas em [Dicas para Criar um Título Atraente](/blog/dicas-para-criar-um-titulo-atraente).
 
@@ -82,7 +82,7 @@ Publicado o anúncio, o site abre a página dele. A partir daí pode partilhar o
 Os interessados chegam até si de três formas:
 
 - **Conversar**: abre uma conversa no chat do site. Recebe as mensagens em **Mensagens**, no topo do site ou no menu inferior do telemóvel.
-- **Mostrar contacto**: revela o seu número para uma chamada directa.
+- **Mostrar contacto**: revela o seu número para uma chamada direta.
 - **WhatsApp**: abre uma conversa consigo no WhatsApp com o link do anúncio já incluído.
 
 ![Botões de contacto na página do anúncio](/images/blog/como-vender-no-ambo-market-guia-passo-a-passo/contactos.webp){width="375" .mx-auto .rounded-xl .border .border-default}
@@ -92,7 +92,7 @@ Quem responde primeiro vende primeiro. Tente responder em menos de uma hora, mes
 
 ## Passo 6: Combine a entrega com segurança
 
-O Ambo Market não intermedeia pagamentos: a venda é directa entre si e o comprador. Por isso, algumas regras simples:
+O Ambo Market não intermedeia pagamentos: a venda é direta entre si e o comprador. Por isso, algumas regras simples:
 
 - Encontre-se de dia, num local público e movimentado. Para produtos pequenos, um café ou a entrada de um centro comercial resolve.
 - Deixe o comprador testar o produto à sua frente: ligar o telemóvel, experimentar a peça, ver o carro a trabalhar.

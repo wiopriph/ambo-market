@@ -43,7 +43,7 @@ const TAGS = [
   'Segurança',
   'Carros',
   'Imóveis',
-  'Eletrônicos',
+  'Eletrónicos',
   'Negócios',
 ];
 

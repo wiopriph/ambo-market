@@ -455,7 +455,7 @@ useHead({
           </li>
 
           <li>
-            basear-se na experiência real do avaliador e não em preconceitos pessoais ou factores irrelevantes;
+            basear-se na experiência real do avaliador e não em preconceitos pessoais ou fatores irrelevantes;
           </li>
 
           <li>

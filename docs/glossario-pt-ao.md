@@ -36,6 +36,25 @@
 | motas | motos | 9 / 1 | в справочнике "Motos e Scooters", приводим к одному варианту |
 | semi-novo | seminovo | 0 / 8 | после реформы пишется слитно |
 
+Дополнение по статьям блога:
+
+| Сейчас | Станет | Комментарий |
+|---|---|---|
+| precificar, precificação | definir o preço, definição do preço | бразильское слово, в европейской норме не используется |
+| economizar | poupar | |
+| golpe | burla | |
+| demanda | procura | |
+| renda (доход) | rendimento | "renda" в европейской норме значит арендную плату |
+| seção | secção | |
+| praticidade | comodidade | |
+| liberar | libertar | |
+| locação | arrendamento | |
+| digitar | escrever, introduzir | |
+| se deparam, se tornam | deparam-se, tornam-se | местоимение после глагола |
+| factores, desactualizado | fatores, desatualizado | |
+
+Имена файлов статей не менялись, поэтому адреса статей остались прежними.
+
 ## 2. Бразильская грамматика
 
 | Сейчас | Станет | Где |

@@ -3,7 +3,7 @@ title: "Como Comprar com Segurança Produtos de Segunda Mão em Angola"
 description: "Guia prático para comprar em segurança no Ambo Market: como avaliar o vendedor e o anúncio, falar pelo chat, combinar o encontro, pagar sem risco e denunciar burlas."
 image: "/images/blog/como-comprar-com-seguranca-produtos-de-segunda-mao-em-angola.webp"
 date: "2025-08-02T12:00:00+00:00"
-dateModified: "2026-10-27T12:00:00+00:00"
+dateModified: "2026-11-21T12:00:00+00:00"
 tags: ['Segurança', 'Comprar']
 ---
 
@@ -11,16 +11,16 @@ tags: ['Segurança', 'Comprar']
 
 ![Como Comprar com Segurança Produtos](/images/blog/como-comprar-com-seguranca-produtos-de-segunda-mao-em-angola.webp)
 
-Comprar em segunda mão é uma das formas mais inteligentes de poupar: um telemóvel seminovo, um sofá ou um carro usado custam uma fracção do preço de loja. O risco existe, mas é previsível. Quase todas as burlas seguem o mesmo guião, e quase todas se evitam com os mesmos hábitos.
+Comprar em segunda mão é uma das formas mais inteligentes de poupar: um telemóvel seminovo, um sofá ou um carro usado custam uma fração do preço de loja. O risco existe, mas é previsível. Quase todas as burlas seguem o mesmo guião, e quase todas se evitam com os mesmos hábitos.
 
-Este guia junta o que precisa de saber para comprar no **Ambo Market** sem dores de cabeça. Uma coisa importante antes de começar: o Ambo Market **não intermedeia pagamentos nem entregas**. A compra é directa entre si e o vendedor. As ferramentas que o site lhe dá servem para conhecer melhor quem está do outro lado e para deixar rasto se algo correr mal.
+Este guia junta o que precisa de saber para comprar no **Ambo Market** sem dores de cabeça. Uma coisa importante antes de começar: o Ambo Market **não intermedeia pagamentos nem entregas**. A compra é direta entre si e o vendedor. As ferramentas que o site lhe dá servem para conhecer melhor quem está do outro lado e para deixar rasto se algo correr mal.
 
 ## 1. Conheça o vendedor antes de falar com ele
 
 Na página de cada anúncio há um cartão do vendedor. Toque no nome para abrir o perfil público e veja:
 
-- **Membro desde**: há quanto tempo a conta existe. Uma conta criada ontem com um preço imbatível merece mais cuidado do que uma com meses de actividade.
-- **Anúncios activos**: o que mais a pessoa vende. Dez telemóveis diferentes "pouco usados" ao mesmo tempo é um revendedor, não um particular que trocou de telefone. Não é proibido, mas muda a conversa sobre garantia e origem.
+- **Membro desde**: há quanto tempo a conta existe. Uma conta criada ontem com um preço imbatível merece mais cuidado do que uma com meses de atividade.
+- **Anúncios ativos**: o que mais a pessoa vende. Dez telemóveis diferentes "pouco usados" ao mesmo tempo é um revendedor, não um particular que trocou de telefone. Não é proibido, mas muda a conversa sobre garantia e origem.
 - **Coerência**: as fotos dos vários anúncios parecem tiradas no mesmo sítio, pela mesma pessoa? Fotos de catálogo misturadas com fotos caseiras são um sinal de alerta.
 
 > Ainda não há avaliações de compradores no Ambo Market. Enquanto não houver, o histórico do perfil e a conversa são a sua melhor referência.
@@ -48,7 +48,7 @@ Perguntas que valem a pena fazer antes de marcar encontro:
 - "Pode enviar uma foto de hoje com um papel com a data?" Quem tem o produto em mãos responde em minutos.
 - "Qual é o motivo da venda?" e "Há quanto tempo o tem?"
 - "Posso testar antes de pagar?" Um "não" aqui encerra a conversa.
-- Para electrónica: "Tem caixa, factura ou carregador original?"
+- Para eletrónica: "Tem caixa, fatura ou carregador original?"
 
 Quando quiser ligar, use **Mostrar contacto** ou o botão **WhatsApp** na página do anúncio. Mesmo aí, mantenha os acordos importantes por escrito.
 
@@ -68,19 +68,19 @@ Nada substitui ver e tocar. Por tipo de produto:
 |---------|--------------------------|
 | Telemóvel | Liga e desliga, ecrã sem riscos escondidos, câmaras, altifalante, carregamento. Peça para fazer reset de fábrica à sua frente e confirme que não fica preso a uma conta Google ou iCloud. |
 | Computador portátil | Arranque, teclado completo, bateria sem carregador durante alguns minutos, portas USB, ecrã sem pixels mortos. |
-| Electrodoméstico | Ligue à corrente e deixe trabalhar alguns minutos. Ouça ruídos estranhos. |
+| Eletrodoméstico | Ligue à corrente e deixe trabalhar alguns minutos. Ouça ruídos estranhos. |
 | Roupa e calçado | Costuras, solas, fecho de correr, cheiro a humidade. Confirme o tamanho no próprio corpo. |
 | Carro | Documentos no nome do vendedor, teste de condução, motor frio no arranque, ruídos, fugas. Em caso de dúvida, oficina. Veja o guia [Comprar e Vender Carros](/blog/comprar-e-vender-carros-um-guia-para-iniciantes). |
-| Casa para alugar | Água e luz a funcionar, torneiras, tomadas, sinais de infiltração, quem é de facto o proprietário. Veja [Como Alugar uma Casa em Angola](/blog/como-alugar-uma-casa-em-angola-5-dicas-essenciais). |
+| Casa para arrendar | Água e luz a funcionar, torneiras, tomadas, sinais de infiltração, quem é de facto o proprietário. Veja [Como Arrendar uma Casa em Angola](/blog/como-alugar-uma-casa-em-angola-5-dicas-essenciais). |
 
 ## 6. Pague só na entrega
 
 Esta é a regra que evita a maioria das burlas: **o dinheiro muda de mãos quando o produto muda de mãos**, no mesmo momento e no mesmo sítio.
 
 - Em dinheiro, por transferência confirmada no momento ou por Multicaixa Express. Confirme a transferência no seu próprio telemóvel, não num comprovativo mostrado pelo vendedor.
-- Nunca pague "sinal" ou "reserva" para um produto que ainda não viu. Este é o golpe mais comum em classificados: o vendedor pede uma pequena quantia para "guardar" o produto e desaparece.
+- Nunca pague "sinal" ou "reserva" para um produto que ainda não viu. Esta é a burla mais comum em classificados: o vendedor pede uma pequena quantia para "guardar" o produto e desaparece.
 - Nunca pague portes de envio a um vendedor de outra cidade sem conhecer a pessoa. Se o produto só existe noutra província, prefira anúncios na sua cidade.
-- Peça um recibo simples, mesmo escrito à mão, com nome, contacto, produto e valor. Para electrónica, anote o número de série ou o IMEI.
+- Peça um recibo simples, mesmo escrito à mão, com nome, contacto, produto e valor. Para eletrónica, anote o número de série ou o IMEI.
 
 ## 7. Sinais de alerta que devem parar a compra
 
@@ -112,10 +112,10 @@ Se já foi vítima de uma burla, além da denúncia no site, guarde as conversas
 ## Perguntas frequentes
 
 **O Ambo Market garante a compra?**
-Não. A venda é directa entre comprador e vendedor e o site não guarda pagamentos. Por isso as regras acima são tão importantes.
+Não. A venda é direta entre comprador e vendedor e o site não guarda pagamentos. Por isso as regras acima são tão importantes.
 
 **Posso ver avaliações de outros compradores?**
-Ainda não. Use o perfil do vendedor, os anúncios activos e a conversa no chat para formar a sua opinião.
+Ainda não. Use o perfil do vendedor, os anúncios ativos e a conversa no chat para formar a sua opinião.
 
 **Vale a pena usar o chat em vez do WhatsApp?**
 Sim, pelo menos até ter confiança. O chat fica ligado ao anúncio e guardado em Mensagens, o que facilita qualquer denúncia.
