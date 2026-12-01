@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePosts } from '~/composables/usePosts';
 import { useUser } from '~/composables/useUser';
 import { useChatUnread } from '~/composables/useChatUnread';
 import { getLoginRoute } from '~/utils/authRedirect';
@@ -6,7 +7,6 @@ import {
   CLICK_CHATS_BUTTON,
   CLICK_FAVORITES_BUTTON,
   CLICK_LOGIN_BUTTON,
-  CLICK_MY_ADS_BUTTON,
   CLICK_POST_AD_BUTTON,
   CLICK_USER_BUTTON,
 } from '~/constants/analytics-events';
@@ -15,126 +15,125 @@ import {
 const route = useRoute();
 const { pushEvent } = useAnalyticsEvent();
 const { isLoggedIn } = useUser();
+const { cityId, isPriorityCity } = usePosts();
 const { count: unreadCount, badgeText: unreadBadge } = useChatUnread();
+
+const routeName = computed(() => String(route.name ?? ''));
 
 // у страницы товара свой закреплённый блок контактов, а переписка
 // на мобилке полноэкранная - навигацию там не показываем
-const isProductPage = computed(() => String(route.name ?? '').includes('productId'));
-const isChatDetailPage = computed(() => route.name === 'my-chats-chatId');
+const isHidden = computed(() => routeName.value.includes('productId') || routeName.value === 'my-chats-chatId');
 
-const profileTab = computed(() => isLoggedIn.value ?
+const homeRoute = computed(() => (isPriorityCity.value ?
+  { name: 'cityId', params: { cityId: cityId.value } } :
+  { name: 'index' }));
+
+const isFavoritesActive = computed(() => routeName.value.startsWith('my-favorites'));
+const isChatsActive = computed(() => routeName.value.startsWith('my-chats'));
+
+const tabs = computed(() => [
   {
-    label: 'Perfil',
-    icon: 'i-lucide-user',
-    to: { name: 'my-settings' },
-    event: CLICK_USER_BUTTON,
-  } :
+    label: 'Início',
+    icon: 'i-lucide-house',
+    to: homeRoute.value,
+    isActive: routeName.value === 'index' || routeName.value === 'cityId',
+  },
   {
-    label: 'Entrar',
-    icon: 'i-lucide-log-in',
-    to: getLoginRoute(route),
-    event: CLICK_LOGIN_BUTTON,
-  });
+    label: 'Favoritos',
+    icon: 'i-lucide-heart',
+    to: { name: 'my-favorites' },
+    event: CLICK_FAVORITES_BUTTON,
+    isActive: isFavoritesActive.value,
+  },
+  {
+    label: 'Vender',
+    icon: 'i-lucide-plus',
+    to: { name: 'product-create' },
+    event: CLICK_POST_AD_BUTTON,
+    isAccent: true,
+  },
+  {
+    label: 'Mensagens',
+    icon: 'i-lucide-message-circle',
+    to: { name: 'my-chats' },
+    event: CLICK_CHATS_BUTTON,
+    isActive: isChatsActive.value,
+    badge: unreadCount.value ? unreadBadge.value : undefined,
+  },
+  isLoggedIn.value ?
+    {
+      label: 'Conta',
+      icon: 'i-lucide-user',
+      to: { name: 'my-ads' },
+      event: CLICK_USER_BUTTON,
+      // у избранного и сообщений свои вкладки, остальной /my - это аккаунт
+      isActive: routeName.value.startsWith('my') && !isFavoritesActive.value && !isChatsActive.value,
+    } :
+    {
+      label: 'Entrar',
+      icon: 'i-lucide-user',
+      to: getLoginRoute(route),
+      event: CLICK_LOGIN_BUTTON,
+      isActive: routeName.value.startsWith('auth'),
+    },
+]);
 
-const isActive = (name: string) => String(route.name ?? '').startsWith(name);
-
-// у объявлений, избранного и чатов свои вкладки: профиль подсвечивается на остальных /my
-const isProfileTabActive = computed(() =>
-  isActive('my') && !isActive('my-ads') && !isActive('my-favorites') && !isActive('my-chats'));
-
-const onProfileClick = () => {
-  pushEvent(profileTab.value.event);
-  navigateTo(profileTab.value.to);
+const onTabClick = (event?: string) => {
+  if (event) {
+    pushEvent(event);
+  }
 };
 </script>
 
 <template>
-  <template v-if="!isProductPage && !isChatDetailPage">
+  <template v-if="!isHidden">
     <!-- распорка: не даёт фиксированной навигации перекрывать футер -->
-    <div class="h-14 md:hidden" />
+    <div class="h-16 md:hidden" />
 
     <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-default/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
-      <div class="grid h-14 grid-cols-5">
+      <div class="grid h-16 grid-cols-5">
         <NuxtLink
-          :to="{ name: 'my-chats' }"
-          class="flex flex-col items-center justify-center gap-0.5"
-          :class="isActive('my-chats') ? 'text-primary' : 'text-muted'"
-          @click="pushEvent(CLICK_CHATS_BUTTON)"
+          v-for="tab in tabs"
+          :key="tab.label"
+          :to="tab.to"
+          :aria-current="tab.isActive ? 'page' : undefined"
+          class="relative flex flex-col items-center justify-end gap-1 pb-2 text-xs font-medium leading-none transition-colors"
+          :class="tab.isActive ? 'text-primary' : 'text-muted'"
+          @click="onTabClick(tab.event)"
         >
-          <span class="relative">
-            <UIcon
-              name="i-lucide-message-circle"
-              class="size-5"
-            />
-
-            <span
-              v-if="unreadCount"
-              class="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-inverted"
-              v-text="unreadBadge"
-            />
-          </span>
-
-          <span class="text-[10px] leading-none">Mensagens</span>
-        </NuxtLink>
-
-        <NuxtLink
-          :to="{ name: 'my-favorites' }"
-          class="flex flex-col items-center justify-center gap-0.5"
-          :class="isActive('my-favorites') ? 'text-primary' : 'text-muted'"
-          @click="pushEvent(CLICK_FAVORITES_BUTTON)"
-        >
-          <UIcon
-            name="i-lucide-heart"
-            class="size-5"
-          />
-
-          <span class="text-[10px] leading-none">Favoritos</span>
-        </NuxtLink>
-
-        <div class="flex items-center justify-center">
-          <NuxtLink
-            :to="{ name: 'product-create' }"
-            aria-label="Publicar anúncio"
-            class="-mt-5 flex size-12 items-center justify-center rounded-full bg-primary text-inverted shadow-lg transition active:scale-95"
-            @click="pushEvent(CLICK_POST_AD_BUTTON)"
-          >
-            <UIcon
-              name="i-lucide-plus"
-              class="size-6"
-            />
-          </NuxtLink>
-        </div>
-
-        <NuxtLink
-          :to="{ name: 'my-ads' }"
-          class="flex flex-col items-center justify-center gap-0.5"
-          :class="isActive('my-ads') ? 'text-primary' : 'text-muted'"
-          @click="pushEvent(CLICK_MY_ADS_BUTTON)"
-        >
-          <UIcon
-            name="i-lucide-list"
-            class="size-5"
-          />
-
-          <span class="text-[10px] leading-none">Anúncios</span>
-        </NuxtLink>
-
-        <button
-          type="button"
-          class="flex flex-col items-center justify-center gap-0.5"
-          :class="isProfileTabActive ? 'text-primary' : 'text-muted'"
-          @click="onProfileClick"
-        >
-          <UIcon
-            :name="profileTab.icon"
-            class="size-5"
+          <span
+            v-if="tab.isActive"
+            class="absolute -top-px h-0.5 w-8 rounded-full bg-primary"
           />
 
           <span
-            class="text-[10px] leading-none"
-            v-text="profileTab.label"
-          />
-        </button>
+            v-if="tab.isAccent"
+            class="-mt-2 flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-inverted shadow-lg shadow-primary/40 transition active:scale-95"
+          >
+            <UIcon
+              :name="tab.icon"
+              class="size-6"
+            />
+          </span>
+
+          <span
+            v-else
+            class="relative"
+          >
+            <UIcon
+              :name="tab.icon"
+              class="size-6"
+            />
+
+            <span
+              v-if="tab.badge"
+              class="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-inverted"
+              v-text="tab.badge"
+            />
+          </span>
+
+          <span v-text="tab.label" />
+        </NuxtLink>
       </div>
     </nav>
   </template>
