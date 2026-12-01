@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useUser } from '~/composables/useUser';
 import { useChatUnread } from '~/composables/useChatUnread';
+import { getLoginRoute } from '~/utils/authRedirect';
 import {
   CLICK_CHATS_BUTTON,
   CLICK_FAVORITES_BUTTON,
@@ -21,16 +22,6 @@ const { count: unreadCount, badgeText: unreadBadge } = useChatUnread();
 const isProductPage = computed(() => String(route.name ?? '').includes('productId'));
 const isChatDetailPage = computed(() => route.name === 'my-chats-chatId');
 
-// на страницах авторизации текущий URL в redirect не заворачиваем -
-// иначе каждый клик по "Entrar" вкладывает redirect в redirect
-const loginRoute = computed(() => {
-  if (String(route.name ?? '').startsWith('auth')) {
-    return { name: 'auth', query: route.query };
-  }
-
-  return { name: 'auth', query: { redirect: route.fullPath } };
-});
-
 const profileTab = computed(() => isLoggedIn.value ?
   {
     label: 'Perfil',
@@ -41,7 +32,7 @@ const profileTab = computed(() => isLoggedIn.value ?
   {
     label: 'Entrar',
     icon: 'i-lucide-log-in',
-    to: loginRoute.value,
+    to: getLoginRoute(route),
     event: CLICK_LOGIN_BUTTON,
   });
 

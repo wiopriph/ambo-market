@@ -1,19 +1,12 @@
 <script setup lang="ts">
-import { useField, useForm } from 'vee-validate';
-import { object, string } from 'yup';
-import { useUser } from '~/composables/useUser';
+import type { FormSubmitEvent } from '@nuxt/ui';
+import type { InferType } from 'yup';
+import { getLoginRoute } from '~/utils/authRedirect';
+import { forgotPasswordSchema } from '~/utils/authSchemas';
 import { buildPageMeta } from '~/utils/pageMeta';
 
 
-definePageMeta({
-  middleware: defineNuxtRouteMiddleware(() => {
-    const { isLoggedIn } = useUser();
-
-    if (isLoggedIn.value) {
-      return navigateTo('/');
-    }
-  }),
-});
+definePageMeta({ middleware: 'guest' });
 
 const title = 'Recuperar palavra-passe do Ambo Market';
 const description = 'Solicite um link para redefinir a palavra-passe da sua conta Ambo Market e volte a gerir os seus classificados.';
@@ -21,128 +14,93 @@ const description = 'Solicite um link para redefinir a palavra-passe da sua cont
 useHead({ title, meta: buildPageMeta(title, description, { isNoindex: true }) });
 
 const route = useRoute();
-const { resetPassword } = useAuth();
+const loginRoute = computed(() => getLoginRoute(route));
+const { isPending, errorMessage, sendPasswordReset } = useAuth();
 
-const {
-  errors,
-  handleSubmit,
-} = useForm({
-  initialValues: { email: '' },
-  validationSchema: object({
-    email: string()
-      .email('Formato de email incorreto')
-      .required('Este campo é obrigatório'),
-  }),
-});
+const state = reactive({ email: '' });
+const isSent = ref(false);
 
-const { value: email } = useField<string>('email');
-
-const isLoading = ref(false);
-const backendError = ref('');
-const successMessage = ref('');
-
-const resetPasswordForEmail = handleSubmit.withControlled(async () => {
-  if (isLoading.value) {
-    return;
-  }
-
-  isLoading.value = true;
-  backendError.value = '';
-  successMessage.value = '';
-
-  const { error } = await resetPassword(email.value);
-
-  isLoading.value = false;
-
-  if (error) {
-    backendError.value = error.message || 'Error';
-
-    return;
-  }
-
-  successMessage.value = 'Se este e-mail estiver registado, enviámos um link para redefinir a sua palavra-passe.';
-});
-
-const goToLogin = () => {
-  navigateTo({
-    name: 'auth',
-    query: { redirect: route.query.redirect as string },
-  });
+const submit = async ({ data }: FormSubmitEvent<InferType<typeof forgotPasswordSchema>>) => {
+  isSent.value = await sendPasswordReset(data.email);
 };
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-md space-y-3">
-    <div class="rounded-2xl border border-default bg-default px-5 py-4">
-      <h1 class="text-lg font-bold text-highlighted">
-        Recuperação de palavra-passe
-      </h1>
+  <AuthCard
+    v-if="isSent"
+    title="Verifique o seu e-mail"
+  >
+    <div class="space-y-5 text-center">
+      <UIcon
+        name="i-lucide-mail-check"
+        class="size-10 text-primary"
+      />
 
-      <p class="mt-0.5 text-sm text-muted">
-        Enviaremos para o seu e-mail um link para redefinir a palavra-passe.
+      <p class="text-sm text-muted">
+        Se existir uma conta com <span class="font-medium text-default">{{ state.email }}</span>,
+        enviámos um link para definir uma nova palavra-passe.
       </p>
-    </div>
 
-    <form
-      class="space-y-3"
-      @submit.prevent="resetPasswordForEmail"
+      <UButton
+        :to="loginRoute"
+        label="Voltar a entrar"
+        size="lg"
+        block
+      />
+    </div>
+  </AuthCard>
+
+  <AuthCard
+    v-else
+    title="Recuperar palavra-passe"
+    description="Indique o seu e-mail e enviamos um link para definir uma nova palavra-passe."
+  >
+    <UForm
+      :schema="forgotPasswordSchema"
+      :state="state"
+      class="space-y-4"
+      @submit="submit"
     >
-      <div class="rounded-2xl border border-default bg-default overflow-hidden">
-        <div class="px-5 py-4">
-          <UFormField
-            label="E-mail"
-            :error="errors.email"
-            name="email"
-            required
-          >
-            <UInput
-              v-model="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-        </div>
-      </div>
+      <UFormField
+        label="E-mail"
+        name="email"
+      >
+        <UInput
+          v-model="state.email"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="nome@exemplo.com"
+          size="lg"
+          class="w-full"
+        />
+      </UFormField>
 
       <UAlert
-        v-if="backendError"
+        v-if="errorMessage"
         color="error"
         variant="soft"
         icon="i-lucide-circle-alert"
-        :description="backendError"
-      />
-
-      <UAlert
-        v-if="successMessage"
-        color="success"
-        variant="soft"
-        icon="i-lucide-circle-check"
-        :description="successMessage"
+        :description="errorMessage"
       />
 
       <UButton
         type="submit"
-        label="Redefinir palavra-passe"
-        :loading="isLoading"
+        label="Enviar link"
+        :loading="isPending"
         size="lg"
         block
       />
-    </form>
 
-    <div class="flex justify-center">
       <UButton
-        type="button"
-        color="primary"
-        variant="link"
-        size="sm"
-        class="px-0"
-        @click="goToLogin"
-      >
-        Voltar para login
-      </UButton>
-    </div>
-  </div>
+        :to="loginRoute"
+        color="neutral"
+        variant="ghost"
+        icon="i-lucide-arrow-left"
+        label="Voltar a entrar"
+        size="lg"
+        block
+      />
+    </UForm>
+  </AuthCard>
 </template>

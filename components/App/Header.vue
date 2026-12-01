@@ -11,6 +11,7 @@ import {
 import { usePosts } from '~/composables/usePosts';
 import { useUser } from '~/composables/useUser';
 import { useChatUnread } from '~/composables/useChatUnread';
+import { getLoginRoute } from '~/utils/authRedirect';
 
 
 const route = useRoute();
@@ -34,18 +35,7 @@ const {
 const goToLogin = () => {
   pushEvent(CLICK_LOGIN_BUTTON);
 
-  // на страницах авторизации текущий URL в redirect не заворачиваем -
-  // иначе каждый клик по "Entrar" вкладывает redirect в redirect
-  if (String(route.name ?? '').startsWith('auth')) {
-    navigateTo({ name: 'auth', query: route.query });
-
-    return;
-  }
-
-  navigateTo({
-    name: 'auth',
-    query: { redirect: route.fullPath as string },
-  });
+  navigateTo(getLoginRoute(route));
 };
 
 const goToCreatePage = () => {
@@ -56,14 +46,10 @@ const goToCreatePage = () => {
 
 const { signOut } = useAuth();
 
+// сначала уходим с закрытых страниц: без сессии они ломаются
 const logout = async () => {
-  try {
-    await navigateTo({ name: 'auth' });
-
-    await signOut();
-  } catch (error) {
-    console.error(error);
-  }
+  await navigateTo('/');
+  await signOut();
 };
 
 const accountItems = computed(() => [

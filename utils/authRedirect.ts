@@ -11,6 +11,21 @@ export function getSafeRedirectPath(value: unknown): string | null {
   return value.startsWith('//') || value.startsWith('/\\') ? null : value;
 }
 
+type RouteLike = {
+  name?: unknown;
+  fullPath: string;
+  query: Record<string, unknown>;
+};
+
+// на страницах авторизации текущий URL в redirect не заворачиваем:
+// иначе каждый клик по "Entrar" вкладывает redirect в redirect
+export function getLoginRoute(route: RouteLike) {
+  const isAuthPage = String(route.name ?? '').startsWith('auth');
+  const redirect = isAuthPage ? getSafeRedirectPath(route.query.redirect) : route.fullPath;
+
+  return { name: 'auth', query: redirect ? { redirect } : {} };
+}
+
 export function serializeAuthRedirect(value: unknown, now: number): string | null {
   const path = getSafeRedirectPath(value);
 
@@ -58,13 +73,5 @@ export function takeAuthRedirect(): string | null {
     return parseAuthRedirect(raw, Date.now());
   } catch {
     return null;
-  }
-}
-
-export function forgetAuthRedirect(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    return;
   }
 }

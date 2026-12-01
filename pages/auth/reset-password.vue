@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { useField, useForm } from 'vee-validate';
-import { object, string } from 'yup';
+import type { FormSubmitEvent } from '@nuxt/ui';
+import type { InferType } from 'yup';
+import { newPasswordSchema, PASSWORD_MIN_LENGTH } from '~/utils/authSchemas';
 import { buildPageMeta } from '~/utils/pageMeta';
 
 
@@ -10,90 +11,38 @@ const description = 'Crie uma nova palavra-passe para a sua conta Ambo Market e 
 useHead({ title, meta: buildPageMeta(title, description, { isNoindex: true }) });
 
 const route = useRoute();
-const client = useSupabaseClient();
-const { updateUser } = useAuth();
+const toast = useToast();
+const { isPending, errorMessage, verifyRecoveryToken, updatePassword } = useAuth();
 
-const isCheckingToken = ref(true);
-const isTokenInvalid = ref(false);
-const heading = computed(() =>
-  isTokenInvalid.value ? 'O link é inválido ou expirou' : 'Definir uma nova palavra-passe');
+const linkStatus = ref<'checking' | 'valid' | 'invalid'>('checking');
+const state = reactive({ password: '' });
 
-const isLoading = ref(false);
-const backendError = ref('');
-const successMessage = ref('');
-
+// ссылка из письма: /auth/reset-password?token=<token_hash>&type=recovery
 onMounted(async () => {
-  const { data, error } = await client.auth.verifyOtp({
-    ['token_hash']: route.query.token,
-    type: route.query.type,
-  });
+  const isValid = await verifyRecoveryToken(String(route.query.token ?? ''));
 
-  if (error || !data.user) {
-    isTokenInvalid.value = true;
-  }
-
-  isCheckingToken.value = false;
+  linkStatus.value = isValid ? 'valid' : 'invalid';
 });
 
-const {
-  errors,
-  handleSubmit,
-} = useForm({
-  initialValues: { password: '', confirmPassword: '' },
-  validationSchema: object({
-    password: string()
-      .required('A palavra-passe não pode estar vazia')
-      .min(6, 'A palavra-passe é muito curta')
-      .max(20, 'A palavra-passe é muito longa'),
-    confirmPassword: string()
-      .required('Este campo é obrigatório')
-      .when('password', {
-        is: () => !arePasswordsEqual.value,
-        then: schema => schema
-          .test('password-match', 'As palavras-passe não coincidem', value => value === password.value),
-      }),
-  }),
-});
+const submit = async ({ data }: FormSubmitEvent<InferType<typeof newPasswordSchema>>) => {
+  const isUpdated = await updatePassword(data.password);
 
-const arePasswordsEqual = computed(() => !!password.value && (password.value === confirmPassword.value));
+  if (isUpdated) {
+    toast.add({
+      title: 'Palavra-passe atualizada',
+      color: 'success',
+      icon: 'i-lucide-circle-check',
+    });
 
-const { value: password } = useField<string>('password');
-const { value: confirmPassword } = useField<string>('confirmPassword');
-
-const submitNewPassword = handleSubmit.withControlled(async () => {
-  if (isLoading.value || isTokenInvalid.value) {
-    return;
+    await navigateTo('/', { replace: true });
   }
-
-  backendError.value = '';
-  successMessage.value = '';
-  isLoading.value = true;
-
-  const { error } = await updateUser({ password: password.value });
-
-  isLoading.value = false;
-
-  if (error) {
-    backendError.value = error.message || 'Error';
-
-    return;
-  }
-
-  successMessage.value = 'A sua palavra-passe foi atualizada. Já pode entrar com a nova palavra-passe.';
-});
-
-const goToLogin = () => {
-  navigateTo({
-    name: 'auth',
-    query: { redirect: route.query.redirect as string },
-  });
 };
 </script>
 
 <template>
   <div
-    v-if="isCheckingToken"
-    class="flex justify-center py-12"
+    v-if="linkStatus === 'checking'"
+    class="flex justify-center py-16"
   >
     <UIcon
       name="i-lucide-loader-circle"
@@ -101,125 +50,56 @@ const goToLogin = () => {
     />
   </div>
 
-  <div
-    v-else
-    class="mx-auto w-full max-w-md space-y-3"
+  <AuthCard
+    v-else-if="linkStatus === 'invalid'"
+    title="O link expirou"
+    description="Este link já foi usado ou deixou de ser válido. Peça um novo para definir a palavra-passe."
   >
-    <div class="rounded-2xl border border-default bg-default px-5 py-4">
-      <h1 class="text-lg font-bold text-highlighted">
-        {{ heading }}
-      </h1>
+    <UButton
+      :to="{ name: 'auth-forgot-password' }"
+      label="Pedir novo link"
+      size="lg"
+      block
+    />
+  </AuthCard>
 
-      <p
-        v-if="!isTokenInvalid"
-        class="mt-0.5 text-sm text-muted"
+  <AuthCard
+    v-else
+    title="Nova palavra-passe"
+    description="Escolha uma nova palavra-passe para a sua conta."
+  >
+    <UForm
+      :schema="newPasswordSchema"
+      :state="state"
+      class="space-y-4"
+      @submit="submit"
+    >
+      <UFormField
+        label="Nova palavra-passe"
+        name="password"
+        :help="`Pelo menos ${PASSWORD_MIN_LENGTH} caracteres`"
       >
-        Introduza uma nova palavra-passe para a sua conta.
-      </p>
-    </div>
+        <AuthPasswordInput
+          v-model="state.password"
+          autocomplete="new-password"
+        />
+      </UFormField>
 
-    <template v-if="isTokenInvalid">
       <UAlert
-        color="warning"
+        v-if="errorMessage"
+        color="error"
         variant="soft"
-        icon="i-lucide-triangle-alert"
-        description="Solicite um novo link de redefinição de palavra-passe e tente novamente."
+        icon="i-lucide-circle-alert"
+        :description="errorMessage"
       />
 
-      <div class="flex justify-center">
-        <UButton
-          type="button"
-          color="primary"
-          variant="link"
-          size="sm"
-          class="px-0"
-          @click="goToLogin"
-        >
-          Voltar para login
-        </UButton>
-      </div>
-    </template>
-
-    <template v-else>
-      <form
-        class="space-y-3"
-        @submit.prevent="submitNewPassword"
-      >
-        <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
-          <div class="px-5 py-4">
-            <UFormField
-              label="Nova palavra-passe"
-              :error="errors.password"
-              name="password"
-              required
-            >
-              <UInput
-                v-model="password"
-                name="password"
-                type="password"
-                autocomplete="new-password"
-                size="lg"
-                class="w-full"
-              />
-            </UFormField>
-          </div>
-
-          <div class="px-5 py-4">
-            <UFormField
-              label="Confirmar palavra-passe"
-              :error="errors.confirmPassword"
-              name="confirmPassword"
-              required
-            >
-              <UInput
-                v-model="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                autocomplete="new-password"
-                size="lg"
-                class="w-full"
-              />
-            </UFormField>
-          </div>
-        </div>
-
-        <UAlert
-          v-if="backendError"
-          color="error"
-          variant="soft"
-          icon="i-lucide-circle-alert"
-          :description="backendError"
-        />
-
-        <UAlert
-          v-if="successMessage"
-          color="success"
-          variant="soft"
-          icon="i-lucide-circle-check"
-          :description="successMessage"
-        />
-
-        <UButton
-          type="submit"
-          label="Guardar nova palavra-passe"
-          :loading="isLoading"
-          size="lg"
-          block
-        />
-      </form>
-
-      <div class="flex justify-center">
-        <UButton
-          type="button"
-          color="primary"
-          variant="link"
-          size="sm"
-          class="px-0"
-          @click="goToLogin"
-        >
-          Voltar para login
-        </UButton>
-      </div>
-    </template>
-  </div>
+      <UButton
+        type="submit"
+        label="Guardar palavra-passe"
+        :loading="isPending"
+        size="lg"
+        block
+      />
+    </UForm>
+  </AuthCard>
 </template>

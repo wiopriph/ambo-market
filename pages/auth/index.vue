@@ -1,270 +1,98 @@
 <script setup lang="ts">
-import { useField, useForm } from 'vee-validate';
-import { object, string } from 'yup';
-import IconFb from 'assets/images/auth/socials/icon-fb.svg?component';
-import IconGoogle from 'assets/images/auth/socials/icon-google.svg?component';
 import { useUser } from '~/composables/useUser';
-import { CLICK_CREATE_ACCOUNT, CLICK_EMAIL_LOGIN, CLICK_SOCIAL_LOGIN } from '~/constants/analytics-events';
-import { forgetAuthRedirect, rememberAuthRedirect } from '~/utils/authRedirect';
+import { CLICK_CREATE_ACCOUNT } from '~/constants/analytics-events';
+import { AUTH_MODES, type AuthMode } from '~/constants/auth';
+import { getSafeRedirectPath } from '~/utils/authRedirect';
 import { buildPageMeta } from '~/utils/pageMeta';
 
 
-definePageMeta({
-  middleware: defineNuxtRouteMiddleware(() => {
-    const { isLoggedIn } = useUser();
+definePageMeta({ middleware: 'guest' });
 
-    if (isLoggedIn.value) {
-      return navigateTo('/');
-    }
-  }),
-});
+const MODE_TABS = Object.entries(AUTH_MODES).map(([value, { label }]) => ({ value, label }));
 
-const { isLoggedIn } = useUser();
+const DESCRIPTION = 'Aceda à sua conta Ambo Market ou crie uma nova para publicar classificados grátis e falar com compradores em Angola.';
 
 const route = useRoute();
-
-watch(
-  isLoggedIn,
-  (state) => {
-    if (state) {
-      const redirectTo = (route.query.redirect as string) || '/';
-
-      forgetAuthRedirect();
-      navigateTo(redirectTo, { replace: true });
-    }
-  },
-  { immediate: true },
-);
-
-const isPublishRedirect = computed(() => route.query.redirect === '/product/create');
-
-const title = 'Entrar no Ambo Market';
-const description = 'Aceda à sua conta Ambo Market para gerir anúncios, mensagens e favoritos.';
-
-useHead({ title, meta: buildPageMeta(title, description, { isNoindex: true }) });
-
-const {
-  errors,
-  handleSubmit,
-} = useForm({
-  initialValues: { email: '', password: '' },
-  validationSchema: object({
-    email: string()
-      .email('Formato de email incorreto')
-      .required('Este campo é obrigatório'),
-    password: string()
-      .required('Este campo é obrigatório'),
-  }),
-});
-
-const { value: email } = useField<string>('email');
-const { value: password } = useField<string>('password');
-
 const { pushEvent } = useAnalyticsEvent();
-const { signInWithProvider, signIn } = useAuth();
+const { isLoggedIn } = useUser();
 
-const isLoading = ref(false);
-const backendError = ref('');
+const redirectPath = computed(() => getSafeRedirectPath(route.query.redirect));
 
-const clearError = () => {
-  backendError.value = '';
-};
-
-const authByEmail = handleSubmit.withControlled(async () => {
-  if (isLoading.value) {
-    return;
-  }
-
-  clearError();
-  pushEvent(CLICK_EMAIL_LOGIN);
-
-  isLoading.value = true;
-
-  try {
-    const { error } = await signIn(email.value, password.value);
-
-    if (error) {
-      backendError.value = error.message || 'Login error';
-      isLoading.value = false;
-    }
-  } catch {
-    isLoading.value = false;
+watch(isLoggedIn, (isNowLoggedIn) => {
+  if (isNowLoggedIn) {
+    navigateTo(redirectPath.value ?? '/', { replace: true });
   }
 });
 
-const authByFb = async () => {
-  clearError();
+const mode = computed<AuthMode>(() => (route.query.mode === 'register' ? 'register' : 'login'));
+const heading = computed(() => AUTH_MODES[mode.value].label);
+const pageTitle = computed(() => AUTH_MODES[mode.value].pageTitle);
 
-  try {
-    pushEvent(CLICK_SOCIAL_LOGIN, { platform: 'facebook' });
-    rememberAuthRedirect(route.query.redirect);
-    await signInWithProvider('facebook');
-  } catch (error: any) {
-    backendError.value = error?.message;
+const subheading = computed(() => (redirectPath.value === '/product/create' ?
+  'O seu anúncio está guardado. Entre ou crie uma conta para o publicar.' :
+  'Aceda aos seus anúncios, mensagens e favoritos.'));
+
+// login - режим по умолчанию, в адресе его не держим
+const selectMode = (nextMode: string | number) => {
+  const isLogin = nextMode === 'login';
+
+  if (!isLogin) {
+    pushEvent(CLICK_CREATE_ACCOUNT);
   }
+
+  navigateTo({ query: { ...route.query, mode: isLogin ? undefined : nextMode } }, { replace: true });
 };
 
-const authByGoogle = async () => {
-  clearError();
-
-  try {
-    pushEvent(CLICK_SOCIAL_LOGIN, { platform: 'google' });
-    rememberAuthRedirect(route.query.redirect);
-    await signInWithProvider('google');
-  } catch (error: any) {
-    backendError.value = error?.message;
-  }
-};
-
-const goToForgotPassword = () => {
-  navigateTo({
-    name: 'auth-forgot-password',
-    query: { redirect: route.query.redirect as string },
-  });
-};
-
-const createAccount = () => {
-  clearError();
-  pushEvent(CLICK_CREATE_ACCOUNT);
-
-  navigateTo({
-    name: 'auth-register',
-    query: { redirect: route.query.redirect as string },
-  });
-};
+useHead({
+  title: pageTitle,
+  meta: computed(() => buildPageMeta(pageTitle.value, DESCRIPTION, { isNoindex: true })),
+});
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-md space-y-3">
-    <div class="rounded-2xl border border-default bg-default px-5 py-4">
-      <h1 class="text-lg font-bold text-highlighted">
-        Entrar
-      </h1>
+  <AuthCard
+    :title="heading"
+    :description="subheading"
+  >
+    <UTabs
+      :modelValue="mode"
+      :items="MODE_TABS"
+      :content="false"
+      color="neutral"
+      class="mb-5 w-full"
+      :ui="{ indicator: 'bg-default shadow-sm', trigger: 'data-[state=active]:text-highlighted!' }"
+      @update:model-value="selectMode"
+    />
 
-      <p
-        v-if="isPublishRedirect"
-        class="mt-0.5 text-sm text-muted"
+    <AuthEmailForm
+      :mode="mode"
+      :redirectPath="redirectPath"
+    />
+
+    <USeparator
+      label="ou"
+      class="my-5"
+    />
+
+    <AuthSocialButtons :redirectPath="redirectPath" />
+
+    <template #footer>
+      Ao continuar, concorda com os
+      <ULink
+        :to="{ name: 'terms' }"
+        target="_blank"
+        class="font-medium text-primary"
       >
-        O seu anúncio está guardado. Entre para o publicar.
-      </p>
-
-      <p
-        v-else
-        class="mt-0.5 text-sm text-muted"
+        Termos de Serviço
+      </ULink>
+      e a
+      <ULink
+        :to="{ name: 'privacy' }"
+        target="_blank"
+        class="font-medium text-primary"
       >
-        Entre para continuar e gerir os seus anúncios.
-      </p>
-    </div>
-
-    <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
-      <button
-        type="button"
-        class="flex w-full items-center gap-3 px-5 py-3.5 text-sm font-medium text-highlighted transition hover:bg-elevated"
-        @click="authByGoogle"
-      >
-        <IconGoogle class="size-5 shrink-0" />
-        Google
-      </button>
-
-      <button
-        type="button"
-        class="flex w-full items-center gap-3 px-5 py-3.5 text-sm font-medium text-highlighted transition hover:bg-elevated"
-        @click="authByFb"
-      >
-        <IconFb class="size-5 shrink-0" />
-        Facebook
-      </button>
-    </div>
-
-    <USeparator label="Ou continuar com" />
-
-    <form
-      class="space-y-3"
-      @submit.prevent="authByEmail"
-    >
-      <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
-        <div class="px-5 py-4">
-          <UFormField
-            label="E-mail"
-            :error="errors.email"
-            name="email"
-            required
-          >
-            <UInput
-              v-model="email"
-              name="email"
-              type="email"
-              autocomplete="email"
-              size="lg"
-              class="w-full"
-            />
-          </UFormField>
-        </div>
-
-        <div class="px-5 py-4">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-sm font-medium text-highlighted">Palavra-passe</span>
-
-            <UButton
-              type="button"
-              color="primary"
-              variant="link"
-              size="xs"
-              class="px-0 h-auto"
-              @click="goToForgotPassword"
-            >
-              Esqueceu-se da palavra-passe?
-            </UButton>
-          </div>
-
-          <UInput
-            v-model="password"
-            name="password"
-            type="password"
-            aria-label="Palavra-passe"
-            autocomplete="current-password"
-            size="lg"
-            class="w-full"
-          />
-
-          <p
-            v-if="errors.password"
-            class="mt-1 text-sm text-error"
-            v-text="errors.password"
-          />
-        </div>
-      </div>
-
-      <UAlert
-        v-if="backendError"
-        color="error"
-        variant="soft"
-        icon="i-lucide-circle-alert"
-        :description="backendError"
-      />
-
-      <UButton
-        type="submit"
-        label="Entrar"
-        :loading="isLoading"
-        size="lg"
-        block
-      />
-    </form>
-
-    <div class="flex items-center justify-center gap-2 text-sm">
-      <span class="text-muted">Ainda não tem uma conta?</span>
-
-      <UButton
-        type="button"
-        color="primary"
-        variant="link"
-        size="sm"
-        class="px-0"
-        @click="createAccount"
-      >
-        Crie uma agora
-      </UButton>
-    </div>
-  </div>
+        Política de Privacidade
+      </ULink>
+    </template>
+  </AuthCard>
 </template>
