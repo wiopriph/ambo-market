@@ -6,27 +6,25 @@ defineProps<{
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-sm sm:py-6">
-    <div class="sm:rounded-2xl sm:border sm:border-default sm:bg-default sm:p-8">
-      <header class="mb-6 text-center">
-        <h1
-          class="text-2xl font-bold tracking-tight text-highlighted"
-          v-text="title"
-        />
+  <div class="mx-auto w-full max-w-sm sm:py-8">
+    <header class="mb-6">
+      <h1
+        class="text-xl font-semibold text-highlighted sm:text-2xl"
+        v-text="title"
+      />
 
-        <p
-          v-if="description"
-          class="mt-1.5 text-sm text-muted"
-          v-text="description"
-        />
-      </header>
+      <p
+        v-if="description"
+        class="mt-1 text-sm text-muted"
+        v-text="description"
+      />
+    </header>
 
-      <slot />
-    </div>
+    <slot />
 
     <div
       v-if="$slots.footer"
-      class="mt-5 text-center text-xs leading-relaxed text-muted"
+      class="mt-6 text-xs leading-relaxed text-muted"
     >
       <slot name="footer" />
     </div>

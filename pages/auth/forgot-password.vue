@@ -30,10 +30,10 @@ const submit = async ({ data }: FormSubmitEvent<InferType<typeof forgotPasswordS
     v-if="isSent"
     title="Verifique o seu e-mail"
   >
-    <div class="space-y-5 text-center">
+    <div class="space-y-5">
       <UIcon
         name="i-lucide-mail-check"
-        class="size-10 text-primary"
+        class="size-8 text-muted"
       />
 
       <p class="text-sm text-muted">
