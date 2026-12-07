@@ -38,6 +38,9 @@ const aboutLinks = [
   { label: 'Publicar anúncio', to: { name: 'product-create' } },
   { label: 'Sobre', to: { name: 'about' } },
   { label: 'Blog', to: { name: 'blog' } },
+];
+
+const legalLinks = [
   { label: 'Termos de Uso', to: { name: 'terms' } },
   { label: 'Política de Privacidade', to: { name: 'privacy' } },
 ];
@@ -51,7 +54,7 @@ const socialLinks = [
 
 <template>
   <footer class="mt-auto border-t border-default bg-default">
-    <div class="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6">
+    <div class="mx-auto w-full max-w-[1280px] px-4 py-10 sm:px-6">
       <div class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
         <div class="col-span-2 sm:col-span-3 lg:col-span-2">
           <ULink
@@ -69,10 +72,10 @@ const socialLinks = [
           </ULink>
 
           <p class="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-            Marketplace de classificados grátis em Angola. Compre e venda sem comissões.
+            Classificados grátis em Angola. Compre e venda sem comissões.
           </p>
 
-          <div class="mt-4 flex gap-1">
+          <div class="-ml-1.5 mt-3 flex gap-1">
             <UButton
               v-for="social in socialLinks"
               :key="social.name"
@@ -88,8 +91,11 @@ const socialLinks = [
           </div>
         </div>
 
-        <nav class="flex flex-col gap-2.5">
-          <p class="text-sm font-semibold text-highlighted">
+        <nav
+          aria-label="Ambo Market"
+          class="flex flex-col gap-2.5"
+        >
+          <p class="text-sm font-medium text-highlighted">
             Ambo Market
           </p>
 
@@ -97,22 +103,25 @@ const socialLinks = [
             v-for="link in aboutLinks"
             :key="link.label"
             :to="link.to"
-            class="text-sm text-muted transition hover:text-primary"
+            class="text-sm text-muted transition-colors hover:text-highlighted"
           >
             {{ link.label }}
           </ULink>
 
           <button
             type="button"
-            class="text-left text-sm text-muted transition hover:text-primary"
+            class="text-left text-sm text-muted transition-colors hover:text-highlighted"
             @click="openFeedback('idea')"
           >
             Deixe a sua opinião
           </button>
         </nav>
 
-        <nav class="flex flex-col gap-2.5">
-          <p class="text-sm font-semibold text-highlighted">
+        <nav
+          aria-label="Categorias"
+          class="flex flex-col gap-2.5"
+        >
+          <p class="text-sm font-medium text-highlighted">
             Categorias
           </p>
 
@@ -120,40 +129,58 @@ const socialLinks = [
             v-for="link in categoryLinks"
             :key="link.label"
             :to="link.to"
-            class="text-sm text-muted transition hover:text-primary"
+            class="text-sm text-muted transition-colors hover:text-highlighted"
           >
             {{ link.label }}
           </ULink>
         </nav>
 
-        <nav class="flex flex-col gap-2.5">
-          <p class="text-sm font-semibold text-highlighted">
+        <!-- на мобилке города идут в две колонки, чтобы не тянуть подвал одиноким столбцом -->
+        <nav
+          aria-label="Cidades"
+          class="col-span-2 sm:col-span-1"
+        >
+          <p class="text-sm font-medium text-highlighted">
             Cidades
           </p>
 
-          <ULink
-            v-for="link in cityLinks"
-            :key="link.label"
-            :to="link.to"
-            class="text-sm text-muted transition hover:text-primary"
-          >
-            {{ link.label }}
-          </ULink>
+          <div class="mt-2.5 grid grid-cols-2 gap-x-6 gap-y-2.5 sm:grid-cols-1">
+            <ULink
+              v-for="link in cityLinks"
+              :key="link.label"
+              :to="link.to"
+              class="text-sm text-muted transition-colors hover:text-highlighted"
+            >
+              {{ link.label }}
+            </ULink>
+          </div>
         </nav>
       </div>
 
-      <div class="mt-8 border-t border-default pt-6">
-        <p class="text-xs leading-relaxed text-muted">
+      <div class="mt-10 border-t border-default pt-6">
+        <p class="max-w-3xl text-xs leading-relaxed text-dimmed">
           Ambo Market — classificados grátis em Angola. Compra e venda online em Luanda, Benguela, Huambo, Lobito,
           Cabinda e toda Angola. Carros, imóveis, telemóveis, eletrónica e serviços.
         </p>
 
-        <div class="mt-3 flex items-center justify-between gap-4">
-          <p class="text-xs text-muted">
-            © {{ year }} Ambo.Market
-          </p>
+        <div class="mt-4 flex items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
+            <span>© {{ year }} Ambo.Market</span>
 
-          <UColorModeButton size="sm" />
+            <ULink
+              v-for="link in legalLinks"
+              :key="link.label"
+              :to="link.to"
+              class="transition-colors hover:text-highlighted"
+            >
+              {{ link.label }}
+            </ULink>
+          </div>
+
+          <UColorModeButton
+            size="sm"
+            class="shrink-0"
+          />
         </div>
       </div>
     </div>
