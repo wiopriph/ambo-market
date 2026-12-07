@@ -11,6 +11,7 @@ interface ListProps {
   isLoading?: boolean;
   emptyTitle?: string;
   emptyText?: string;
+  emptyIcon?: string;
   /** ссылка "не нашли, что искали" уместна только в поиске по каталогу */
   hasFeedbackLink?: boolean;
 }
@@ -21,6 +22,7 @@ const props = withDefaults(defineProps<ListProps>(), {
   isLoading: false,
   emptyTitle: '',
   emptyText: '',
+  emptyIcon: 'i-lucide-package-search',
   hasFeedbackLink: true,
 });
 
@@ -70,7 +72,7 @@ const emptyDescription = computed(() => props.emptyText || 'Não encontrámos o 
     class="flex flex-col items-center gap-3 pb-10"
   >
     <UEmpty
-      icon="i-lucide-package-search"
+      :icon="emptyIcon"
       :title="emptyTitle"
       :description="emptyDescription"
       class="pb-0 sm:pb-0"
