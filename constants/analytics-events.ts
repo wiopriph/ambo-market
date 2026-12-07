@@ -33,7 +33,6 @@ export const CLICK_SELLER_POST = 'click_seller_post'; // product_id, source_prod
 export const CLICK_SELLER_ALL_POSTS = 'click_seller_all_posts'; // seller_id, source_product_id
 
 // Публикация объявления
-export const VIEW_POST_FORM_STEP = 'view_post_form_step'; // step
 export const CLICK_PUBLISH_POST = 'click_publish_post';
 export const PUBLISH_POST_BLOCKED = 'publish_post_blocked'; // reason: login | phone
 export const PUBLISH_POST_SUCCESS = 'publish_post_success'; // category_id, photos_count

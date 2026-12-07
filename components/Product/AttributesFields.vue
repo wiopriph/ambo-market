@@ -17,19 +17,8 @@ const setValue = (key: string, value: unknown) => {
 </script>
 
 <template>
-  <div
-    v-if="fields.length"
-    class="border-t border-default pt-5"
-  >
-    <p class="text-base font-semibold text-highlighted">
-      Mais detalhes
-    </p>
-
-    <p class="mt-0.5 text-sm text-muted">
-      Opcional — quanto mais detalhes, mais rápido vende.
-    </p>
-
-    <div class="mt-4 grid gap-5 sm:grid-cols-2">
+  <div v-if="fields.length">
+    <div class="grid gap-5 sm:grid-cols-2">
       <div
         v-for="field in fields"
         :key="field.key"

@@ -20,9 +20,11 @@ const { count: unreadCount, badgeText: unreadBadge } = useChatUnread();
 
 const routeName = computed(() => String(route.name ?? ''));
 
-// у страницы товара свой закреплённый блок контактов, а переписка
+// у страницы товара и формы подачи своя закреплённая панель, а переписка
 // на мобилке полноэкранная - навигацию там не показываем
-const isHidden = computed(() => routeName.value.includes('productId') || routeName.value === 'my-chats-chatId');
+const HIDDEN_ROUTES = ['my-chats-chatId', 'product-create'];
+
+const isHidden = computed(() => routeName.value.includes('productId') || HIDDEN_ROUTES.includes(routeName.value));
 
 const homeRoute = computed(() => (isPriorityCity.value ?
   { name: 'cityId', params: { cityId: cityId.value } } :

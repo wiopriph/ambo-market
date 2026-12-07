@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { TITLE_MAX_LENGTH } from '~/constants/postForm';
 import type { ImageInput } from '~/types/post';
 import { MAX_POST_PHOTOS } from '~/utils/postDraft';
 
@@ -11,8 +10,6 @@ const props = defineProps<{
   compressProgress: string;
   compressError: string;
   photoLimitNotice: string;
-  titleError?: string;
-  titlePlaceholder: string;
 }>();
 
 const emit = defineEmits<{
@@ -20,8 +17,6 @@ const emit = defineEmits<{
   makeCover: [index: number];
   deletePhoto: [index: number];
 }>();
-
-const title = defineModel<string>('title', { required: true });
 
 const fileInput = ref<HTMLInputElement | null>(null);
 
@@ -49,11 +44,10 @@ const photos = computed(() => props.images.map((image, index) => ({
 
 const photosCounter = computed(() => `${props.images.length}/${MAX_POST_PHOTOS}`);
 const canAddMore = computed(() => props.images.length < MAX_POST_PHOTOS);
-const titleCounter = computed(() => `${title.value.length}/${TITLE_MAX_LENGTH}`);
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-3">
     <div>
       <div class="flex items-baseline justify-between gap-3">
         <p class="text-base font-semibold text-highlighted">
@@ -67,7 +61,7 @@ const titleCounter = computed(() => `${title.value.length}/${TITLE_MAX_LENGTH}`)
       </div>
 
       <p class="mt-0.5 text-sm text-muted">
-        A primeira foto é a capa. Toque noutra foto para a tornar capa.
+        A primeira foto é a capa. Toque noutra para a trocar.
       </p>
 
       <p
@@ -180,31 +174,5 @@ const titleCounter = computed(() => `${title.value.length}/${TITLE_MAX_LENGTH}`)
         Até {{ MAX_POST_PHOTOS }} fotos claras em JPG ou PNG
       </span>
     </button>
-  </div>
-
-  <div>
-    <UFormField
-      label="Título do anúncio"
-      :error="titleError"
-      name="productName"
-      required
-    >
-      <UInput
-        v-model="title"
-        name="productName"
-        type="text"
-        :placeholder="titlePlaceholder"
-        :maxlength="TITLE_MAX_LENGTH"
-        size="lg"
-        class="w-full"
-      />
-
-      <template #hint>
-        <span
-          class="text-xs text-muted"
-          v-text="titleCounter"
-        />
-      </template>
-    </UFormField>
   </div>
 </template>

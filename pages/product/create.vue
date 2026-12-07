@@ -11,17 +11,16 @@ import {
   PUBLISH_POST_BLOCKED,
   PUBLISH_POST_ERROR,
   PUBLISH_POST_SUCCESS,
-  VIEW_POST_FORM_STEP,
 } from '~/constants/analytics-events';
-import { CATEGORIES } from '~/constants/categories';
-import { getCityById } from '~/constants/cities';
+import { CITIES, getCityById } from '~/constants/cities';
 import {
   createPostFormSchema,
-  FIELD_STEP,
+  FIELD_ANCHOR,
+  FIELD_ORDER,
   getEmptyPostForm,
   getTitlePlaceholder,
-  STEP_FIELDS,
-  WIZARD_STEPS,
+  TITLE_MAX_LENGTH,
+  type PostFormValues,
   type PublishedPost,
 } from '~/constants/postForm';
 import { getProductAttributeFields } from '~/constants/productAttributes';
@@ -33,7 +32,7 @@ import { getPublishError, PHONE_REQUIRED_TEXT, type PublishError } from '~/utils
 import { buildPageMeta } from '~/utils/pageMeta';
 
 
-// страница доступна без логина: авторизация запрашивается на шаге "Публикации",
+// страница доступна без логина: авторизация запрашивается при публикации,
 // заполненная форма переживает переход на /auth и обратно через черновик
 const { currentUser, isLoggedIn, fetchProfile } = useUser();
 const api = useApi();
@@ -56,9 +55,9 @@ const {
   validationSchema: createPostFormSchema(),
 });
 
-const { value: category, resetField: resetCategory } = useField<string>('category');
-const { value: subcategory, resetField: resetSubcategory } = useField<string>('subcategory');
-const { value: brand, resetField: resetBrand } = useField<string>('brand');
+const { value: category } = useField<string>('category');
+const { value: subcategory } = useField<string>('subcategory');
+const { value: brand } = useField<string>('brand');
 const { value: productName } = useField<string>('productName');
 const { value: price } = useField<string>('price');
 const { value: description } = useField<string>('description');
@@ -66,16 +65,16 @@ const { value: images } = useField<ImageInput[]>('images');
 const { value: cityId } = useField<string>('cityId');
 const { value: attributes } = useField<Record<string, unknown>>('attributes');
 
-const currentCategory = computed(() => CATEGORIES.find(item => item.id === category.value));
-const currentSubcategory = computed(() =>
-  currentCategory.value?.subcategories?.find(item => item.id === subcategory.value) ?? null);
-
 const attributeFields = computed(() => getProductAttributeFields(category.value, subcategory.value));
 const titlePlaceholder = computed(() => getTitlePlaceholder(category.value));
 
 // город почти всегда совпадает с выбранным на сайте; если там "вся страна",
 // подставляем Луанду: оттуда большинство объявлений
 const DEFAULT_CITY_ID = 'luanda';
+
+const citiesItems = CITIES
+  .filter(city => city.id !== 'all')
+  .map(city => ({ value: city.id, label: city.name }));
 
 const { location } = usePosts();
 
@@ -89,45 +88,24 @@ const prefillCity = () => {
   cityId.value = siteCityId && siteCityId !== 'all' ? siteCityId : DEFAULT_CITY_ID;
 };
 
-const step = ref(1);
-const isLastStep = computed(() => step.value === WIZARD_STEPS.length);
+// категория, подкатегория и бренд приходят из шторки одним выбором
+const applyCategory = (selection: { categoryId: string; subcategoryId: string; brandId: string }) => {
+  const isSameGroup = selection.categoryId === category.value && selection.subcategoryId === subcategory.value;
 
-const goBack = () => {
-  if (step.value > 1) {
-    step.value -= 1;
+  setFieldValue('category', selection.categoryId);
+  setFieldValue('subcategory', selection.subcategoryId);
+  setFieldValue('brand', selection.brandId);
+
+  // набор характеристик зависит от подкатегории
+  if (!isSameGroup) {
+    setFieldValue('attributes', {}, false);
   }
 };
 
-const goNext = async () => {
-  const results = await Promise.all(
-    (STEP_FIELDS[step.value] ?? []).map(field => validateField(field)),
-  );
+const isDetailsOpen = ref(false);
 
-  if (results.every(result => result.valid)) {
-    step.value += 1;
-  }
-};
-
-// после последнего выбора на шаге 1 идём дальше сами, без кнопки "Continuar"
-const selectCategory = (categoryId: string) => {
-  category.value = categoryId;
-
-  if (!currentCategory.value?.subcategories?.length) {
-    goNext();
-  }
-};
-
-const selectSubcategory = (subcategoryId: string) => {
-  subcategory.value = subcategoryId;
-
-  if (!currentSubcategory.value?.brands?.length) {
-    goNext();
-  }
-};
-
-const selectBrand = (brandId: string) => {
-  brand.value = brandId;
-  goNext();
+const toggleDetails = () => {
+  isDetailsOpen.value = !isDetailsOpen.value;
 };
 
 const { pushEvent } = useAnalyticsEvent();
@@ -141,12 +119,6 @@ const showClearConfirm = () => {
 const hideClearConfirm = () => {
   isClearConfirmVisible.value = false;
 };
-
-watch(step, (currentStep) => {
-  isClearConfirmVisible.value = false;
-  window.scrollTo({ top: 0 });
-  pushEvent(VIEW_POST_FORM_STEP, { step: currentStep });
-});
 
 // Текстовые поля лежат в localStorage. Фото (base64) туда не влезают:
 // они в IndexedDB, а useState отдаёт их сразу при SPA-возврате с /auth.
@@ -169,11 +141,10 @@ const saveDraft = () => {
     description: description.value,
     cityId: cityId.value,
     attributes: attributes.value,
-    step: step.value,
   };
 
   // город подставляется сам, поэтому один он черновиком не считается
-  const { step: _step, id: _id, cityId: _cityId, ...fields } = draft;
+  const { id: _id, cityId: _cityId, ...fields } = draft;
 
   if (Object.values(fields).some(value => value && Object.keys(value).length !== 0)) {
     localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
@@ -210,10 +181,6 @@ const restoreDraftImages = async () => {
   isDraftImagesLoaded = true;
 };
 
-// watch(category/subcategory) сбрасывают зависимые поля - при программном
-// восстановлении черновика этот сброс затирал восстановленные значения
-let isRestoringDraft = false;
-
 onMounted(() => {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
@@ -222,9 +189,8 @@ onMounted(() => {
     draftId.value = parsePostId(draft?.id) ?? createUuid();
 
     if (draft || draftImages.value.length) {
-      const { step: draftStep, id: _savedId, ...draftFields } = draft ?? {};
-
-      isRestoringDraft = true;
+      // step остался в черновиках времён пошаговой формы
+      const { step: _legacyStep, id: _savedId, ...draftFields } = draft ?? {};
 
       resetForm({
         values: {
@@ -234,15 +200,8 @@ onMounted(() => {
         },
       });
 
-      const restored = Number(draftStep);
-
-      if (restored >= 1 && restored <= WIZARD_STEPS.length) {
-        step.value = restored;
-      }
-
-      nextTick(() => {
-        isRestoringDraft = false;
-      });
+      // заполненные характеристики не должны прятаться в свёрнутом блоке
+      isDetailsOpen.value = Object.keys(draftFields.attributes ?? {}).length > 0;
     }
   } catch {
     localStorage.removeItem(DRAFT_KEY);
@@ -251,15 +210,10 @@ onMounted(() => {
 
   prefillCity();
   restoreDraftImages();
-
-  // восстановленный с другого шага черновик отправит событие через watch(step)
-  if (step.value === 1) {
-    pushEvent(VIEW_POST_FORM_STEP, { step: 1 });
-  }
 });
 
 watch(
-  [category, subcategory, brand, productName, price, description, cityId, attributes, images, step],
+  [category, subcategory, brand, productName, price, description, cityId, attributes, images],
   () => saveDraftDebounced(),
   { deep: true },
 );
@@ -292,7 +246,7 @@ const clearFields = () => {
   clearDraft();
   draftId.value = createUuid();
   isClearConfirmVisible.value = false;
-  step.value = 1;
+  isDetailsOpen.value = false;
 
   resetForm({ values: getEmptyPostForm() });
 
@@ -320,8 +274,7 @@ useEventListener('beforeunload', (event) => {
   }
 });
 
-// Enter в поле ввода отправлял всю форму: с шага 2 перекидывал на ошибки
-// шага 3, на шаге 3 публиковал. Теперь он только убирает клавиатуру.
+// Enter в поле ввода публиковал бы недозаполненную форму: он только убирает клавиатуру
 const blurOnEnter = (event: KeyboardEvent) => {
   if (event.target instanceof HTMLInputElement) {
     event.preventDefault();
@@ -379,13 +332,13 @@ const publishErrorActions = computed(() => {
   return [];
 });
 
-// при невалидном сабмите ошибка может быть на скрытом шаге -
-// возвращаем пользователя к самому раннему шагу с проблемой
+// после неудачной отправки показываем самое верхнее поле с ошибкой
 const onInvalidSubmit = ({ errors: submitErrors }: { errors: Partial<Record<string, string>> }) => {
-  const steps = Object.keys(submitErrors).flatMap(field => FIELD_STEP[field] ?? []);
+  const failedFields = Object.keys(submitErrors).map(field => FIELD_ANCHOR[field as keyof PostFormValues] ?? field);
+  const firstField = FIELD_ORDER.find(field => failedFields.includes(field));
 
-  if (steps.length) {
-    step.value = Math.min(...steps);
+  if (firstField) {
+    document.querySelector(`[data-field="${firstField}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 };
 
@@ -480,129 +433,200 @@ const createPost = handleSubmit.withControlled(async () => {
   }
 }, onInvalidSubmit);
 
-const clearCategory = () => resetCategory({ value: '' });
-const clearSubcategory = () => resetSubcategory({ value: '' });
-
 const phoneNotice = computed(() => (isPhoneNoticeVisible.value ? PHONE_REQUIRED_TEXT : ''));
-const stepCategoryErrors = computed(() => ({
-  category: errors.value.category,
-  subcategory: errors.value.subcategory,
-  brand: errors.value.brand,
-}));
-const stepDetailsErrors = computed(() => ({
-  price: errors.value.price,
-  cityId: errors.value.cityId,
-  description: errors.value.description,
-}));
-const isLoginHintVisible = computed(() => isLastStep.value && !isLoggedIn.value);
-const isPublishErrorVisible = computed(() => isLastStep.value && !!publishError.value);
-const isPhoneBlockVisible = computed(() => step.value === 3 && isPhoneRequired.value);
-const hasPrevStep = computed(() => step.value > 1);
-
-// Сброс через resetField самого поля, а не setFieldValue: после "Continuar" поле
-// помечено как проверенное, и ошибка "обязательное поле" появлялась бы сразу,
-// как только показан список. Отметку о проверке снимает только этот сброс.
-watch(category, () => {
-  if (isRestoringDraft) {
-    return;
-  }
-
-  resetSubcategory({ value: '' });
-  resetBrand({ value: '' });
-  setFieldValue('attributes', {}, false);
-});
-
-watch(subcategory, () => {
-  if (isRestoringDraft) {
-    return;
-  }
-
-  resetBrand({ value: '' });
-  setFieldValue('attributes', {}, false);
-});
+const categoryError = computed(() => errors.value.category || errors.value.subcategory || errors.value.brand);
+const titleCounter = computed(() => `${productName.value.length}/${TITLE_MAX_LENGTH}`);
+// подсказка под ценой: введённое число в читаемом виде, "1 500 000 kz"
+const priceHint = computed(() => (Number(price.value) > 0 ? formatCurrency(price.value) : ''));
+const hasAttributeFields = computed(() => attributeFields.value.length > 0);
+const detailsIcon = computed(() => (isDetailsOpen.value ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'));
+const isLoginHintVisible = computed(() => !isLoggedIn.value);
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-6">
+  <div class="mx-auto w-full max-w-2xl pb-20 lg:pb-0">
     <PostFormPublishedCard
       v-if="publishedPost"
       :post="publishedPost"
       @new-post="startNewPost"
     />
 
-    <div v-if="!publishedPost">
-      <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
-        Publicar anúncio
-      </h1>
-
-      <p class="mt-1 text-sm text-muted">
-        Leva menos de um minuto — só o essencial.
-      </p>
-    </div>
-
     <form
-      v-if="!publishedPost"
+      v-else
       class="space-y-6"
       @submit.prevent="createPost"
       @keydown.enter="blurOnEnter"
     >
-      <PostFormStepper
-        :steps="WIZARD_STEPS"
-        :current="step"
-      />
+      <div>
+        <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
+          Publicar anúncio
+        </h1>
 
-      <PostFormStepCategory
-        v-if="step === 1"
-        :categoryId="category"
-        :subcategoryId="subcategory"
-        :brandId="brand"
-        :errors="stepCategoryErrors"
-        @select-category="selectCategory"
-        @select-subcategory="selectSubcategory"
-        @select-brand="selectBrand"
-        @reset-category="clearCategory"
-        @reset-subcategory="clearSubcategory"
-      />
-
-      <PostFormStepDetails
-        v-if="step === 3"
-        v-model:price="price"
-        v-model:cityId="cityId"
-        v-model:description="description"
-        :errors="stepDetailsErrors"
-      />
-
-      <ProductAttributesFields
-        v-if="step === 3"
-        v-model="attributes"
-        :fields="attributeFields"
-      />
-
-      <div
-        v-if="isPhoneBlockVisible"
-        ref="phoneBlock"
-      >
-        <LazyUserPhone :notice="phoneNotice" />
+        <p class="mt-1 text-sm text-muted">
+          Grátis e em menos de um minuto.
+        </p>
       </div>
 
-      <PostFormStepPhotos
-        v-if="step === 2"
-        v-model:title="productName"
+      <PostFormPhotos
+        data-field="images"
         :images="images"
         :imagesError="errors.images"
         :isCompressing="isCompressing"
         :compressProgress="compressProgress"
         :compressError="compressError"
         :photoLimitNotice="photoLimitNotice"
-        :titleError="errors.productName"
-        :titlePlaceholder="titlePlaceholder"
         @add-files="addFiles"
         @make-cover="makeCover"
         @delete-photo="deletePhoto"
       />
 
+      <UFormField
+        data-field="productName"
+        label="Título"
+        :error="errors.productName"
+        name="productName"
+        required
+      >
+        <UInput
+          v-model="productName"
+          name="productName"
+          type="text"
+          :placeholder="titlePlaceholder"
+          :maxlength="TITLE_MAX_LENGTH"
+          size="lg"
+          class="w-full"
+        />
+
+        <template #hint>
+          <span
+            class="text-xs text-muted"
+            v-text="titleCounter"
+          />
+        </template>
+      </UFormField>
+
+      <PostFormCategoryField
+        data-field="category"
+        :categoryId="category"
+        :subcategoryId="subcategory"
+        :brandId="brand"
+        :error="categoryError"
+        @select="applyCategory"
+      />
+
+      <div class="grid gap-6 sm:grid-cols-2">
+        <UFormField
+          data-field="price"
+          label="Preço"
+          :error="errors.price"
+          name="price"
+          required
+        >
+          <UInput
+            v-model="price"
+            name="price"
+            type="number"
+            min="0"
+            inputmode="numeric"
+            placeholder="0"
+            size="lg"
+            class="w-full"
+            :ui="{ trailing: 'pointer-events-none' }"
+          >
+            <template #trailing>
+              <span class="text-sm text-muted">kz</span>
+            </template>
+          </UInput>
+
+          <template #hint>
+            <span
+              v-if="priceHint"
+              class="text-xs text-muted"
+              v-text="priceHint"
+            />
+          </template>
+        </UFormField>
+
+        <UFormField
+          data-field="cityId"
+          label="Cidade"
+          :error="errors.cityId"
+          name="city"
+          required
+        >
+          <USelect
+            v-model="cityId"
+            :items="citiesItems"
+            valueKey="value"
+            labelKey="label"
+            placeholder="Selecione uma cidade"
+            size="lg"
+            class="w-full"
+          />
+        </UFormField>
+      </div>
+
+      <UFormField
+        label="Descrição"
+        hint="Opcional"
+        :error="errors.description"
+        name="description"
+      >
+        <UTextarea
+          v-model="description"
+          name="description"
+          placeholder="Estado, tempo de uso, entrega..."
+          :rows="3"
+          :maxrows="10"
+          autoresize
+          size="lg"
+          class="w-full"
+        />
+      </UFormField>
+
+      <div
+        v-if="hasAttributeFields"
+        class="border-t border-default pt-4"
+      >
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 text-left"
+          :aria-expanded="isDetailsOpen"
+          @click="toggleDetails"
+        >
+          <span class="min-w-0 flex-1">
+            <span class="block text-sm font-medium text-highlighted">
+              Mais detalhes
+            </span>
+
+            <span class="block text-sm text-muted">
+              Opcional — ajuda a vender mais depressa
+            </span>
+          </span>
+
+          <UIcon
+            :name="detailsIcon"
+            class="size-5 shrink-0 text-muted"
+          />
+        </button>
+
+        <ProductAttributesFields
+          v-if="isDetailsOpen"
+          v-model="attributes"
+          :fields="attributeFields"
+          class="mt-4"
+        />
+      </div>
+
+      <div
+        v-if="isPhoneRequired"
+        ref="phoneBlock"
+      >
+        <LazyUserPhone :notice="phoneNotice" />
+      </div>
+
       <UAlert
-        v-if="isPublishErrorVisible"
+        v-if="publishError"
         color="error"
         variant="soft"
         title="Não foi possível publicar o anúncio"
@@ -610,47 +634,26 @@ watch(subcategory, () => {
         :actions="publishErrorActions"
       />
 
-      <div class="flex gap-2 border-t border-default pt-5">
-        <UButton
-          v-if="hasPrevStep"
-          type="button"
-          color="neutral"
-          variant="outline"
-          size="lg"
-          icon="i-lucide-arrow-left"
-          label="Voltar"
-          class="justify-center"
-          @click="goBack"
-        />
-
-        <UButton
-          v-if="!isLastStep"
-          type="button"
-          color="primary"
-          size="lg"
-          trailingIcon="i-lucide-arrow-right"
-          label="Continuar"
-          class="flex-1 justify-center"
-          @click="goNext"
-        />
-
-        <UButton
-          v-else
-          type="submit"
-          color="primary"
-          size="lg"
-          :loading="isLoading"
-          label="Publicar anúncio"
-          class="flex-1 justify-center"
-        />
-      </div>
-
       <p
         v-if="isLoginHintVisible"
-        class="text-center text-xs text-muted"
+        class="text-center text-xs text-muted lg:text-left"
       >
         Para publicar, inicie sessão no próximo passo — o anúncio fica guardado.
       </p>
+
+      <!-- на мобилке кнопка закреплена на месте нижней навигации -->
+      <div class="fixed inset-x-0 bottom-0 z-20 border-t border-default bg-default px-4 pb-[env(safe-area-inset-bottom)] max-lg:m-0 lg:static lg:z-auto lg:border-t-0 lg:px-0 lg:pb-0">
+        <div class="flex h-16 items-center lg:h-auto">
+          <UButton
+            type="submit"
+            color="primary"
+            size="lg"
+            :loading="isLoading"
+            label="Publicar anúncio"
+            class="w-full justify-center lg:w-auto lg:px-8"
+          />
+        </div>
+      </div>
 
       <template v-if="hasDraftContent">
         <UButton
@@ -660,7 +663,7 @@ watch(subcategory, () => {
           variant="ghost"
           size="sm"
           label="Limpar formulário"
-          class="mx-auto flex text-muted"
+          class="mx-auto flex text-muted lg:mx-0"
           @click="showClearConfirm"
         />
 

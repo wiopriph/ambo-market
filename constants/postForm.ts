@@ -45,23 +45,13 @@ export const getEmptyPostForm = (): PostFormValues => ({
   attributes: {},
 });
 
-export const WIZARD_STEPS = ['Categoria', 'Fotos', 'Detalhes'];
+// порядок полей на странице: к первому из них с ошибкой прокручиваем после неудачной отправки
+export const FIELD_ORDER: (keyof PostFormValues)[] = ['images', 'productName', 'category', 'price', 'cityId'];
 
-// поля, которые должны быть валидны для перехода с шага дальше
-export const STEP_FIELDS: Record<number, (keyof PostFormValues)[]> = {
-  1: ['category', 'subcategory', 'brand'],
-  2: ['images', 'productName'],
-};
-
-export const FIELD_STEP: Record<string, number> = {
-  category: 1,
-  subcategory: 1,
-  brand: 1,
-  images: 2,
-  productName: 2,
-  price: 3,
-  cityId: 3,
-  description: 3,
+// ошибки подкатегории и бренда показываются у поля категории
+export const FIELD_ANCHOR: Partial<Record<keyof PostFormValues, keyof PostFormValues>> = {
+  subcategory: 'category',
+  brand: 'category',
 };
 
 // пример названия под выбранную категорию вместо абстрактной подсказки
@@ -105,7 +95,7 @@ export const createPostFormSchema = () => object({
     .required(REQUIRED_TEXT)
     .max(TITLE_MAX_LENGTH, `Ultrapassou o limite de ${TITLE_MAX_LENGTH} caracteres.`),
   price: string().required(REQUIRED_TEXT),
-  description: string().required(REQUIRED_TEXT),
+  description: string(),
   images: array().min(1, 'Por favor, adicione pelo menos uma foto'),
   cityId: string().required(REQUIRED_TEXT),
 });
