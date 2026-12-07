@@ -125,7 +125,7 @@ const isChatDetailPage = computed(() => useRoute().name === 'my-chats-chatId');
           <UButton
             v-if="isLoggedIn && currentUser"
             :to="{ name: 'my-settings' }"
-            aria-label="Configurações"
+            aria-label="Definições"
             color="neutral"
             variant="ghost"
             class="rounded-full p-0"
