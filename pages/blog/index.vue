@@ -52,28 +52,10 @@ const TAGS = [
 
 const currentTag = computed(() => selectedTag.value);
 
-const tagsList = computed(() => {
-  const list = [{
-    title: 'Todos os temas',
-    value: '',
-    route: { name: 'blog' },
-  }];
-
-  TAGS.forEach((tag) => {
-    list.push({
-      title: tag,
-      value: tag,
-      route: {
-        name: 'blog',
-        query: {
-          tags: tag,
-        },
-      },
-    });
-  });
-
-  return list;
-});
+const tagsList = computed(() => [
+  { title: 'Todos os temas', value: '', route: { name: 'blog' } },
+  ...TAGS.map(tag => ({ title: tag, value: tag, route: { name: 'blog', query: { tags: tag } } })),
+].map(tag => ({ ...tag, isActive: tag.value === currentTag.value })));
 
 
 const { data: postCount } = await useAsyncData(
@@ -101,108 +83,54 @@ const breadcrumbs = [
 </script>
 
 <template>
-  <div class="space-y-5">
+  <div class="space-y-6">
     <UBreadcrumb
       :items="breadcrumbs"
       class="hidden sm:flex"
     />
 
-    <div class="rounded-2xl border border-default bg-default px-5 py-4">
-      <h1 class="text-lg font-bold text-highlighted">
+    <div>
+      <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
         Blog da Ambo Market
       </h1>
 
-      <p class="mt-0.5 text-sm text-muted">
-        Fique à frente com dicas de especialistas, guias passo a passo e as últimas tendências do mercado no blog da
-        Ambo Market.
+      <p class="mt-1 max-w-2xl text-sm text-muted">
+        Dicas, guias passo a passo e novidades para comprar e vender em Angola.
       </p>
     </div>
 
-    <div class="flex flex-wrap gap-2">
-      <UButton
+    <div class="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+      <NuxtLink
         v-for="tag in tagsList"
         :key="tag.title"
         :to="tag.route"
-        :label="tag.title"
-        color="neutral"
-        :variant="tag.value === currentTag ? 'solid' : 'soft'"
-        size="sm"
-      />
+        class="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
+        :class="tag.isActive ? 'bg-inverted text-inverted' : 'bg-elevated text-muted hover:text-highlighted'"
+        :aria-current="tag.isActive ? 'page' : undefined"
+      >
+        {{ tag.title }}
+      </NuxtLink>
     </div>
 
     <div
       v-if="posts?.length"
-      class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
-      <NuxtLink
+      <BlogCard
         v-for="post in posts"
         :key="post.path"
-        :to="post.path"
-        class="group flex flex-col overflow-hidden rounded-2xl border border-default bg-default transition hover:border-primary/40 hover:shadow-sm"
-      >
-        <div class="aspect-[16/9] overflow-hidden bg-muted">
-          <img
-            v-if="post.image"
-            :src="post.image"
-            :alt="post.title"
-            class="size-full object-cover transition group-hover:scale-105"
-            loading="lazy"
-            sizes="sm:100vw md:50vw lg:420px"
-          >
-
-          <div
-            v-else
-            class="size-full flex items-center justify-center"
-          >
-            <UIcon
-              name="i-lucide-newspaper"
-              class="size-10 text-muted"
-            />
-          </div>
-        </div>
-
-        <div class="flex flex-1 flex-col gap-2 p-4">
-          <div
-            v-if="post.tags?.length"
-            class="flex flex-wrap gap-1"
-          >
-            <UBadge
-              v-for="tag in post.tags"
-              :key="tag"
-              :label="tag"
-              color="neutral"
-              variant="soft"
-              size="sm"
-            />
-          </div>
-
-          <p
-            class="text-sm font-semibold text-highlighted line-clamp-2 leading-snug"
-            v-text="post.title"
-          />
-
-          <p
-            class="text-xs text-muted line-clamp-2 leading-relaxed flex-1"
-            v-text="post.description"
-          />
-
-          <div class="flex items-center gap-1 text-xs text-primary mt-1">
-            <span>Ler mais</span>
-
-            <UIcon
-              name="i-lucide-arrow-right"
-              class="size-3"
-            />
-          </div>
-        </div>
-      </NuxtLink>
+        :path="post.path"
+        :title="post.title"
+        :description="post.description"
+        :image="post.image"
+      />
     </div>
 
     <UEmpty
       v-else
       icon="i-lucide-search-x"
       title="Nenhum artigo encontrado"
-      description="Desculpe, nenhum artigo encontrado para essa pesquisa. Tente outro tema!"
+      description="Ainda não há artigos sobre este tema. Experimente outro."
     />
 
     <div

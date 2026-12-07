@@ -133,72 +133,48 @@ const breadcrumbs = computed(() => [
 <template>
   <div
     v-if="doc"
-    class="space-y-4"
+    class="space-y-8"
   >
     <UBreadcrumb
       :items="breadcrumbs"
       class="hidden sm:flex"
     />
 
-    <div class="rounded-2xl border border-default bg-default px-5 py-6">
-      <ContentRenderer
-        :value="doc"
-        class="prose prose-sm dark:prose-invert max-w-none"
-      />
-    </div>
+    <article class="max-w-4xl">
+      <ContentRenderer :value="doc" />
 
-    <div
-      v-if="doc.tags?.length"
-      class="flex flex-wrap gap-2"
-    >
-      <UButton
-        v-for="tag in doc.tags"
-        :key="tag"
-        :to="{ name: 'blog', query: { tags: tag } }"
-        :label="`#${tag.toLowerCase()}`"
-        color="neutral"
-        variant="soft"
-        size="sm"
-      />
-    </div>
+      <div
+        v-if="doc.tags?.length"
+        class="mt-8 flex flex-wrap gap-2 border-t border-default pt-6"
+      >
+        <NuxtLink
+          v-for="tag in doc.tags"
+          :key="tag"
+          :to="{ name: 'blog', query: { tags: tag } }"
+          class="rounded-full bg-elevated px-3.5 py-1.5 text-sm font-medium text-muted transition-colors hover:text-highlighted"
+        >
+          {{ tag }}
+        </NuxtLink>
+      </div>
+    </article>
 
     <section
       v-if="related?.length"
-      class="space-y-3"
+      class="border-t border-default pt-8"
     >
-      <h2 class="text-base font-bold text-highlighted">
+      <h2 class="mb-4 text-lg font-semibold text-highlighted">
         Leia também
       </h2>
 
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <NuxtLink
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <BlogCard
           v-for="article in related"
           :key="article.path"
-          :to="article.path"
-          class="group flex gap-3 rounded-2xl border border-default bg-default p-3 transition hover:border-primary/40 hover:shadow-sm sm:flex-col sm:gap-2"
-        >
-          <div class="size-20 shrink-0 overflow-hidden rounded-lg bg-muted sm:aspect-[16/9] sm:size-auto sm:w-full">
-            <img
-              v-if="article.image"
-              :src="article.image"
-              :alt="article.title"
-              class="size-full object-cover transition group-hover:scale-105"
-              loading="lazy"
-            >
-          </div>
-
-          <div class="flex min-w-0 flex-col gap-1">
-            <p
-              class="text-sm font-semibold leading-snug text-highlighted line-clamp-2"
-              v-text="article.title"
-            />
-
-            <p
-              class="text-xs leading-relaxed text-muted line-clamp-2"
-              v-text="article.description"
-            />
-          </div>
-        </NuxtLink>
+          :path="article.path"
+          :title="article.title"
+          :description="article.description"
+          :image="article.image"
+        />
       </div>
     </section>
   </div>
