@@ -33,20 +33,16 @@ useHead({ title: metaTitle, meta: buildPageMeta(metaTitle, metaDescription) });
 </script>
 
 <template>
-  <div class="mx-auto max-w-2xl space-y-10">
-    <div class="space-y-4">
-      <h1
-        class="text-3xl font-bold tracking-tight text-highlighted sm:text-4xl"
-      >
-        Sobre a Ambo
-      </h1>
-    </div>
+  <div class="mx-auto max-w-2xl space-y-8">
+    <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">
+      Sobre a Ambo
+    </h1>
 
     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div
         v-for="value in values"
         :key="value.label"
-        class="rounded-2xl border border-default bg-default p-4 space-y-2"
+        class="space-y-1.5 rounded-xl border border-default p-4"
       >
         <p
           class="text-sm font-semibold text-highlighted"
@@ -54,7 +50,7 @@ useHead({ title: metaTitle, meta: buildPageMeta(metaTitle, metaDescription) });
         />
 
         <p
-          class="text-xs text-muted leading-relaxed"
+          class="text-sm leading-relaxed text-muted"
           v-text="value.text"
         />
       </div>
@@ -64,7 +60,7 @@ useHead({ title: metaTitle, meta: buildPageMeta(metaTitle, metaDescription) });
       <p
         v-for="(paragraph, index) in paragraphs"
         :key="index"
-        class="text-sm leading-7 text-toned sm:text-base"
+        class="text-sm leading-7 text-default sm:text-base"
         v-text="paragraph"
       />
     </div>

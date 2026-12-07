@@ -12,18 +12,13 @@ useHead({ title, meta: buildPageMeta(title, description) });
   <article
     class="mx-auto max-w-3xl space-y-5 text-sm leading-7 text-default sm:text-base [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 [&_strong]:font-semibold [&_table]:w-full [&_table]:min-w-[500px] [&_table]:border-collapse [&_td]:border [&_td]:border-default [&_td]:p-3 [&_td]:align-top [&_th]:border [&_th]:border-default [&_th]:bg-muted/40 [&_th]:p-3 [&_th]:text-left [&_th]:align-top [&_th]:font-semibold [&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-highlighted"
   >
-    <h1 class="text-3xl font-bold text-highlighted sm:text-4xl">
+    <h1 class="text-2xl font-semibold text-highlighted sm:text-3xl">
       Política de Privacidade
     </h1>
 
-    <div>
-      <UBadge
-        color="neutral"
-        variant="soft"
-      >
-        Data de Vigência:&nbsp;<strong>15 de Março de 2026</strong>
-      </UBadge>
-    </div>
+    <p class="text-sm text-muted">
+      Data de Vigência: 15 de Março de 2026
+    </p>
 
     <p class="font-semibold uppercase tracking-wide text-highlighted">
       O que abrange esta política de privacidade?
