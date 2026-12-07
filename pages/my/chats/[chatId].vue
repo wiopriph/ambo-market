@@ -190,6 +190,7 @@ const fillDraft = (reply: string) => {
       />
 
       <UAvatar
+        referrerpolicy="no-referrer"
         :src="peer.avatarUrl || undefined"
         :alt="peer.name || 'Utilizador'"
         :text="peerInitial"

@@ -172,6 +172,7 @@ const saveSettings = handleSubmit.withControlled(async () => {
 
     <div class="flex items-center gap-4">
       <UAvatar
+        referrerpolicy="no-referrer"
         :src="photoPreviewUrl || undefined"
         :alt="name || 'Foto'"
         :text="name"

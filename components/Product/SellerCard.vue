@@ -28,6 +28,8 @@ const avatar = computed(() => ({
   src: props.seller.avatarUrl ?? undefined,
   alt: props.seller.name ?? undefined,
   text: props.seller.name?.slice(0, 2).toUpperCase(),
+  // с реферером Google отвечает на фото профиля 429
+  referrerpolicy: 'no-referrer' as const,
 }));
 
 const sellerName = computed(() => props.seller.name ?? undefined);

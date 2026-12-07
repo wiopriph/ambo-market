@@ -132,6 +132,7 @@ const isChatDetailPage = computed(() => useRoute().name === 'my-chats-chatId');
             @click="pushEvent(CLICK_SETTINGS_BUTTON)"
           >
             <UAvatar
+              referrerpolicy="no-referrer"
               :src="currentUser.avatarUrl || undefined"
               :alt="profileName"
               :text="profileInitial"
