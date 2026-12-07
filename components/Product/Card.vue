@@ -62,11 +62,11 @@ const onFavoriteClick = () => {
 <template>
   <NuxtLink
     :to="link"
-    class="group flex flex-col overflow-hidden rounded-2xl border border-default bg-default transition hover:border-primary/40 hover:shadow-sm"
+    class="group flex flex-col overflow-hidden rounded-xl border border-default bg-default transition-colors hover:border-accented"
     rel="noopener noreferrer"
     @click="pushEvent(CLICK_PRODUCT_CARD, { product_id: props.product?.id })"
   >
-    <div class="relative aspect-square overflow-hidden bg-muted">
+    <div class="relative aspect-square overflow-hidden bg-elevated">
       <UBadge
         v-if="hasStatus"
         :color="statusColor"
@@ -75,22 +75,16 @@ const onFavoriteClick = () => {
         {{ STATUS_LABELS[product.status ?? ''] }}
       </UBadge>
 
-      <span
-        v-if="city"
-        class="absolute bottom-2.5 left-2.5 z-10 max-w-[calc(100%-20px)] truncate rounded-md bg-black/50 px-1.5 py-0.5 text-xs text-white backdrop-blur-sm"
-        v-text="city"
-      />
-
       <button
         type="button"
-        class="absolute right-2.5 top-2.5 z-10 flex size-8 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm transition hover:bg-black/60"
+        class="absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-default/90 transition hover:bg-default"
         :aria-label="favoriteLabel"
         @click.prevent.stop="onFavoriteClick"
       >
         <UIcon
           name="i-lucide-heart"
           class="size-4 transition"
-          :class="isProductFavorite ? 'text-red-500' : 'text-white'"
+          :class="isProductFavorite ? 'text-error' : 'text-default'"
         />
       </button>
 
@@ -101,19 +95,25 @@ const onFavoriteClick = () => {
         height="360"
         :loading="priority ? 'eager' : 'lazy'"
         :fetchpriority="highPriority ? 'high' : 'auto'"
-        class="absolute inset-0 size-full object-cover transition group-hover:scale-105"
+        class="absolute inset-0 size-full object-cover transition-opacity group-hover:opacity-90"
       >
     </div>
 
     <div class="p-3">
       <div
-        class="truncate text-sm font-bold text-highlighted"
+        class="truncate text-base font-semibold text-highlighted"
         v-text="formattedPrice"
       />
 
       <div
-        class="mt-0.5 truncate text-xs text-muted"
+        class="mt-0.5 line-clamp-2 text-sm leading-snug text-default"
         v-text="productTitle"
+      />
+
+      <div
+        v-if="city"
+        class="mt-1 truncate text-xs text-muted"
+        v-text="city"
       />
     </div>
   </NuxtLink>

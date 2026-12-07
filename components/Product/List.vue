@@ -30,26 +30,28 @@ const emptyDescription = computed(() => props.emptyText || 'Não encontrámos o 
 <template>
   <div
     v-if="isLoading"
-    class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"
+    class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4"
   >
     <div
       v-for="index in MAX_POSTS_PER_PAGE"
       :key="index"
-      class="flex flex-col overflow-hidden rounded-2xl border border-default bg-default"
+      class="flex flex-col overflow-hidden rounded-xl border border-default"
     >
-      <USkeleton class="aspect-square w-full" />
+      <USkeleton class="aspect-square w-full rounded-none" />
 
-      <div class="p-2.5">
-        <USkeleton class="h-5 w-14" />
+      <div class="p-3">
+        <USkeleton class="h-5 w-20" />
 
-        <USkeleton class="h-4 w-4/5 mt-2" />
+        <USkeleton class="mt-2 h-4 w-4/5" />
+
+        <USkeleton class="mt-2 h-3 w-1/3" />
       </div>
     </div>
   </div>
 
   <div
     v-else-if="hasList"
-    class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3"
+    class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4"
   >
     <ProductCard
       v-for="(product, index) in props.list"
