@@ -38,7 +38,7 @@ const isFirstPage = computed(() => props.page === 1);
     />
 
     <h1
-      class="text-lg font-bold text-highlighted"
+      class="text-xl font-semibold text-highlighted sm:text-2xl"
       v-text="heading"
     />
 
@@ -66,7 +66,10 @@ const isFirstPage = computed(() => props.page === 1);
     </div>
 
     <!-- SEO-текст только на первой странице: на остальных он был бы дублем -->
-    <UITextRoll v-if="isFirstPage">
+    <UITextRoll
+      v-if="isFirstPage"
+      class="mt-10 border-t border-default pt-8"
+    >
       <slot name="seoText" />
     </UITextRoll>
   </div>

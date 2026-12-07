@@ -113,11 +113,11 @@ const selectCity = (newCityId: string) => {
 </script>
 
 <template>
-  <div class="flex w-full overflow-hidden rounded-md border border-default bg-default lg:h-8">
-    <div class="flex flex-1 items-center gap-2 px-3 py-2 sm:px-4 sm:py-2.5 lg:px-3 lg:py-0">
+  <div class="flex h-11 w-full items-center gap-1 rounded-full border border-default bg-elevated/50 pl-4 pr-1.5 transition-colors focus-within:border-accented lg:h-9 lg:pr-1">
+    <div class="flex min-w-0 flex-1 items-center gap-2.5">
       <UIcon
         name="i-lucide-search"
-        class="size-4 shrink-0 text-muted"
+        class="size-4.5 shrink-0 text-muted"
       />
 
       <input
@@ -134,8 +134,8 @@ const selectCity = (newCityId: string) => {
       :content="{ align: 'start' }"
     >
       <button
-        class="flex shrink-0 items-center gap-1.5 border-l border-default px-3 py-2 text-left transition hover:bg-elevated sm:px-4 sm:py-2.5 lg:h-full lg:px-3 lg:py-0"
-        :class="{ 'bg-elevated': isCityOpen }"
+        class="flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-left transition-colors hover:bg-accented/60 lg:h-7"
+        :class="{ 'bg-accented/60': isCityOpen }"
         type="button"
       >
         <UIcon
@@ -144,7 +144,7 @@ const selectCity = (newCityId: string) => {
         />
 
         <span
-          class="max-w-24 truncate text-sm font-medium text-highlighted sm:max-w-none"
+          class="max-w-24 truncate text-sm font-medium text-default sm:max-w-none"
           v-text="currentCityLabel"
         />
       </button>
@@ -166,18 +166,16 @@ const selectCity = (newCityId: string) => {
     </UPopover>
 
     <button
-      :class="{ 'bg-elevated': activeFiltersCount > 0 }"
-      class="flex shrink-0 items-center gap-2 border-l border-default px-3 py-2 transition hover:bg-elevated sm:px-4 sm:py-2.5 lg:h-full lg:px-3 lg:py-0"
+      :class="{ 'bg-accented/60': activeFiltersCount > 0 }"
+      class="flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 transition-colors hover:bg-accented/60 lg:h-7 lg:min-w-7"
       type="button"
       aria-label="Filtros"
       @click="isFilterOpen = true"
     >
       <UIcon
         name="i-lucide-sliders-horizontal"
-        class="size-4 text-muted"
+        class="size-4 text-default"
       />
-
-      <span class="hidden text-sm font-medium text-highlighted sm:inline">Filtros</span>
 
       <UBadge
         v-if="activeFiltersCount"

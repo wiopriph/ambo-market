@@ -31,10 +31,8 @@ const getPageLink = (pageNumber: number) => ({
 const hasPrevPage = computed(() => props.page > 1);
 const hasNextPage = computed(() => props.page < pageCount.value);
 
-const firstPageLink = computed(() => (hasPrevPage.value ? getPageLink(1) : undefined));
 const prevPageLink = computed(() => (hasPrevPage.value ? getPageLink(props.page - 1) : undefined));
 const nextPageLink = computed(() => (hasNextPage.value ? getPageLink(props.page + 1) : undefined));
-const lastPageLink = computed(() => (hasNextPage.value ? getPageLink(pageCount.value) : undefined));
 
 const getPageUrl = (pageNumber: number) => buildCanonicalUrl(config.public.appBaseUrl, route.path, pageNumber);
 
@@ -47,30 +45,22 @@ useHead({
 </script>
 
 <template>
-  <!-- слоты нужны ради подписей: встроенные aria-label компонента английские -->
+  <!-- слоты нужны ради ссылок с ?page: без них стрелки были бы кнопками без href -->
   <UPagination
     :page="page"
     :total="total"
     :itemsPerPage="itemsPerPage"
     :size="size"
     :to="getPageLink"
+    :showControls="false"
+    :siblingCount="1"
+    showEdges
     @update:page="emit('change', $event)"
   >
-    <template #first>
-      <UButton
-        color="neutral"
-        variant="outline"
-        :size="size"
-        :icon="appConfig.ui.icons.chevronDoubleLeft"
-        :to="firstPageLink"
-        aria-label="Primeira página"
-      />
-    </template>
-
     <template #prev>
       <UButton
         color="neutral"
-        variant="outline"
+        variant="ghost"
         :size="size"
         :icon="appConfig.ui.icons.chevronLeft"
         :to="prevPageLink"
@@ -81,7 +71,7 @@ useHead({
     <template #item="{ item }">
       <UButton
         :color="page === item.value ? 'primary' : 'neutral'"
-        :variant="page === item.value ? 'solid' : 'outline'"
+        :variant="page === item.value ? 'solid' : 'ghost'"
         :size="size"
         :label="String(item.value)"
         :to="getPageLink(item.value)"
@@ -94,22 +84,11 @@ useHead({
     <template #next>
       <UButton
         color="neutral"
-        variant="outline"
+        variant="ghost"
         :size="size"
         :icon="appConfig.ui.icons.chevronRight"
         :to="nextPageLink"
         aria-label="Página seguinte"
-      />
-    </template>
-
-    <template #last>
-      <UButton
-        color="neutral"
-        variant="outline"
-        :size="size"
-        :icon="appConfig.ui.icons.chevronDoubleRight"
-        :to="lastPageLink"
-        aria-label="Última página"
       />
     </template>
   </UPagination>

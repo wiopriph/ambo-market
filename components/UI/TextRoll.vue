@@ -41,8 +41,9 @@ onMounted(() => {
       <UButton
         label="Mostrar mais"
         color="neutral"
-        variant="soft"
+        variant="outline"
         size="sm"
+        class="rounded-full"
         @click="isExpanded = true"
       />
     </div>
