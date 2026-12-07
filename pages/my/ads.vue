@@ -50,19 +50,9 @@ const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS
 
 <template>
   <div class="space-y-4">
-    <div class="flex items-center justify-between gap-3">
-      <h1 class="text-lg font-bold text-highlighted">
-        Meus anúncios
-      </h1>
-
-      <UButton
-        label="Criar anúncio"
-        icon="i-lucide-plus"
-        color="primary"
-        size="sm"
-        :to="{ name: 'product-create' }"
-      />
-    </div>
+    <h1 class="text-lg font-bold text-highlighted">
+      Meus anúncios
+    </h1>
 
     <div class="grid grid-cols-3 gap-1 rounded-xl bg-elevated p-1">
       <NuxtLink

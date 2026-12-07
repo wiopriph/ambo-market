@@ -167,16 +167,6 @@ useHead({
           <span class="mt-0.5 text-xs text-muted">Vendido</span>
         </div>
       </div>
-
-      <UButton
-        v-if="isCurrentUser"
-        label="Criar anúncio"
-        icon="i-lucide-plus"
-        color="primary"
-        size="lg"
-        block
-        :to="{ name: 'product-create' }"
-      />
     </div>
 
     <NuxtPage />

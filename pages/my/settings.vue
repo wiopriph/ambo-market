@@ -18,6 +18,14 @@ useHead({
 
 const { currentUser, updateProfile } = useUser();
 
+const { signOut } = useAuth();
+
+// сначала уходим с закрытых страниц: без сессии они ломаются
+const logout = async () => {
+  await navigateTo('/');
+  await signOut();
+};
+
 const {
   errors,
   handleSubmit,
@@ -147,9 +155,13 @@ const saveSettings = handleSubmit.withControlled(async () => {
 <template>
   <form
     v-if="currentUser"
-    class="space-y-3"
+    class="max-w-xl space-y-3"
     @submit.prevent="saveSettings"
   >
+    <h1 class="text-lg font-bold text-highlighted">
+      Configurações
+    </h1>
+
     <div class="rounded-2xl border border-default bg-default p-5">
       <input
         ref="photoInputRef"
@@ -258,5 +270,16 @@ const saveSettings = handleSubmit.withControlled(async () => {
       block
       label="Guardar alterações"
     />
+
+    <div class="flex justify-center border-t border-default pt-3 md:justify-start">
+      <UButton
+        type="button"
+        color="error"
+        variant="ghost"
+        icon="i-lucide-log-out"
+        label="Sair"
+        @click="logout"
+      />
+    </div>
   </form>
 </template>
