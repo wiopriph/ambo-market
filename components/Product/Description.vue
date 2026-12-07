@@ -7,56 +7,48 @@ defineProps<{
 
 <template>
   <div
-    v-if="description"
-    class="rounded-2xl border border-default bg-default overflow-hidden"
+    v-if="description || details.length"
+    class="space-y-6"
   >
-    <div class="border-b border-default px-5 py-3">
-      <p
-        class="text-sm font-semibold text-highlighted"
-        v-text="'Descrição do produto'"
-      />
-    </div>
+    <section
+      v-if="details.length"
+      class="border-t border-default pt-6"
+    >
+      <h2 class="text-base font-semibold text-highlighted">
+        Detalhes
+      </h2>
 
-    <div class="px-5 py-4">
+      <dl class="mt-2 grid gap-x-10 sm:grid-cols-2">
+        <div
+          v-for="item in details"
+          :key="item.label"
+          class="flex items-baseline justify-between gap-4 border-b border-default py-2.5 text-sm"
+        >
+          <dt
+            class="shrink-0 text-muted"
+            v-text="item.label"
+          />
+
+          <dd
+            class="min-w-0 break-words text-right font-medium text-highlighted"
+            v-text="item.value"
+          />
+        </div>
+      </dl>
+    </section>
+
+    <section
+      v-if="description"
+      class="border-t border-default pt-6"
+    >
+      <h2 class="text-base font-semibold text-highlighted">
+        Descrição
+      </h2>
+
       <p
-        class="whitespace-pre-line break-words text-sm leading-relaxed text-toned"
+        class="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-default"
         v-text="description"
       />
-    </div>
-  </div>
-
-  <div
-    v-if="details.length"
-    class="rounded-2xl border border-default bg-default overflow-hidden"
-  >
-    <div class="border-b border-default px-5 py-3">
-      <p
-        class="text-sm font-semibold text-highlighted"
-        v-text="'Detalhes'"
-      />
-    </div>
-
-    <dl class="divide-y divide-default">
-      <div
-        v-for="item in details"
-        :key="item.label"
-        class="flex items-start gap-3 px-5 py-3"
-      >
-        <UIcon
-          :name="item.icon"
-          class="mt-0.5 size-4 shrink-0 text-muted"
-        />
-
-        <dt
-          class="w-28 shrink-0 text-sm text-muted"
-          v-text="item.label"
-        />
-
-        <dd
-          class="min-w-0 flex-1 break-words text-sm font-medium text-highlighted"
-          v-text="item.value"
-        />
-      </div>
-    </dl>
+    </section>
   </div>
 </template>
