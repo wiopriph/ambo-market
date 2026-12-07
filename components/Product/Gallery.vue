@@ -82,8 +82,8 @@ const getThumbClass = (index: number) =>
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-default bg-default">
-    <div class="relative">
+  <div>
+    <div class="relative overflow-hidden rounded-xl bg-elevated">
       <UCarousel
         v-if="hasImages"
         ref="carousel"
@@ -124,7 +124,7 @@ const getThumbClass = (index: number) =>
           v-if="hasSeveralImages"
           color="neutral"
           variant="solid"
-          class="bg-black/60 text-white backdrop-blur-sm"
+          class="bg-black/60 text-white"
         >
           {{ counterText }}
         </UBadge>
@@ -133,7 +133,6 @@ const getThumbClass = (index: number) =>
           v-if="statusLabel"
           :color="statusColor"
           variant="subtle"
-          class="backdrop-blur-sm"
         >
           {{ statusLabel }}
         </UBadge>
@@ -142,7 +141,7 @@ const getThumbClass = (index: number) =>
 
     <div
       v-if="hasSeveralImages"
-      class="hidden gap-2 overflow-x-auto px-4 py-3 md:flex"
+      class="mt-2 hidden gap-2 overflow-x-auto md:flex"
     >
       <button
         v-for="thumb in slides"
