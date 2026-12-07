@@ -90,29 +90,24 @@ const onTabClick = (event?: string) => {
     <!-- распорка: не даёт фиксированной навигации перекрывать футер -->
     <div class="h-16 md:hidden" />
 
-    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-default/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-default bg-default pb-[env(safe-area-inset-bottom)] md:hidden">
       <div class="grid h-16 grid-cols-5">
         <NuxtLink
           v-for="tab in tabs"
           :key="tab.label"
           :to="tab.to"
           :aria-current="tab.isActive ? 'page' : undefined"
-          class="relative flex flex-col items-center justify-end gap-1 pb-2 text-xs font-medium leading-none transition-colors"
-          :class="tab.isActive ? 'text-primary' : 'text-muted'"
+          class="flex flex-col items-center justify-end gap-1 pb-2 text-xs font-medium leading-none transition-colors"
+          :class="tab.isActive || tab.isAccent ? 'text-primary' : 'text-muted'"
           @click="onTabClick(tab.event)"
         >
           <span
-            v-if="tab.isActive"
-            class="absolute -top-px h-0.5 w-8 rounded-full bg-primary"
-          />
-
-          <span
             v-if="tab.isAccent"
-            class="-mt-2 flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary text-inverted shadow-lg shadow-primary/40 transition active:scale-95"
+            class="flex h-7 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-inverted"
           >
             <UIcon
               :name="tab.icon"
-              class="size-6"
+              class="size-5"
             />
           </span>
 
