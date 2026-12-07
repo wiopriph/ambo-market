@@ -5,7 +5,7 @@ import { getCityById } from '~/constants/cities';
 
 export type ListingBreadcrumb = { title: string; to?: RouteLocationRaw };
 
-export type ListingPill = { title: string; icon?: string; route: RouteLocationRaw };
+export type ListingPill = { title: string; shortTitle?: string; icon?: string; route: RouteLocationRaw };
 
 export type ListingLocation = {
   cityId: string;
@@ -88,6 +88,7 @@ export function getListingPills({ cityId, categoryId, subcategoryId }: ListingLo
   if (!subcategoryId) {
     return (category?.subcategories ?? []).map(subcategory => ({
       title: subcategory.name,
+      shortTitle: category.shortName,
       icon: subcategory.icon,
       route: getListingRoute({ cityId, categoryId, subcategoryId: subcategory.id }),
     }));
@@ -98,5 +99,6 @@ export function getListingPills({ cityId, categoryId, subcategoryId }: ListingLo
   return (subcategory?.brands ?? []).map(brand => ({
     title: brand.name,
     route: getListingRoute({ cityId, categoryId, subcategoryId, brandId: brand.id }),
+      shortTitle: subcategory.shortName,
   }));
 }
