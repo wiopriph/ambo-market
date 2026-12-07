@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CITIES } from '~/constants/cities';
+import { ALL_CITIES_NAME, CITIES } from '~/constants/cities';
 import { buildPageMeta } from '~/utils/pageMeta';
 
 
@@ -10,7 +10,7 @@ useHead({ title, meta: buildPageMeta(title, description) });
 
 const cities = computed(() => CITIES.map(city => ({
   id: city.id,
-  name: city.name || 'Em todos os lugares',
+  name: city.name || ALL_CITIES_NAME,
   description: city.id === 'all' ?
     'Veja anúncios de todas as cidades na Ambo Market.' :
     `Veja classificados em ${city.name}.`,

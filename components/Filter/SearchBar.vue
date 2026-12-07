@@ -3,7 +3,7 @@ import { useDebounceFn } from '@vueuse/core';
 import { usePosts } from '~/composables/usePosts';
 import type { Filters } from '~/composables/usePosts/types';
 import { DEFAULT_FILTERS } from '~/constants/filters';
-import { CITIES } from '~/constants/cities';
+import { ALL_CITIES_NAME, CITIES } from '~/constants/cities';
 import { getCategoryName } from '~/constants/categories';
 import getObjectDifferences from '~/utils/getObjectDifferences';
 import { SEARCH_SUBMIT, SELECT_CITY } from '~/constants/analytics-events';
@@ -24,12 +24,12 @@ const {
 } = usePosts();
 
 const citiesList = computed(() => CITIES.map(city => ({
-  label: city.name || 'Em todos os lugares',
+  label: city.name || ALL_CITIES_NAME,
   value: city.id,
 })));
 
 const currentCityLabel = computed(
-  () => citiesList.value.find(c => c.value === cityId.value)?.label || 'Em todos os lugares',
+  () => citiesList.value.find(c => c.value === cityId.value)?.label || ALL_CITIES_NAME,
 );
 
 const activeFiltersCount = computed(

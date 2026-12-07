@@ -3,7 +3,7 @@ import { usePosts } from '~/composables/usePosts';
 import { CATEGORIES } from '~/constants/categories';
 import { DEFAULT_FILTERS } from '~/constants/filters';
 import getObjectDifferences from '~/utils/getObjectDifferences';
-import { CITIES } from '~/constants/cities';
+import { ALL_CITIES_NAME, CITIES } from '~/constants/cities';
 import { getAttributeFieldLabel, getFilterableAttributeFields } from '~/constants/productAttributes';
 import { SELECT_BRAND, SELECT_CATEGORY, SELECT_CITY, SELECT_SUBCATEGORY } from '~/constants/analytics-events';
 
@@ -30,7 +30,7 @@ const newMinPrice = ref('');
 const newMaxPrice = ref('');
 
 const citiesItems = computed(() =>
-  CITIES.map(({ id, name }) => ({ value: id, label: name || 'Em todos os lugares' })),
+  CITIES.map(({ id, name }) => ({ value: id, label: name || ALL_CITIES_NAME })),
 );
 
 const categoriesItems = computed(() =>
@@ -230,7 +230,7 @@ const clearAllFilters = () => {
           <USelect
             v-model="newCityId"
             :items="citiesItems"
-            placeholder="Em todos os lugares"
+            :placeholder="ALL_CITIES_NAME"
             valueKey="value"
             labelKey="label"
             class="w-full"

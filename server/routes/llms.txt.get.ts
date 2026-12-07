@@ -1,6 +1,6 @@
 import { serverSupabaseServiceRole } from '#supabase/server';
 import { CATEGORIES } from '~/constants/categories';
-import { CITIES, getCityById } from '~/constants/cities';
+import { ALL_CITIES_NAME, CITIES, getCityById } from '~/constants/cities';
 import { SUPPORT_EMAIL } from '~/constants/contacts';
 import { getListingPages } from '~~/server/utils/listingPages';
 import { getBaseUrl } from '~~/server/utils/baseUrl';
@@ -25,7 +25,7 @@ export default defineCachedEventHandler(async (event) => {
 
   const listingLabel = (path: string) => {
     const [cityId, categoryId, subcategoryId, brandId] = path.split('/').filter(Boolean);
-    const city = cityId === 'all' ? 'Toda Angola' : getCityById(cityId)?.name ?? cityId;
+    const city = cityId === 'all' ? ALL_CITIES_NAME : getCityById(cityId)?.name ?? cityId;
     const category = CATEGORIES.find(item => item.id === categoryId);
     const subcategory = category?.subcategories?.find(item => item.id === subcategoryId);
     const brand = subcategory?.brands?.find(item => item.id === brandId);
