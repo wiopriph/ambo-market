@@ -9,7 +9,7 @@ import { PHONE_REG_EXP } from '~/constants/reg-exps';
 
 
 useHead({
-  title: 'Configurações da conta – Ambo Market',
+  title: 'Definições da conta – Ambo Market',
   meta: [
     { key: 'description', name: 'description', content: 'Edite o seu perfil, foto e número de telefone na Ambo Market.' },
     { key: 'robots', name: 'robots', content: 'noindex, nofollow' },
@@ -17,6 +17,7 @@ useHead({
 });
 
 const { currentUser, updateProfile } = useUser();
+const toast = useToast();
 
 const { signOut } = useAuth();
 
@@ -124,6 +125,11 @@ const selectPhoto = (event: Event) => {
 const isLoading = ref(false);
 const backendError = ref('');
 
+const profileRoute = computed(() => ({
+  name: 'user-userId-status',
+  params: { userId: currentUser.value?.id ?? '' },
+}));
+
 const saveSettings = handleSubmit.withControlled(async () => {
   if (isLoading.value) {
     return;
@@ -144,6 +150,8 @@ const saveSettings = handleSubmit.withControlled(async () => {
 
     await updateProfile(payload);
     photoFile.value = null;
+
+    toast.add({ title: 'Alterações guardadas', color: 'success', icon: 'i-lucide-check' });
   } catch (error) {
     backendError.value = getApiErrorMessage(error, 'Não foi possível guardar. Tente novamente.');
   } finally {
@@ -155,11 +163,11 @@ const saveSettings = handleSubmit.withControlled(async () => {
 <template>
   <form
     v-if="currentUser"
-    class="max-w-xl space-y-5"
+    class="max-w-xl space-y-6"
     @submit.prevent="saveSettings"
   >
     <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
-      Configurações
+      Definições
     </h1>
 
     <input
@@ -170,86 +178,123 @@ const saveSettings = handleSubmit.withControlled(async () => {
       @change="selectPhoto"
     >
 
-    <div class="flex items-center gap-4">
-      <UAvatar
-        referrerpolicy="no-referrer"
-        :src="photoPreviewUrl || undefined"
-        :alt="name || 'Foto'"
-        :text="name"
-        size="3xl"
-      />
+    <section class="space-y-5">
+      <div class="flex items-center gap-4">
+        <button
+          type="button"
+          class="shrink-0 rounded-full transition-opacity hover:opacity-80"
+          aria-label="Alterar foto"
+          @click="openPhotoDialog"
+        >
+          <UAvatar
+            referrerpolicy="no-referrer"
+            :src="photoPreviewUrl || undefined"
+            :alt="name || 'Foto'"
+            :text="name"
+            size="3xl"
+          />
+        </button>
 
-      <UButton
-        type="button"
-        label="Alterar foto"
-        icon="i-lucide-camera"
-        color="neutral"
-        variant="outline"
-        @click="openPhotoDialog"
-      />
-    </div>
+        <div class="min-w-0">
+          <UButton
+            type="button"
+            label="Alterar foto"
+            icon="i-lucide-camera"
+            color="neutral"
+            variant="outline"
+            @click="openPhotoDialog"
+          />
 
-    <UFormField
-      label="Nome"
-      :error="errors.name"
-      name="name"
-      required
-    >
-      <UInput
-        v-model="name"
+          <p class="mt-1.5 text-xs text-muted">
+            JPG ou PNG. Os compradores veem a foto no seu perfil.
+          </p>
+        </div>
+      </div>
+
+      <UFormField
+        label="Nome"
+        :error="errors.name"
         name="name"
-        type="text"
-        autocomplete="name"
-        placeholder="O seu nome"
-        size="lg"
-        class="w-full"
-      />
-    </UFormField>
+        required
+      >
+        <UInput
+          v-model="name"
+          name="name"
+          type="text"
+          autocomplete="name"
+          placeholder="O seu nome"
+          size="lg"
+          class="w-full"
+        />
+      </UFormField>
 
-    <UFormField
-      label="Número de telefone"
-      :error="errors.phone"
-      name="phone"
-      required
-    >
-      <UInput
-        v-model="phone"
+      <UFormField
+        label="Número de telefone"
+        hint="Visível nos seus anúncios"
+        :error="errors.phone"
         name="phone"
-        type="tel"
-        autocomplete="tel-national"
-        inputmode="tel"
-        placeholder="+244 900 000 000"
-        size="lg"
-        class="w-full"
-      />
-    </UFormField>
+        required
+      >
+        <UInput
+          v-model="phone"
+          name="phone"
+          type="tel"
+          autocomplete="tel-national"
+          inputmode="tel"
+          placeholder="+244 900 000 000"
+          size="lg"
+          class="w-full"
+        />
+      </UFormField>
 
-    <UAlert
-      v-if="backendError"
-      color="error"
-      variant="soft"
-      title="Não foi possível guardar as configurações"
-      :description="backendError"
-    />
-
-    <UButton
-      type="submit"
-      color="primary"
-      size="lg"
-      :loading="isLoading"
-      label="Guardar alterações"
-      class="w-full justify-center sm:w-auto"
-    />
-
-    <div class="flex justify-center border-t border-default pt-4 sm:justify-start">
-      <UButton
-        type="button"
+      <UAlert
+        v-if="backendError"
         color="error"
-        variant="ghost"
-        icon="i-lucide-log-out"
-        label="Sair"
-        @click="logout"
+        variant="soft"
+        title="Não foi possível guardar as definições"
+        :description="backendError"
       />
-    </div>
+
+      <UButton
+        type="submit"
+        color="primary"
+        size="lg"
+        :loading="isLoading"
+        label="Guardar alterações"
+        class="w-full justify-center sm:w-auto"
+      />
+    </section>
+
+    <section class="border-t border-default pt-6">
+      <h2 class="text-base font-semibold text-highlighted">
+        Conta
+      </h2>
+
+      <p
+        v-if="currentUser.email"
+        class="mt-1 truncate text-sm text-muted"
+      >
+        {{ currentUser.email }}
+      </p>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        <UButton
+          :to="profileRoute"
+          label="Ver o meu perfil"
+          icon="i-lucide-user"
+          color="neutral"
+          variant="outline"
+        />
+
+        <UButton
+          type="button"
+          label="Sair"
+          icon="i-lucide-log-out"
+          color="neutral"
+          variant="ghost"
+          @click="logout"
+        />
+      </div>
+    </section>
   </form>
 </template>
