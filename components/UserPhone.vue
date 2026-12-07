@@ -62,16 +62,16 @@ const saveProfile = handleSubmit.withControlled(async () => {
 <template>
   <!-- не form: блок стоит внутри формы публикации, а вложенные формы невалидны -->
   <div
-    class="space-y-4 rounded-2xl border bg-default p-5"
+    class="space-y-4 rounded-xl border p-5"
     :class="notice ? 'border-error' : 'border-default'"
     @keydown.enter.prevent="saveProfile"
   >
     <div>
-      <p class="text-sm font-semibold text-highlighted">
+      <p class="text-base font-semibold text-highlighted">
         Contacto para os compradores
       </p>
 
-      <p class="mt-0.5 text-xs text-muted">
+      <p class="mt-0.5 text-sm text-muted">
         Os compradores precisam do seu nome e telefone para falar consigo. Guarde-os antes de publicar.
       </p>
 

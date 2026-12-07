@@ -44,7 +44,6 @@ const photos = computed(() => props.images.map((image, index) => ({
   index,
   isCover: index === 0,
   alt: `Foto ${index + 1}`,
-  borderClass: index === 0 ? 'border-primary' : 'border-default',
   coverLabel: index === 0 ? 'Foto de capa' : 'Tornar capa',
 })));
 
@@ -54,20 +53,20 @@ const titleCounter = computed(() => `${title.value.length}/${TITLE_MAX_LENGTH}`)
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default p-5 space-y-4">
+  <div class="space-y-4">
     <div>
-      <div class="flex items-center justify-between gap-3">
-        <p class="text-sm font-semibold text-highlighted">
+      <div class="flex items-baseline justify-between gap-3">
+        <p class="text-base font-semibold text-highlighted">
           Fotos
         </p>
 
         <span
-          class="text-xs text-muted"
+          class="text-sm text-muted"
           v-text="photosCounter"
         />
       </div>
 
-      <p class="mt-0.5 text-xs text-muted">
+      <p class="mt-0.5 text-sm text-muted">
         A primeira foto é a capa. Toque noutra foto para a tornar capa.
       </p>
 
@@ -117,8 +116,7 @@ const titleCounter = computed(() => `${title.value.length}/${TITLE_MAX_LENGTH}`)
       >
         <button
           type="button"
-          class="block aspect-square w-full overflow-hidden rounded-xl border bg-muted"
-          :class="photo.borderClass"
+          class="block aspect-square w-full overflow-hidden rounded-xl bg-elevated"
           :aria-label="photo.coverLabel"
           @click="emit('makeCover', photo.index)"
         >
@@ -131,7 +129,7 @@ const titleCounter = computed(() => `${title.value.length}/${TITLE_MAX_LENGTH}`)
 
         <button
           type="button"
-          class="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition hover:bg-black/80"
+          class="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
           aria-label="Remover foto"
           @click="emit('deletePhoto', photo.index)"
         >
@@ -143,7 +141,7 @@ const titleCounter = computed(() => `${title.value.length}/${TITLE_MAX_LENGTH}`)
 
         <span
           v-if="photo.isCover"
-          class="pointer-events-none absolute bottom-1.5 left-1.5 rounded-md bg-primary/90 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+          class="pointer-events-none absolute bottom-1.5 left-1.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white"
         >
           Capa
         </span>
@@ -152,7 +150,8 @@ const titleCounter = computed(() => `${title.value.length}/${TITLE_MAX_LENGTH}`)
       <button
         v-if="canAddMore"
         type="button"
-        class="aspect-square rounded-xl border-2 border-dashed border-default flex flex-col items-center justify-center gap-1 text-muted transition hover:border-primary hover:text-primary"
+        class="flex aspect-square items-center justify-center rounded-xl border border-dashed border-accented text-muted transition-colors hover:bg-elevated/50 hover:text-highlighted"
+        aria-label="Adicionar fotos"
         @click="openFileDialog"
       >
         <UIcon
@@ -162,24 +161,28 @@ const titleCounter = computed(() => `${title.value.length}/${TITLE_MAX_LENGTH}`)
       </button>
     </div>
 
-    <UButton
+    <button
       v-if="!photos.length"
       type="button"
-      color="neutral"
-      variant="soft"
-      size="lg"
-      icon="i-lucide-image-plus"
-      label="Adicionar fotos"
-      block
+      class="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed border-accented px-4 py-10 text-center transition-colors hover:bg-elevated/50"
       @click="openFileDialog"
-    />
+    >
+      <UIcon
+        name="i-lucide-image-plus"
+        class="size-7 text-muted"
+      />
 
-    <p class="text-xs text-muted">
-      Até {{ MAX_POST_PHOTOS }} fotos claras em JPG ou PNG.
-    </p>
+      <span class="text-sm font-medium text-highlighted">
+        Adicionar fotos
+      </span>
+
+      <span class="text-xs text-muted">
+        Até {{ MAX_POST_PHOTOS }} fotos claras em JPG ou PNG
+      </span>
+    </button>
   </div>
 
-  <div class="rounded-2xl border border-default bg-default px-5 py-4">
+  <div>
     <UFormField
       label="Título do anúncio"
       :error="titleError"

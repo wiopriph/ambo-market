@@ -20,8 +20,8 @@ const priceHint = computed(() => (Number(price.value) > 0 ? formatCurrency(price
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
-    <div class="px-5 py-4">
+  <div class="space-y-5">
+    <div>
       <UFormField
         label="Preço"
         :error="errors.price"
@@ -54,7 +54,7 @@ const priceHint = computed(() => (Number(price.value) > 0 ? formatCurrency(price
       </UFormField>
     </div>
 
-    <div class="px-5 py-4">
+    <div>
       <UFormField
         label="Cidade"
         :error="errors.cityId"
@@ -73,7 +73,7 @@ const priceHint = computed(() => (Number(price.value) > 0 ? formatCurrency(price
       </UFormField>
     </div>
 
-    <div class="px-5 py-4">
+    <div>
       <UFormField
         label="Descrição"
         :error="errors.description"

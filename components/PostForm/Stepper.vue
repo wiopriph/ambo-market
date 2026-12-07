@@ -6,37 +6,37 @@ const props = defineProps<{
 
 const items = computed(() => props.steps.map((label, index) => ({
   label,
-  number: index + 1,
-  hasDivider: index > 0,
-  badgeClass: props.current > index ? 'bg-primary text-inverted' : 'bg-elevated text-muted',
-  labelClass: props.current === index + 1 ? 'font-medium text-highlighted' : 'text-muted',
+  barClass: props.current > index ? 'bg-primary' : 'bg-accented',
 })));
+
+const currentLabel = computed(() => props.steps[props.current - 1] ?? '');
+const counter = computed(() => `Passo ${props.current} de ${props.steps.length}`);
 </script>
 
 <template>
-  <div class="flex items-center gap-2 rounded-2xl border border-default bg-default px-5 py-3">
-    <template
-      v-for="item in items"
-      :key="item.label"
-    >
-      <div
-        v-if="item.hasDivider"
-        class="h-px flex-1 bg-accented"
+  <div>
+    <div class="flex items-baseline justify-between gap-3 text-sm">
+      <span
+        class="font-medium text-highlighted"
+        v-text="currentLabel"
       />
 
-      <div class="flex items-center gap-1.5">
-        <span
-          class="flex size-6 items-center justify-center rounded-full text-xs font-semibold"
-          :class="item.badgeClass"
-          v-text="item.number"
-        />
+      <span
+        class="text-muted"
+        v-text="counter"
+      />
+    </div>
 
-        <span
-          class="text-xs"
-          :class="item.labelClass"
-          v-text="item.label"
-        />
-      </div>
-    </template>
+    <div
+      class="mt-2 flex gap-1.5"
+      aria-hidden="true"
+    >
+      <span
+        v-for="item in items"
+        :key="item.label"
+        class="h-1 flex-1 rounded-full transition-colors"
+        :class="item.barClass"
+      />
+    </div>
   </div>
 </template>

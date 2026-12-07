@@ -19,17 +19,20 @@ const setValue = (key: string, value: unknown) => {
 <template>
   <div
     v-if="fields.length"
-    class="rounded-2xl border border-default bg-default overflow-hidden"
+    class="border-t border-default pt-5"
   >
-    <p class="px-5 pt-4 text-xs text-muted">
+    <p class="text-base font-semibold text-highlighted">
+      Mais detalhes
+    </p>
+
+    <p class="mt-0.5 text-sm text-muted">
       Opcional — quanto mais detalhes, mais rápido vende.
     </p>
 
-    <div class="divide-y divide-default">
+    <div class="mt-4 grid gap-5 sm:grid-cols-2">
       <div
         v-for="field in fields"
         :key="field.key"
-        class="px-5 py-4"
       >
         <UFormField
           :label="getAttributeFieldLabel(field)"

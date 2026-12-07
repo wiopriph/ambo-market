@@ -24,7 +24,7 @@ const postRoute = computed(() => ({ name: 'product-productId', params: { product
 </script>
 
 <template>
-  <div class="space-y-5 rounded-2xl border border-default bg-default px-5 py-8 text-center">
+  <div class="mx-auto max-w-md space-y-6 py-6 text-center">
     <div class="mx-auto flex size-14 items-center justify-center rounded-full bg-success/10 text-success">
       <UIcon
         name="i-lucide-check"
@@ -33,7 +33,7 @@ const postRoute = computed(() => ({ name: 'product-productId', params: { product
     </div>
 
     <div>
-      <h1 class="text-lg font-bold text-highlighted">
+      <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
         Anúncio publicado!
       </h1>
 
@@ -46,17 +46,17 @@ const postRoute = computed(() => ({ name: 'product-productId', params: { product
       <img
         :src="post.image"
         alt=""
-        class="size-16 shrink-0 rounded-lg bg-muted object-cover"
+        class="size-16 shrink-0 rounded-lg bg-elevated object-cover"
       >
 
       <div class="min-w-0">
         <p
-          class="truncate text-sm font-bold text-highlighted"
+          class="truncate text-base font-semibold text-highlighted"
           v-text="post.price"
         />
 
         <p
-          class="truncate text-sm text-toned"
+          class="truncate text-sm text-default"
           v-text="post.title"
         />
 
@@ -82,7 +82,7 @@ const postRoute = computed(() => ({ name: 'product-productId', params: { product
       <UButton
         :to="postRoute"
         color="neutral"
-        variant="ghost"
+        variant="outline"
         label="Ver anúncio"
         class="flex-1 justify-center"
       />

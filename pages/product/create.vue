@@ -523,29 +523,26 @@ watch(subcategory, () => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl space-y-3">
+  <div class="mx-auto w-full max-w-2xl space-y-6">
     <PostFormPublishedCard
       v-if="publishedPost"
       :post="publishedPost"
       @new-post="startNewPost"
     />
 
-    <div
-      v-if="!publishedPost"
-      class="rounded-2xl border border-default bg-default px-5 py-4"
-    >
-      <h1 class="text-lg font-bold text-highlighted">
+    <div v-if="!publishedPost">
+      <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
         Publicar anúncio
       </h1>
 
-      <p class="mt-0.5 text-sm text-muted">
+      <p class="mt-1 text-sm text-muted">
         Leva menos de um minuto — só o essencial.
       </p>
     </div>
 
     <form
       v-if="!publishedPost"
-      class="space-y-3"
+      class="space-y-6"
       @submit.prevent="createPost"
       @keydown.enter="blurOnEnter"
     >
@@ -613,16 +610,16 @@ watch(subcategory, () => {
         :actions="publishErrorActions"
       />
 
-      <div class="flex flex-col-reverse gap-2 sm:flex-row">
+      <div class="flex gap-2 border-t border-default pt-5">
         <UButton
           v-if="hasPrevStep"
           type="button"
           color="neutral"
-          variant="soft"
+          variant="outline"
           size="lg"
           icon="i-lucide-arrow-left"
           label="Voltar"
-          class="flex-1 justify-center"
+          class="justify-center"
           @click="goBack"
         />
 
@@ -661,17 +658,17 @@ watch(subcategory, () => {
           type="button"
           color="neutral"
           variant="ghost"
-          size="lg"
+          size="sm"
           label="Limpar formulário"
-          block
+          class="mx-auto flex text-muted"
           @click="showClearConfirm"
         />
 
         <div
           v-else
-          class="space-y-3 rounded-2xl border border-default bg-default px-5 py-4 text-center"
+          class="space-y-3 rounded-xl border border-default px-5 py-4 text-center"
         >
-          <p class="text-sm text-toned">
+          <p class="text-sm text-default">
             Apagar o texto e as fotos deste anúncio?
           </p>
 
@@ -680,7 +677,6 @@ watch(subcategory, () => {
               type="button"
               color="error"
               variant="soft"
-              size="lg"
               label="Sim, limpar"
               class="flex-1 justify-center"
               @click="clearFields"
@@ -689,8 +685,7 @@ watch(subcategory, () => {
             <UButton
               type="button"
               color="neutral"
-              variant="soft"
-              size="lg"
+              variant="outline"
               label="Cancelar"
               class="flex-1 justify-center"
               @click="hideClearConfirm"
@@ -702,7 +697,7 @@ watch(subcategory, () => {
 
     <div
       v-if="isLoading"
-      class="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-default/90 px-6 text-center backdrop-blur-sm"
+      class="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-default/95 px-6 text-center"
       role="status"
       aria-live="polite"
     >
