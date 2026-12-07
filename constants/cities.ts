@@ -3,6 +3,9 @@ export interface City {
   name: string;
 }
 
+/** Подпись для "без города": у записи all имя пустое. */
+export const ALL_CITIES_NAME = 'Toda Angola';
+
 export const CITIES: City[] = [
   {
     id: 'all',

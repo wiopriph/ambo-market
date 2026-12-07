@@ -19,7 +19,7 @@ import { getApiErrorStatus } from '~/utils/apiError';
 import formatCurrency from '~/utils/formatCurrency';
 import { formatFullDate } from '~/utils/formatDate';
 import { getPostRoute } from '~/utils/getPostRoute';
-import { getListingRoute, type ListingBreadcrumb } from '~/utils/listingNav';
+import { getListingRoute, getRootBreadcrumb, type ListingBreadcrumb } from '~/utils/listingNav';
 import { fillTemplate } from '~/utils/listingSeo';
 import { buildPostDescription } from '~/utils/postDescription';
 import { buildPostSchema } from '~/utils/postSchema';
@@ -259,7 +259,7 @@ const meta = computed(() => {
 const breadcrumbsList = computed(() => {
   const location = { cityId: postCityId.value, categoryId: categoryId.value };
   const breadcrumbs: ListingBreadcrumb[] = [
-    { title: 'Início', to: getListingRoute({ cityId: postCityId.value }) },
+    getRootBreadcrumb(postCityId.value),
     { title: postCategoryName.value, to: getListingRoute(location) },
   ];
 

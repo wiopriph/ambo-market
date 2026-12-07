@@ -18,12 +18,15 @@ const breadcrumbItems = computed(() =>
   props.items.map(item => ({ label: item.title, to: item.to })),
 );
 
-// свой key: на странице уже есть скрипт с key "jsonld", одинаковые ключи затирают друг друга
-const script = computed(() => [{
-  key: 'jsonld-breadcrumbs',
-  type: 'application/ld+json',
-  innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...breadcrumbList(props.items) }),
-}]);
+// свой key: на странице уже есть скрипт с key "jsonld", одинаковые ключи затирают друг друга.
+// Одна крошка - это не путь: разметку для неё не отдаём
+const script = computed(() => (props.items.length > 1 ?
+  [{
+    key: 'jsonld-breadcrumbs',
+    type: 'application/ld+json',
+    innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...breadcrumbList(props.items) }),
+  }] :
+  []));
 
 useHead({ script });
 </script>

@@ -12,7 +12,11 @@ export default defineAppConfig({
         item: 'shrink-0 last:flex-1 last:min-w-0',
         link: 'text-xs md:text-sm hover:text-primary aria-[current=page]:pointer-events-none',
         linkLabel: 'block whitespace-nowrap overflow-hidden text-ellipsis truncate aria-[current=page]:font-medium',
-        separator: 'mx-1 text-gray-400',
+        separator: 'mx-1 text-dimmed',
+      },
+
+      defaultVariants: {
+        color: 'neutral',
       },
     },
   },

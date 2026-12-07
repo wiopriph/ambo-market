@@ -1,6 +1,6 @@
 import type { RouteLocationRaw } from 'vue-router';
 import { CATEGORIES, getBrandName, getCategoryName, getSubcategoryName } from '~/constants/categories';
-import { getCityById } from '~/constants/cities';
+import { ALL_CITIES_NAME, getCityById } from '~/constants/cities';
 
 
 export type ListingBreadcrumb = { title: string; to?: RouteLocationRaw };
@@ -34,21 +34,26 @@ export function getListingRoute({ cityId, categoryId, subcategoryId, brandId }: 
   return { name: 'cityId', params: { cityId } };
 }
 
+/** Первая крошка: выбранный город или вся страна. */
+export function getRootBreadcrumb(cityId: string): Required<ListingBreadcrumb> {
+  const cityName = cityId === 'all' ? '' : getCityById(cityId)?.name;
+
+  return cityName ?
+    { title: cityName, to: getListingRoute({ cityId }) } :
+    { title: ALL_CITIES_NAME, to: { name: 'index' } };
+}
+
 /**
- * Крошки каталога: город (или главная), затем категория, подкатегория, бренд.
+ * Крошки каталога: город (или вся страна), затем категория, подкатегория, бренд.
  * Последний уровень без ссылки; при поиске он становится ссылкой, а запрос - последней крошкой.
  */
 export function buildListingBreadcrumbs(location: ListingLocation, searchQuery?: string): ListingBreadcrumb[] {
   const { cityId, categoryId = '', subcategoryId, brandId } = location;
-  const isCitySelected = cityId !== 'all';
+  const root = getRootBreadcrumb(cityId);
 
-  const root: ListingBreadcrumb = isCitySelected ?
-    { title: getCityById(cityId)?.name || 'Página inicial', to: getListingRoute({ cityId }) } :
-    { title: 'Página inicial', to: { name: 'index' } };
-
-  const levels: ListingBreadcrumb[] = [
-    { title: getCategoryName(categoryId), to: getListingRoute({ cityId, categoryId }) },
-  ];
+  const levels: ListingBreadcrumb[] = categoryId ?
+    [{ title: getCategoryName(categoryId), to: getListingRoute({ cityId, categoryId }) }] :
+    [];
 
   if (subcategoryId) {
     levels.push({
@@ -70,7 +75,12 @@ export function buildListingBreadcrumbs(location: ListingLocation, searchQuery?:
 
   const lastLevel = levels[levels.length - 1];
 
-  return [root, ...levels.slice(0, -1), ...(lastLevel ? [{ title: lastLevel.title }] : [])];
+  // на главной и странице города крошка одна: без неё заголовок на десктопе прыгает между страницами
+  if (!lastLevel) {
+    return [{ title: root.title }];
+  }
+
+  return [root, ...levels.slice(0, -1), { title: lastLevel.title }];
 }
 
 /** Плитки следующего уровня: категории, подкатегории или бренды. */
@@ -78,6 +88,7 @@ export function getListingPills({ cityId, categoryId, subcategoryId }: ListingLo
   if (!categoryId) {
     return CATEGORIES.map(category => ({
       title: category.name,
+      shortTitle: category.shortName,
       icon: category.icon,
       route: getListingRoute({ cityId, categoryId: category.id }),
     }));
@@ -88,7 +99,7 @@ export function getListingPills({ cityId, categoryId, subcategoryId }: ListingLo
   if (!subcategoryId) {
     return (category?.subcategories ?? []).map(subcategory => ({
       title: subcategory.name,
-      shortTitle: category.shortName,
+      shortTitle: subcategory.shortName,
       icon: subcategory.icon,
       route: getListingRoute({ cityId, categoryId, subcategoryId: subcategory.id }),
     }));
@@ -99,6 +110,5 @@ export function getListingPills({ cityId, categoryId, subcategoryId }: ListingLo
   return (subcategory?.brands ?? []).map(brand => ({
     title: brand.name,
     route: getListingRoute({ cityId, categoryId, subcategoryId, brandId: brand.id }),
-      shortTitle: subcategory.shortName,
   }));
 }

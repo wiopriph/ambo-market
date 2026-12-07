@@ -42,9 +42,7 @@ export function useListingPage({ scope, extraJsonLd = [] }: ListingPageOptions) 
     brandId: brandId.value,
   }));
 
-  const breadcrumbs = computed(() => (scope === 'catalog' ?
-    buildListingBreadcrumbs(location.value, searchQuery.value) :
-    []));
+  const breadcrumbs = computed(() => buildListingBreadcrumbs(location.value, searchQuery.value));
 
   // у бренда следующего уровня нет
   const pills = computed(() => (brandId.value ? [] : getListingPills(location.value)));

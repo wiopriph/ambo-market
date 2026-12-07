@@ -15,6 +15,7 @@ const {
   totalPages,
   isLoading,
   pills,
+  breadcrumbs,
   cityId,
   scrollToTopOnLoad,
 } = await useListingPage({ scope: 'home', extraJsonLd: [organization(), webSite()] });
@@ -28,6 +29,7 @@ const {
     :totalPages="totalPages"
     :isLoading="isLoading"
     :pills="pills"
+    :breadcrumbs="breadcrumbs"
     pillsClass="mb-6"
     @page-change="scrollToTopOnLoad"
   >
