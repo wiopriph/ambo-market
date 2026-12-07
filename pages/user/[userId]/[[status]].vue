@@ -26,47 +26,62 @@ const { data: posts } = await useAsyncData(
   { watch: [() => route.params] },
 );
 
-const EMPTY_TEXTS: Record<string, string> = {
-  all: 'Ainda não há anúncios.',
-  open: 'Nenhum anúncio ativo.',
-  closed: 'Nenhum anúncio vendido.',
+const EMPTY_STATES: Record<string, { title: string; text: string }> = {
+  all: { title: 'Ainda sem anúncios', text: 'Este vendedor ainda não publicou nada.' },
+  open: { title: 'Sem anúncios ativos', text: 'De momento este vendedor não tem nada à venda.' },
+  closed: { title: 'Sem anúncios vendidos', text: 'Os anúncios que o vendedor fechar aparecem aqui.' },
 };
 
-const tabs = computed(() => [
-  { label: 'Todos', to: { name: 'user-userId-status', params: { userId: userId.value, status: undefined } } },
-  { label: 'Ativo', to: { name: 'user-userId-status', params: { userId: userId.value, status: 'open' } } },
-  { label: 'Vendido', to: { name: 'user-userId-status', params: { userId: userId.value, status: 'closed' } } },
-]);
+// полный список уже загружен родительской страницей профиля
+const { data: allPosts } = useNuxtData<{ status: string }[]>(`user-posts-all-${userId.value}`);
 
-const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS.all);
+const countByStatus = (status: string) => (allPosts.value ?? []).filter(post => post.status === status).length;
+
+const tabs = computed(() => [
+  { label: 'Todos', status: undefined, count: (allPosts.value ?? []).length },
+  { label: 'Ativos', status: 'open', count: countByStatus('open') },
+  { label: 'Vendidos', status: 'closed', count: countByStatus('closed') },
+].map(tab => ({
+  ...tab,
+  to: { name: 'user-userId-status', params: { userId: userId.value, status: tab.status } },
+  isActive: (tab.status ?? 'all') === currentStatus.value,
+})));
+
+const emptyState = computed(() => EMPTY_STATES[currentStatus.value] ?? EMPTY_STATES.all);
 </script>
 
 <template>
   <div class="space-y-5">
-    <div class="grid grid-cols-3 gap-1 rounded-xl bg-elevated p-1">
+    <div class="flex gap-2 overflow-x-auto">
       <NuxtLink
         v-for="tab in tabs"
         :key="tab.label"
-        v-slot="{ isExactActive, href, navigate }"
+        v-slot="{ href, navigate }"
         :to="tab.to"
         custom
       >
         <a
           :href="href"
-          class="flex items-center justify-center rounded-lg py-2 text-sm font-medium transition-colors"
-          :class="isExactActive
-            ? 'bg-default shadow-sm text-highlighted'
-            : 'text-muted hover:text-highlighted'"
+          class="flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
+          :class="tab.isActive ? 'bg-inverted text-inverted' : 'bg-elevated text-muted hover:text-highlighted'"
+          :aria-current="tab.isActive ? 'page' : undefined"
           @click="navigate"
         >
           {{ tab.label }}
+
+          <span
+            class="opacity-70"
+            v-text="tab.count"
+          />
         </a>
       </NuxtLink>
     </div>
 
     <ProductList
       :list="posts ?? []"
-      :emptyText="emptyText"
+      :emptyTitle="emptyState?.title"
+      :emptyText="emptyState?.text"
+      :hasFeedbackLink="false"
     />
   </div>
 </template>

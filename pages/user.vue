@@ -54,15 +54,12 @@ const memberSince = computed(() => user.value?.createdAt ?
   formatFullDate(user.value.createdAt, 'pt') :
   '');
 
-const stats = computed(() => {
-  const list = allPosts.value ?? [];
+const activeCount = computed(() => (allPosts.value ?? []).filter(post => post.status === 'open').length);
 
-  return {
-    total: list.length,
-    active: list.filter(post => post.status === 'open').length,
-    sold: list.filter(post => post.status === 'closed').length,
-  };
-});
+const metaLine = computed(() => [
+  memberSince.value ? `Membro desde ${memberSince.value}` : '',
+  activeCount.value === 1 ? '1 anúncio ativo' : `${activeCount.value} anúncios ativos`,
+].filter(Boolean).join(' · '));
 
 const title = computed(() => `${userName.value} – Ambo Market`);
 const description = computed(() => `Veja o perfil e anúncios de ${userName.value} no Ambo Market.`);
@@ -103,70 +100,40 @@ useHead({
 </script>
 
 <template>
-  <div class="space-y-5">
-    <div class="rounded-2xl border border-default bg-default p-5 space-y-5">
-      <div class="flex items-start gap-4">
-        <UAvatar
-          v-bind="userAvatar"
-          size="2xl"
-          class="shrink-0 ring-2 ring-default"
+  <div class="space-y-6">
+    <div class="flex items-center gap-4">
+      <!-- с реферером Google отвечает на фото профиля 429 -->
+      <UAvatar
+        v-bind="userAvatar"
+        referrerpolicy="no-referrer"
+        size="3xl"
+        class="shrink-0"
+      />
+
+      <div class="min-w-0 flex-1">
+        <h1
+          class="truncate text-xl font-semibold text-highlighted sm:text-2xl"
+          v-text="userName"
         />
 
-        <div class="min-w-0 flex-1 pt-0.5">
-          <h1
-            class="truncate text-lg font-bold text-highlighted leading-tight"
-            v-text="userName"
-          />
-
-          <p
-            v-if="memberSince"
-            class="mt-0.5 text-xs text-muted"
-          >
-            Membro desde {{ memberSince }}
-          </p>
-        </div>
-
-        <div class="flex shrink-0 items-center gap-1.5">
-          <UButton
-            v-if="isCurrentUser"
-            icon="i-lucide-settings"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            :to="{ name: 'my-settings' }"
-            aria-label="Configurações"
-          />
-        </div>
+        <p
+          class="mt-0.5 text-sm text-muted"
+          v-text="metaLine"
+        />
       </div>
 
-      <div class="grid grid-cols-3 divide-x divide-default rounded-xl border border-default overflow-hidden">
-        <div class="flex flex-col items-center py-3 px-2">
-          <span
-            class="text-xl font-bold text-highlighted"
-            v-text="stats.total"
-          />
-
-          <span class="mt-0.5 text-xs text-muted">Total</span>
-        </div>
-
-        <div class="flex flex-col items-center py-3 px-2">
-          <span
-            class="text-xl font-bold text-success"
-            v-text="stats.active"
-          />
-
-          <span class="mt-0.5 text-xs text-muted">Ativo</span>
-        </div>
-
-        <div class="flex flex-col items-center py-3 px-2">
-          <span
-            class="text-xl font-bold text-highlighted"
-            v-text="stats.sold"
-          />
-
-          <span class="mt-0.5 text-xs text-muted">Vendido</span>
-        </div>
-      </div>
+      <UButton
+        v-if="isCurrentUser"
+        :to="{ name: 'my-settings' }"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        icon="i-lucide-settings"
+        aria-label="Definições"
+        class="shrink-0"
+      >
+        <span class="hidden sm:inline">Definições</span>
+      </UButton>
     </div>
 
     <NuxtPage />
