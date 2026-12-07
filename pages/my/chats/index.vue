@@ -47,7 +47,6 @@ const formatTime = (iso: string) => {
       icon="i-lucide-message-circle"
       title="Ainda não tem conversas"
       description="Toque em &quot;Mensagem&quot; num anúncio para falar com o vendedor."
-      class="mx-auto mt-5 max-w-md"
     />
 
     <div

@@ -67,13 +67,13 @@ const emptyDescription = computed(() => props.emptyText || 'Não encontrámos o 
 
   <div
     v-else
-    class="mt-5 mb-10 flex flex-col items-center gap-3"
+    class="flex flex-col items-center gap-3 pb-10"
   >
     <UEmpty
       icon="i-lucide-package-search"
       :title="emptyTitle"
       :description="emptyDescription"
-      class="mx-auto max-w-md"
+      class="pb-0 sm:pb-0"
     />
 
     <slot name="emptyAction" />

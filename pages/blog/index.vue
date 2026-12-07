@@ -203,8 +203,6 @@ const breadcrumbs = [
       icon="i-lucide-search-x"
       title="Nenhum artigo encontrado"
       description="Desculpe, nenhum artigo encontrado para essa pesquisa. Tente outro tema!"
-      variant="naked"
-      size="lg"
     />
 
     <div

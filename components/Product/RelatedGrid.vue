@@ -63,7 +63,8 @@ const getPostTo = (product: PostCard) => getPostCardRoute(product);
             v-else
             icon="i-lucide-image-off"
             title="Sem foto"
-            class="h-full"
+            size="sm"
+            class="h-full py-0 sm:py-0"
           />
         </div>
 

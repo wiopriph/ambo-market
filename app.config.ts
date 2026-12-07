@@ -19,5 +19,18 @@ export default defineAppConfig({
         color: 'neutral',
       },
     },
+
+    // пустые состояния без рамки: текст по центру на фоне страницы
+    empty: {
+      slots: {
+        root: 'gap-3 py-10 sm:py-14',
+        avatar: 'mb-1',
+        description: 'text-pretty',
+      },
+
+      defaultVariants: {
+        variant: 'naked',
+      },
+    },
   },
 });
