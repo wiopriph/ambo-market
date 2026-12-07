@@ -27,10 +27,10 @@ const { data: posts, status: fetchStatus } = await useAsyncData(
 
 const isLoading = computed(() => fetchStatus.value === 'pending');
 
-const EMPTY_TEXTS: Record<string, string> = {
-  all: 'Ainda não há anúncios.',
-  open: 'Nenhum anúncio ativo.',
-  closed: 'Nenhum anúncio vendido.',
+const EMPTY_STATES: Record<string, { title: string; text: string }> = {
+  all: { title: 'Ainda não tem anúncios', text: 'Publique o primeiro: é grátis e demora um minuto.' },
+  open: { title: 'Nenhum anúncio ativo', text: 'Os anúncios publicados aparecem aqui.' },
+  closed: { title: 'Nenhum anúncio vendido', text: 'Os anúncios que fechar aparecem aqui.' },
 };
 
 const TABS = [
@@ -45,16 +45,17 @@ const tabs = computed(() => TABS.map(tab => ({
   isActive: tab.status === currentStatus.value,
 })));
 
-const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS.all);
+const emptyState = computed(() => EMPTY_STATES[currentStatus.value] ?? EMPTY_STATES.all);
+const isAllTab = computed(() => currentStatus.value === 'all');
 </script>
 
 <template>
   <div class="space-y-4">
-    <h1 class="text-lg font-bold text-highlighted">
+    <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
       Meus anúncios
     </h1>
 
-    <div class="grid grid-cols-3 gap-1 rounded-xl bg-elevated p-1">
+    <div class="flex gap-2">
       <NuxtLink
         v-for="tab in tabs"
         :key="tab.label"
@@ -64,8 +65,9 @@ const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS
       >
         <a
           :href="href"
-          class="flex items-center justify-center rounded-lg py-2 text-sm font-medium transition-colors"
-          :class="tab.isActive ? 'bg-default shadow-sm text-highlighted' : 'text-muted hover:text-highlighted'"
+          class="rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
+          :class="tab.isActive ? 'bg-inverted text-inverted' : 'bg-elevated text-muted hover:text-highlighted'"
+          :aria-current="tab.isActive ? 'page' : undefined"
           @click="navigate"
         >
           {{ tab.label }}
@@ -76,7 +78,20 @@ const emptyText = computed(() => EMPTY_TEXTS[currentStatus.value] ?? EMPTY_TEXTS
     <ProductList
       :list="(posts as any)"
       :isLoading="isLoading"
-      :emptyText="emptyText"
-    />
+      :emptyTitle="emptyState?.title"
+      :emptyText="emptyState?.text"
+      :hasFeedbackLink="false"
+    >
+      <template
+        v-if="isAllTab"
+        #emptyAction
+      >
+        <UButton
+          label="Publicar anúncio"
+          icon="i-lucide-plus"
+          :to="{ name: 'product-create' }"
+        />
+      </template>
+    </ProductList>
   </div>
 </template>

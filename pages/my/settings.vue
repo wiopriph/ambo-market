@@ -155,104 +155,73 @@ const saveSettings = handleSubmit.withControlled(async () => {
 <template>
   <form
     v-if="currentUser"
-    class="max-w-xl space-y-3"
+    class="max-w-xl space-y-5"
     @submit.prevent="saveSettings"
   >
-    <h1 class="text-lg font-bold text-highlighted">
+    <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
       Configurações
     </h1>
 
-    <div class="rounded-2xl border border-default bg-default p-5">
-      <input
-        ref="photoInputRef"
-        class="hidden"
-        type="file"
-        accept="image/jpg,image/jpeg,image/png,image/bmp"
-        @change="selectPhoto"
-      >
+    <input
+      ref="photoInputRef"
+      class="hidden"
+      type="file"
+      accept="image/jpg,image/jpeg,image/png,image/bmp"
+      @change="selectPhoto"
+    >
 
-      <button
+    <div class="flex items-center gap-4">
+      <UAvatar
+        :src="photoPreviewUrl || undefined"
+        :alt="name || 'Foto'"
+        :text="name"
+        size="3xl"
+      />
+
+      <UButton
         type="button"
-        aria-label="Alterar foto"
-        class="flex w-full items-center gap-4 text-left"
+        label="Alterar foto"
+        icon="i-lucide-camera"
+        color="neutral"
+        variant="outline"
         @click="openPhotoDialog"
-      >
-        <div class="relative shrink-0">
-          <UAvatar
-            :src="photoPreviewUrl || undefined"
-            :alt="name || 'Foto'"
-            :text="name"
-            size="2xl"
-            class="ring-2 ring-default"
-          />
-
-          <span
-            class="absolute bottom-0 right-0 flex size-6 items-center justify-center rounded-full bg-primary shadow-sm"
-          >
-            <UIcon
-              name="i-lucide-camera"
-              class="size-3.5 text-white"
-            />
-          </span>
-        </div>
-
-        <div class="min-w-0">
-          <p class="text-sm font-semibold text-highlighted">
-            Foto
-          </p>
-
-          <p class="mt-0.5 text-xs text-muted">
-            Alterar foto
-          </p>
-        </div>
-
-        <UIcon
-          name="i-lucide-chevron-right"
-          class="ml-auto size-4 shrink-0 text-muted"
-        />
-      </button>
+      />
     </div>
 
-    <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
-      <div class="px-5 py-4">
-        <UFormField
-          label="Nome"
-          :error="errors.name"
-          name="name"
-          required
-        >
-          <UInput
-            v-model="name"
-            name="name"
-            type="text"
-            autocomplete="name"
-            placeholder="O seu nome"
-            size="lg"
-            class="w-full"
-          />
-        </UFormField>
-      </div>
+    <UFormField
+      label="Nome"
+      :error="errors.name"
+      name="name"
+      required
+    >
+      <UInput
+        v-model="name"
+        name="name"
+        type="text"
+        autocomplete="name"
+        placeholder="O seu nome"
+        size="lg"
+        class="w-full"
+      />
+    </UFormField>
 
-      <div class="px-5 py-4">
-        <UFormField
-          label="Número de telefone"
-          :error="errors.phone"
-          name="phone"
-          required
-        >
-          <UInput
-            v-model="phone"
-            name="phone"
-            type="tel"
-            autocomplete="tel-national"
-            inputmode="tel"
-            placeholder="+244 900 000 000"
-            size="lg"
-            class="w-full"
-          />
-        </UFormField>
-      </div>
-    </div>
+    <UFormField
+      label="Número de telefone"
+      :error="errors.phone"
+      name="phone"
+      required
+    >
+      <UInput
+        v-model="phone"
+        name="phone"
+        type="tel"
+        autocomplete="tel-national"
+        inputmode="tel"
+        placeholder="+244 900 000 000"
+        size="lg"
+        class="w-full"
+      />
+    </UFormField>
 
     <UAlert
       v-if="backendError"
@@ -267,11 +236,11 @@ const saveSettings = handleSubmit.withControlled(async () => {
       color="primary"
       size="lg"
       :loading="isLoading"
-      block
       label="Guardar alterações"
+      class="w-full justify-center sm:w-auto"
     />
 
-    <div class="flex justify-center border-t border-default pt-3 md:justify-start">
+    <div class="flex justify-center border-t border-default pt-4 sm:justify-start">
       <UButton
         type="button"
         color="error"

@@ -11,6 +11,8 @@ interface ListProps {
   isLoading?: boolean;
   emptyTitle?: string;
   emptyText?: string;
+  /** ссылка "не нашли, что искали" уместна только в поиске по каталогу */
+  hasFeedbackLink?: boolean;
 }
 
 
@@ -19,6 +21,7 @@ const props = withDefaults(defineProps<ListProps>(), {
   isLoading: false,
   emptyTitle: '',
   emptyText: '',
+  hasFeedbackLink: true,
 });
 
 const hasList = computed(() => Array.isArray(props.list) && props.list.length);
@@ -73,7 +76,10 @@ const emptyDescription = computed(() => props.emptyText || 'Não encontrámos o 
       class="mx-auto max-w-md"
     />
 
+    <slot name="emptyAction" />
+
     <button
+      v-if="hasFeedbackLink"
       type="button"
       class="text-sm text-muted underline underline-offset-4 transition hover:text-primary"
       @click="openFeedback('idea')"

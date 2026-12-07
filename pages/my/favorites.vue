@@ -25,7 +25,7 @@ watch(favoriteIds, (ids, oldIds) => {
 
 <template>
   <div class="space-y-4">
-    <h1 class="text-lg font-bold text-highlighted">
+    <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
       Favoritos
     </h1>
 
@@ -34,6 +34,7 @@ watch(favoriteIds, (ids, oldIds) => {
       :isLoading="isLoading"
       emptyTitle="Ainda não tem favoritos"
       emptyText="Toque no coração de um anúncio para o guardar aqui."
+      :hasFeedbackLink="false"
     />
   </div>
 </template>
