@@ -23,102 +23,178 @@ const emit = defineEmits<{
   whatsapp: [];
 }>();
 
+const toast = useToast();
+
 const isBar = computed(() => props.layout === 'bar');
 const buttonLayout = computed(() => (isBar.value ? { class: 'flex-1' } : { block: true }));
 
 const canShowCloseButton = computed(() => props.isOwner && props.canClose);
-// владельцу свой контакт не нужен: у него только закрытие объявления
-const isContactVisible = computed(() => !props.isOwner);
-const isCallDisabled = computed(() => !props.phoneLink || props.isUnavailable);
+const canContact = computed(() => !props.isOwner && !props.isUnavailable);
+// без телефона сообщение остаётся единственным способом связи: оно и главное
+const chatButtonStyle = computed(() => (props.hasContact ?
+  { color: 'neutral' as const, variant: 'outline' as const } :
+  { color: 'primary' as const, variant: 'solid' as const }));
+
+const isSheetOpen = ref(false);
+// на десктопе номер раскрывается на месте, шторка только в мобильной панели
+const isPhoneInline = computed(() => !isBar.value && !!props.revealedPhone);
+
+const onCallClick = () => {
+  emit('showContact');
+
+  if (isBar.value) {
+    isSheetOpen.value = true;
+  }
+};
+
+// номер не пришёл: об ошибке уже сказал toast, пустую шторку не держим
+watch(() => props.isContactLoading, (isLoading) => {
+  if (!isLoading && !props.revealedPhone) {
+    isSheetOpen.value = false;
+  }
+});
+
+const copyPhone = async () => {
+  if (!props.revealedPhone) {
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(props.revealedPhone);
+    toast.add({ title: 'Número copiado', icon: 'i-lucide-check' });
+  } catch {
+    toast.add({ title: 'Não foi possível copiar o número', color: 'error' });
+  }
+};
 </script>
 
 <template>
-  <UButton
-    v-if="!isOwner"
-    label="Conversar"
-    icon="i-lucide-message-circle"
-    color="primary"
-    variant="soft"
-    v-bind="buttonLayout"
-    :loading="isChatLoading"
-    :disabled="isUnavailable"
-    @click="emit('chat')"
-  />
-
   <UButton
     v-if="canShowCloseButton"
     label="Fechar anúncio"
     icon="i-lucide-lock"
     color="neutral"
-    variant="soft"
+    variant="outline"
+    size="lg"
     v-bind="buttonLayout"
     @click="emit('closePost')"
   />
 
-  <template v-if="isContactVisible">
-    <UButton
-      v-if="!hasContact"
-      label="Contacto indisponível"
-      icon="i-lucide-phone-off"
-      color="neutral"
-      variant="soft"
-      v-bind="buttonLayout"
-      disabled
-    />
+  <p
+    v-else-if="isUnavailable"
+    class="flex-1 py-2 text-center text-sm text-muted"
+  >
+    Este anúncio já não está disponível
+  </p>
 
-    <UButton
-      v-else-if="!revealedPhone"
-      label="Mostrar contacto"
-      icon="i-lucide-phone"
-      color="primary"
-      v-bind="buttonLayout"
-      :loading="isContactLoading"
-      :disabled="isUnavailable"
-      @click="emit('showContact')"
-    />
-
-    <template v-else>
+  <template v-if="canContact">
+    <template v-if="isPhoneInline">
       <p
-        v-if="!isBar"
-        class="text-center text-sm font-semibold text-highlighted"
+        class="text-center text-lg font-semibold text-highlighted"
         v-text="revealedPhone"
       />
 
       <UButton
-        label="Ligar ao vendedor"
+        label="Ligar"
         :href="phoneLink"
         icon="i-lucide-phone"
         color="primary"
-        v-bind="buttonLayout"
-        :disabled="isCallDisabled"
+        size="lg"
+        block
         @click="emit('call')"
       />
 
-      <template v-if="whatsappLink">
-        <UButton
-          v-if="isBar"
-          icon="i-simple-icons-whatsapp"
-          size="md"
-          :href="whatsappLink"
-          target="_blank"
-          aria-label="Contactar no WhatsApp"
-          :class="WHATSAPP_CLASS"
-          :disabled="isUnavailable"
-          @click="emit('whatsapp')"
-        />
-
-        <UButton
-          v-else
-          label="WhatsApp"
-          :href="whatsappLink"
-          target="_blank"
-          icon="i-simple-icons-whatsapp"
-          block
-          :disabled="isUnavailable"
-          :class="WHATSAPP_CLASS"
-          @click="emit('whatsapp')"
-        />
-      </template>
+      <UButton
+        v-if="whatsappLink"
+        label="WhatsApp"
+        :href="whatsappLink"
+        target="_blank"
+        icon="i-simple-icons-whatsapp"
+        size="lg"
+        block
+        :class="WHATSAPP_CLASS"
+        @click="emit('whatsapp')"
+      />
     </template>
+
+    <UButton
+      label="Mensagem"
+      icon="i-lucide-message-circle"
+      size="lg"
+      v-bind="{ ...buttonLayout, ...chatButtonStyle }"
+      :class="isBar ? 'order-first' : ''"
+      :loading="isChatLoading"
+      @click="emit('chat')"
+    />
+
+    <UButton
+      v-if="hasContact && !isPhoneInline"
+      label="Ligar"
+      icon="i-lucide-phone"
+      color="primary"
+      size="lg"
+      v-bind="buttonLayout"
+      :class="isBar ? '' : 'order-first'"
+      :loading="!isBar && isContactLoading"
+      @click="onCallClick"
+    />
+
+    <UDrawer
+      v-if="isBar"
+      v-model:open="isSheetOpen"
+      direction="bottom"
+      title="Contactar o vendedor"
+      description="Número de telefone do vendedor"
+      :ui="{ description: 'sr-only' }"
+    >
+      <template #body>
+        <div class="flex flex-col gap-2 pb-2">
+          <USkeleton
+            v-if="!revealedPhone"
+            class="mx-auto mb-2 h-8 w-48"
+          />
+
+          <p
+            v-else
+            class="mb-2 text-center text-2xl font-semibold text-highlighted"
+            v-text="revealedPhone"
+          />
+
+          <UButton
+            label="Ligar agora"
+            :href="phoneLink"
+            icon="i-lucide-phone"
+            color="primary"
+            size="xl"
+            block
+            :disabled="!phoneLink"
+            @click="emit('call')"
+          />
+
+          <UButton
+            label="WhatsApp"
+            :href="whatsappLink"
+            target="_blank"
+            icon="i-simple-icons-whatsapp"
+            size="xl"
+            block
+            :disabled="!whatsappLink"
+            :class="WHATSAPP_CLASS"
+            @click="emit('whatsapp')"
+          />
+
+          <UButton
+            label="Copiar número"
+            icon="i-lucide-copy"
+            color="neutral"
+            variant="outline"
+            size="xl"
+            block
+            :disabled="!revealedPhone"
+            @click="copyPhone"
+          />
+        </div>
+      </template>
+    </UDrawer>
   </template>
 </template>

@@ -404,7 +404,7 @@ const summary = computed(() => ({
 </script>
 
 <template>
-  <div class="space-y-4 pb-24 lg:pb-0">
+  <div class="space-y-4 pb-20 lg:pb-0">
     <UBreadcrumb
       :items="breadcrumbItems"
       class="overflow-x-auto"
@@ -448,7 +448,7 @@ const summary = computed(() => ({
             :seller="seller"
             :profileRoute="sellerProfileRoute"
           >
-            <div class="hidden px-5 py-4 space-y-2 lg:block">
+            <div class="hidden flex-col gap-2 px-5 py-4 lg:flex">
               <ProductContactActions
                 v-bind="contactActions"
                 layout="sidebar"
@@ -469,24 +469,18 @@ const summary = computed(() => ({
         </aside>
       </div>
 
-      <div class="fixed inset-x-0 bottom-0 z-20 border-t border-default bg-default/95 backdrop-blur-sm lg:hidden">
-        <div class="px-4 py-3 space-y-2">
-          <p
-            class="text-xl font-bold text-highlighted"
-            v-text="formattedPrice"
+      <!-- высота как у нижней навигации: панель занимает её место -->
+      <div class="fixed inset-x-0 bottom-0 z-20 border-t border-default bg-default pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <div class="flex h-16 items-center gap-2 px-4">
+          <ProductContactActions
+            v-bind="contactActions"
+            layout="bar"
+            @chat="openChat"
+            @close-post="openClosePostModal"
+            @show-contact="showContact"
+            @call="trackCall"
+            @whatsapp="trackWhatsapp"
           />
-
-          <div class="flex gap-2">
-            <ProductContactActions
-              v-bind="contactActions"
-              layout="bar"
-              @chat="openChat"
-              @close-post="openClosePostModal"
-              @show-contact="showContact"
-              @call="trackCall"
-              @whatsapp="trackWhatsapp"
-            />
-          </div>
         </div>
       </div>
 
