@@ -404,10 +404,10 @@ const summary = computed(() => ({
 </script>
 
 <template>
-  <div class="space-y-4 pb-20 lg:pb-0">
+  <div class="space-y-8 pb-20 lg:pb-0">
     <UBreadcrumb
       :items="breadcrumbItems"
-      class="overflow-x-auto"
+      class="mb-4 overflow-x-auto"
     />
 
     <ProductRemovedNotice
@@ -417,38 +417,32 @@ const summary = computed(() => ({
     />
 
     <section v-else-if="post && seller">
-      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div class="space-y-4">
-          <ProductGallery
-            :images="productImages"
-            :title="post.title"
-            :statusLabel="statusLabel"
-            :statusColor="statusColor"
-            @photo-click="trackPhotoClick"
-          />
+      <!--
+        один DOM на оба экрана: на мобилке колонка идёт по order (фото, цена, описание,
+        продавец), на десктопе aside становится закреплённой карточкой справа
+      -->
+      <div class="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-x-8">
+        <ProductGallery
+          :images="productImages"
+          :title="post.title"
+          :statusLabel="statusLabel"
+          :statusColor="statusColor"
+          class="order-1 lg:col-start-1 lg:row-start-1"
+          @photo-click="trackPhotoClick"
+        />
 
+        <aside class="contents lg:sticky lg:top-16 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-5 lg:rounded-xl lg:border lg:border-default lg:p-5">
           <ProductSummary
             v-bind="summary"
-            layout="mobile"
-          />
-
-          <ProductDescription
-            :description="post.description"
-            :details="productDetails"
-          />
-        </div>
-
-        <aside class="space-y-4 lg:sticky lg:top-[74px] lg:self-start">
-          <ProductSummary
-            v-bind="summary"
-            layout="desktop"
+            class="order-2"
           />
 
           <ProductSellerCard
             :seller="seller"
             :profileRoute="sellerProfileRoute"
+            class="order-4"
           >
-            <div class="hidden flex-col gap-2 px-5 py-4 lg:flex">
+            <div class="hidden flex-col gap-2 lg:flex">
               <ProductContactActions
                 v-bind="contactActions"
                 layout="sidebar"
@@ -464,9 +458,16 @@ const summary = computed(() => ({
           <ProductSafetyTips
             :canReport="!isOwnerUser"
             :isReported="isReported"
+            class="order-5"
             @report="openReport"
           />
         </aside>
+
+        <ProductDescription
+          :description="post.description"
+          :details="productDetails"
+          class="order-3 lg:col-start-1 lg:row-start-2"
+        />
       </div>
 
       <!-- высота как у нижней навигации: панель занимает её место -->
@@ -515,7 +516,7 @@ const summary = computed(() => ({
 
     <div
       v-if="post"
-      class="rounded-2xl border border-default bg-default px-5 py-4"
+      class="border-t border-default pt-8"
     >
       <SeoProductText
         :productTitle="post.title ?? ''"

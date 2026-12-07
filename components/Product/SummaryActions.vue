@@ -15,7 +15,7 @@ const { pushEvent } = useAnalyticsEvent();
 const { isFavorite, toggleFavorite } = useFavorites();
 
 const isPostFavorite = computed(() => isFavorite(props.postId));
-const favoriteClass = computed(() => (isPostFavorite.value ? 'text-red-500' : ''));
+const favoriteClass = computed(() => (isPostFavorite.value ? 'text-error' : ''));
 const favoriteLabel = computed(() => (isPostFavorite.value ? 'Remover dos favoritos' : 'Adicionar aos favoritos'));
 
 const onFavoriteClick = () => {

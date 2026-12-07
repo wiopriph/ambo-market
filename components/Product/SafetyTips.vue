@@ -13,11 +13,11 @@ const reportLabel = computed(() =>
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default px-5 py-4">
+  <div class="border-t border-default pt-5">
     <div class="flex items-center gap-2">
       <UIcon
         name="i-lucide-shield-check"
-        class="size-4 shrink-0 text-primary"
+        class="size-4 shrink-0 text-muted"
       />
 
       <p class="text-sm font-semibold text-highlighted">

@@ -34,39 +34,37 @@ const sellerName = computed(() => props.seller.name ?? undefined);
 </script>
 
 <template>
-  <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
-    <div class="px-5 py-4">
-      <UUser
-        :name="sellerName"
-        :avatar="avatar"
-        :to="profileRoute"
-        size="lg"
+  <div class="flex flex-col gap-4 border-t border-default pt-5">
+    <UUser
+      :name="sellerName"
+      :avatar="avatar"
+      :to="profileRoute"
+      size="lg"
+    >
+      <template
+        v-if="hasMeta"
+        #description
       >
-        <template
-          v-if="hasMeta"
-          #description
-        >
-          <span
-            v-if="memberSince"
-            class="block"
-            v-text="memberSince"
-          />
+        <span
+          v-if="memberSince"
+          class="block"
+          v-text="memberSince"
+        />
 
-          <span
-            v-if="activePosts"
-            class="block"
-            v-text="activePosts"
-          />
-        </template>
+        <span
+          v-if="activePosts"
+          class="block"
+          v-text="activePosts"
+        />
+      </template>
 
-        <template
-          v-else
-          #description
-        >
-          Vendedor
-        </template>
-      </UUser>
-    </div>
+      <template
+        v-else
+        #description
+      >
+        Vendedor
+      </template>
+    </UUser>
 
     <slot />
   </div>
