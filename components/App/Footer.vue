@@ -85,8 +85,6 @@ const socialLinks = [
               target="_blank"
               rel="noopener noreferrer"
             />
-
-            <UColorModeButton size="sm" />
           </div>
         </div>
 
@@ -150,9 +148,13 @@ const socialLinks = [
           Cabinda e toda Angola. Carros, imóveis, telemóveis, eletrónica e serviços.
         </p>
 
-        <p class="mt-3 text-xs text-muted">
-          © {{ year }} Ambo.Market
-        </p>
+        <div class="mt-3 flex items-center justify-between gap-4">
+          <p class="text-xs text-muted">
+            © {{ year }} Ambo.Market
+          </p>
+
+          <UColorModeButton size="sm" />
+        </div>
       </div>
     </div>
   </footer>

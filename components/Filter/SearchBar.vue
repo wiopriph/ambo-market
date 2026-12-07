@@ -3,10 +3,10 @@ import { useDebounceFn } from '@vueuse/core';
 import { usePosts } from '~/composables/usePosts';
 import type { Filters } from '~/composables/usePosts/types';
 import { DEFAULT_FILTERS } from '~/constants/filters';
-import { ALL_CITIES_NAME, CITIES } from '~/constants/cities';
 import { getCategoryName } from '~/constants/categories';
 import getObjectDifferences from '~/utils/getObjectDifferences';
-import { SEARCH_SUBMIT, SELECT_CITY } from '~/constants/analytics-events';
+import { getListingRouteParams } from '~/utils/listingRouteParams';
+import { SEARCH_SUBMIT } from '~/constants/analytics-events';
 
 
 const route = useRoute();
@@ -23,38 +23,13 @@ const {
   attrs,
 } = usePosts();
 
-const citiesList = computed(() => CITIES.map(city => ({
-  label: city.name || ALL_CITIES_NAME,
-  value: city.id,
-})));
-
-const currentCityLabel = computed(
-  () => citiesList.value.find(c => c.value === cityId.value)?.label || ALL_CITIES_NAME,
-);
-
 const activeFiltersCount = computed(
   () => [categoryId.value, subcategoryId.value, brandId.value].filter(Boolean).length +
     Object.keys(attrs.value).length,
 );
 
-const buildParams = () => {
-  const params: Record<string, string> = { cityId: cityId.value || 'all' };
-
-  for (const key of ['categoryId', 'subcategoryId', 'brandId']) {
-    const val = route.params[key];
-
-    if (val) {
-      params[key] = val as string;
-    } else {
-      break;
-    }
-  }
-
-  return params;
-};
-
 const navigateDebounced = useDebounceFn((value: string) => {
-  const params = buildParams();
+  const params = getListingRouteParams(route.params, cityId.value);
   const query = getObjectDifferences({ ...currentFilters.value, q: value }, DEFAULT_FILTERS);
 
   pushEvent(SEARCH_SUBMIT, { query: value });
@@ -65,14 +40,6 @@ const searchQuery = computed({
   get: () => getFilter('q') || '',
   set: (value: string) => navigateDebounced(value),
 });
-
-const setCity = (newCityId: string) => {
-  pushEvent(SELECT_CITY, { 'city_id': newCityId });
-
-  const params = { ...buildParams(), cityId: newCityId || 'all' };
-
-  navigateTo({ name: Object.keys(params).join('-'), params, query: { ...currentFilters.value } });
-};
 
 const removeFilter = (key: keyof Filters) => {
   const filters = { ...currentFilters.value };
@@ -104,12 +71,6 @@ const searchPlaceholder = computed(() =>
 );
 
 const isFilterOpen = ref(false);
-const isCityOpen = ref(false);
-
-const selectCity = (newCityId: string) => {
-  setCity(newCityId);
-  isCityOpen.value = false;
-};
 </script>
 
 <template>
@@ -129,41 +90,10 @@ const selectCity = (newCityId: string) => {
       >
     </div>
 
-    <UPopover
-      v-model:open="isCityOpen"
-      :content="{ align: 'start' }"
-    >
-      <button
-        class="flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-left transition-colors hover:bg-accented/60 lg:h-7"
-        :class="{ 'bg-accented/60': isCityOpen }"
-        type="button"
-      >
-        <UIcon
-          name="i-lucide-map-pin"
-          class="size-3.5 shrink-0 text-muted"
-        />
-
-        <span
-          class="max-w-24 truncate text-sm font-medium text-default sm:max-w-none"
-          v-text="currentCityLabel"
-        />
-      </button>
-
-      <template #content>
-        <div class="w-48 py-1">
-          <button
-            v-for="city in citiesList"
-            :key="city.value"
-            class="flex w-full items-center px-3 py-2 text-sm transition hover:bg-elevated"
-            :class="city.value === cityId ? 'text-primary font-medium' : 'text-highlighted'"
-            type="button"
-            @click="selectCity(city.value)"
-          >
-            {{ city.label }}
-          </button>
-        </div>
-      </template>
-    </UPopover>
+    <!-- от md город стоит в служебной строке шапки -->
+    <div class="md:hidden">
+      <FilterCitySelect variant="search" />
+    </div>
 
     <button
       :class="{ 'bg-accented/60': activeFiltersCount > 0 }"

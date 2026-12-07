@@ -6,7 +6,6 @@ import {
   CLICK_MY_ADS_BUTTON,
   CLICK_POST_AD_BUTTON,
   CLICK_SETTINGS_BUTTON,
-  CLICK_USER_BUTTON,
 } from '~/constants/analytics-events';
 import { usePosts } from '~/composables/usePosts';
 import { useUser } from '~/composables/useUser';
@@ -44,44 +43,12 @@ const goToCreatePage = () => {
   navigateTo({ name: 'product-create' });
 };
 
-const { signOut } = useAuth();
-
-// сначала уходим с закрытых страниц: без сессии они ломаются
-const logout = async () => {
-  await navigateTo('/');
-  await signOut();
-};
-
-const accountItems = computed(() => [
-  [
-    {
-      label: 'Meus anúncios',
-      icon: 'i-lucide-list',
-      to: { name: 'my-ads' },
-      onSelect: () => pushEvent(CLICK_MY_ADS_BUTTON),
-    },
-    {
-      label: 'Favoritos',
-      icon: 'i-lucide-heart',
-      to: { name: 'my-favorites' },
-      onSelect: () => pushEvent(CLICK_FAVORITES_BUTTON),
-    },
-    {
-      label: 'Configurações',
-      icon: 'i-lucide-settings',
-      to: { name: 'my-settings' },
-      onSelect: () => pushEvent(CLICK_SETTINGS_BUTTON),
-    },
-  ],
-  [
-    {
-      label: 'Sair',
-      icon: 'i-lucide-log-out',
-      color: 'error' as const,
-      onSelect: logout,
-    },
-  ],
-]);
+// разделы аккаунта: гостю показываем те же ссылки, они ведут на вход
+const accountLinks = [
+  { label: 'Meus anúncios', icon: 'i-lucide-list', to: { name: 'my-ads' }, event: CLICK_MY_ADS_BUTTON },
+  { label: 'Mensagens', icon: 'i-lucide-message-circle', to: { name: 'my-chats' }, event: CLICK_CHATS_BUTTON, hasBadge: true },
+  { label: 'Favoritos', icon: 'i-lucide-heart', to: { name: 'my-favorites' }, event: CLICK_FAVORITES_BUTTON },
+];
 
 const profileName = computed(() => currentUser.value?.name || 'Conta');
 const profileInitial = computed(() => profileName.value.charAt(0).toUpperCase());
@@ -90,13 +57,40 @@ const { count: unreadCount, badgeText: unreadBadge } = useChatUnread();
 
 // переписка на мобилке полноэкранная - хедер там не нужен
 const isChatDetailPage = computed(() => useRoute().name === 'my-chats-chatId');
-
-const onAccountClick = () => {
-  pushEvent(CLICK_USER_BUTTON);
-};
 </script>
 
 <template>
+  <!-- служебная строка не закреплена: при прокрутке остаётся только строка с поиском -->
+  <nav
+    aria-label="Conta"
+    class="hidden bg-default md:block"
+  >
+    <div class="mx-auto flex h-9 max-w-[1280px] items-center gap-6 px-6">
+      <FilterCitySelect variant="bar" />
+
+      <NuxtLink
+        v-for="link in accountLinks"
+        :key="link.label"
+        :to="link.to"
+        class="flex items-center gap-1.5 text-sm text-muted transition-colors first-of-type:ml-auto hover:text-highlighted"
+        @click="pushEvent(link.event)"
+      >
+        <UIcon
+          :name="link.icon"
+          class="size-4"
+        />
+
+        {{ link.label }}
+
+        <span
+          v-if="link.hasBadge && unreadCount"
+          class="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-inverted"
+          v-text="unreadBadge"
+        />
+      </NuxtLink>
+    </div>
+  </nav>
+
   <header
     class="sticky top-0 z-50 border-b border-default bg-default"
     :class="isChatDetailPage ? 'hidden md:block' : ''"
@@ -122,51 +116,28 @@ const onAccountClick = () => {
             color="primary"
             icon="i-lucide-plus"
             size="md"
-            aria-label="Publicar anúncio"
+            label="Publicar anúncio"
+            class="hidden md:inline-flex"
             @click="goToCreatePage"
-          >
-            <span class="hidden md:inline">Publicar anúncio</span>
-          </UButton>
+          />
 
+          <!-- меню у аватара нет: разделы стоят в служебной строке и нижней навигации, выход лежит в настройках -->
           <UButton
-            v-if="isLoggedIn"
-            aria-label="Mensagens"
-            icon="i-lucide-message-circle"
+            v-if="isLoggedIn && currentUser"
+            :to="{ name: 'my-settings' }"
+            aria-label="Configurações"
             color="neutral"
             variant="ghost"
-            class="relative hidden md:inline-flex"
-            :to="{ name: 'my-chats' }"
-            @click="pushEvent(CLICK_CHATS_BUTTON)"
+            class="rounded-full p-0"
+            @click="pushEvent(CLICK_SETTINGS_BUTTON)"
           >
-            <span
-              v-if="unreadCount"
-              class="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold leading-none text-inverted"
-              v-text="unreadBadge"
+            <UAvatar
+              :src="currentUser.avatarUrl || undefined"
+              :alt="profileName"
+              :text="profileInitial"
+              size="md"
             />
           </UButton>
-
-          <UColorModeButton class="hidden md:inline-flex" />
-
-          <LazyUDropdownMenu
-            v-if="isLoggedIn && currentUser"
-            :items="accountItems"
-            :content="{ align: 'end', sideOffset: 10 }"
-          >
-            <UButton
-              aria-label="Conta"
-              color="neutral"
-              variant="ghost"
-              class="rounded-full p-0"
-              @click="onAccountClick"
-            >
-              <UAvatar
-                :src="currentUser.avatarUrl || undefined"
-                :alt="profileName"
-                :text="profileInitial"
-                size="md"
-              />
-            </UButton>
-          </LazyUDropdownMenu>
 
           <UButton
             v-else
