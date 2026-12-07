@@ -206,26 +206,31 @@ const clearAllFilters = () => {
   <UDrawer
     v-model:open="open"
     direction="bottom"
+    title="Filtros"
+    description="Filtrar anúncios por categoria, preço e características"
+    :ui="{ description: 'sr-only' }"
   >
     <template #header>
-      <div class="flex items-center justify-between px-4 py-3">
-        <span class="font-semibold">Filtros</span>
+      <div class="mx-auto flex w-full max-w-xl items-center justify-between">
+        <span class="font-semibold text-highlighted">Filtros</span>
 
         <UButton
           icon="i-lucide-x"
           color="neutral"
           variant="ghost"
           size="sm"
+          aria-label="Fechar"
           @click="emit('close')"
         />
       </div>
     </template>
 
     <template #body>
-      <div class="flex flex-col gap-4 px-4 py-4 overflow-y-auto max-h-[60vh]">
+      <div class="mx-auto flex max-h-[60vh] w-full max-w-xl flex-col gap-5 overflow-y-auto px-px pb-1">
+        <!-- от md город выбирается в служебной строке шапки -->
         <UFormField
           label="Cidade"
-          class="sm:hidden"
+          class="md:hidden"
         >
           <USelect
             v-model="newCityId"
@@ -233,6 +238,7 @@ const clearAllFilters = () => {
             :placeholder="ALL_CITIES_NAME"
             valueKey="value"
             labelKey="label"
+            size="lg"
             class="w-full"
             @update:model-value="pushEvent(SELECT_CITY, { city_id: $event })"
           />
@@ -242,72 +248,105 @@ const clearAllFilters = () => {
           <USelect
             v-model="newCategoryId"
             :items="categoriesItems"
-            placeholder="Selecione"
+            placeholder="Todas as categorias"
             valueKey="value"
             labelKey="label"
+            size="lg"
             class="w-full"
             @update:model-value="onCategoryChange($event as string)"
           />
         </UFormField>
 
-        <UFormField
+        <div
           v-if="subcategoriesItems.length"
-          label="Subcategoria"
+          class="grid gap-5 sm:grid-cols-2"
         >
-          <USelect
-            v-model="newSubcategoryId"
-            :items="subcategoriesItems"
-            placeholder="Selecione"
-            valueKey="value"
-            labelKey="label"
-            class="w-full"
-            @update:model-value="onSubcategoryChange($event as string)"
-          />
-        </UFormField>
+          <UFormField label="Subcategoria">
+            <USelect
+              v-model="newSubcategoryId"
+              :items="subcategoriesItems"
+              placeholder="Todas"
+              valueKey="value"
+              labelKey="label"
+              size="lg"
+              class="w-full"
+              @update:model-value="onSubcategoryChange($event as string)"
+            />
+          </UFormField>
 
-        <UFormField
-          v-if="brandsItems.length"
-          label="Marca"
-        >
-          <USelect
-            v-model="newBrandId"
-            :items="brandsItems"
-            placeholder="Selecione"
-            valueKey="value"
-            labelKey="label"
-            class="w-full"
-            @update:model-value="pushEvent(SELECT_BRAND, { brand_id: $event })"
-          />
-        </UFormField>
+          <UFormField
+            v-if="brandsItems.length"
+            label="Marca"
+          >
+            <USelect
+              v-model="newBrandId"
+              :items="brandsItems"
+              placeholder="Todas"
+              valueKey="value"
+              labelKey="label"
+              size="lg"
+              class="w-full"
+              @update:model-value="pushEvent(SELECT_BRAND, { brand_id: $event })"
+            />
+          </UFormField>
+        </div>
 
         <UFormField label="Preço">
-          <div class="flex gap-2">
+          <div class="flex gap-3">
             <UInput
               v-model="newMinPrice"
               placeholder="De"
               type="number"
+              inputmode="numeric"
+              size="lg"
               class="w-full"
-            />
+              :ui="{ trailing: 'pointer-events-none' }"
+            >
+              <template #trailing>
+                <span class="text-sm text-muted">kz</span>
+              </template>
+            </UInput>
 
             <UInput
               v-model="newMaxPrice"
               placeholder="Até"
               type="number"
+              inputmode="numeric"
+              size="lg"
               class="w-full"
-            />
+              :ui="{ trailing: 'pointer-events-none' }"
+            >
+              <template #trailing>
+                <span class="text-sm text-muted">kz</span>
+              </template>
+            </UInput>
           </div>
         </UFormField>
 
-        <template v-if="attributeFields.length">
-          <div class="border-t border-default pt-4">
-            <p class="mb-3 text-sm font-semibold text-highlighted">
-              Características
-            </p>
+        <div
+          v-if="attributeFields.length"
+          class="border-t border-default pt-5"
+        >
+          <p class="text-base font-semibold text-highlighted">
+            Características
+          </p>
 
-            <div class="flex flex-col gap-4">
+          <div class="mt-4 grid gap-5 sm:grid-cols-2">
+            <template
+              v-for="field in attributeFields"
+              :key="field.key"
+            >
+              <label
+                v-if="field.type === 'boolean'"
+                class="flex items-center justify-between gap-3 self-end py-2 text-sm font-medium text-default"
+              >
+                {{ getAttributeFieldLabel(field) }}
+
+                <USwitch v-model="newAttrs[field.key]" />
+              </label>
+
               <UFormField
-                v-for="field in attributeFields"
-                :key="field.key"
+                v-else
                 :label="getAttributeFieldLabel(field)"
               >
                 <USelect
@@ -318,18 +357,20 @@ const clearAllFilters = () => {
                   valueKey="value"
                   labelKey="label"
                   placeholder="Qualquer"
+                  size="lg"
                   class="w-full"
                 />
 
                 <div
-                  v-else-if="field.type === 'number'"
-                  class="flex gap-2"
+                  v-else
+                  class="flex gap-3"
                 >
                   <UInput
                     v-model="newAttrs[`${field.key}_min`]"
                     placeholder="De"
                     type="number"
                     inputmode="decimal"
+                    size="lg"
                     class="w-full"
                   />
 
@@ -338,34 +379,31 @@ const clearAllFilters = () => {
                     placeholder="Até"
                     type="number"
                     inputmode="decimal"
+                    size="lg"
                     class="w-full"
                   />
                 </div>
-
-                <USwitch
-                  v-else-if="field.type === 'boolean'"
-                  v-model="newAttrs[field.key]"
-                />
               </UFormField>
-            </div>
+            </template>
           </div>
-        </template>
+        </div>
       </div>
     </template>
 
     <template #footer>
-      <div class="flex gap-2 px-4 pb-4">
+      <div class="mx-auto flex w-full max-w-xl gap-2">
         <UButton
-          label="Limpar tudo"
+          label="Limpar"
           color="neutral"
-          variant="soft"
-          class="flex-1"
+          variant="outline"
+          size="lg"
           @click="clearAllFilters"
         />
 
         <UButton
-          label="Aplicar"
-          class="flex-1"
+          label="Ver anúncios"
+          size="lg"
+          class="flex-1 justify-center"
           @click="updateFilters"
         />
       </div>
