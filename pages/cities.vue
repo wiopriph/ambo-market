@@ -20,46 +20,44 @@ const cities = computed(() => CITIES.map(city => ({
 </script>
 
 <template>
-  <div class="space-y-3">
-    <div class="rounded-2xl border border-default bg-default px-5 py-4">
-      <h1 class="text-lg font-bold text-highlighted">
+  <div class="mx-auto max-w-2xl space-y-6">
+    <div>
+      <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
         Escolha uma cidade
       </h1>
 
-      <p class="mt-0.5 text-sm text-muted">
+      <p class="mt-1 text-sm text-muted">
         Encontre classificados em Angola ou vá direto para anúncios perto de si.
       </p>
     </div>
 
-    <div class="rounded-2xl border border-default bg-default divide-y divide-default overflow-hidden">
+    <div class="divide-y divide-default border-y border-default">
       <NuxtLink
         v-for="city in cities"
         :key="city.id"
         :to="city.route"
-        class="flex items-center gap-4 px-5 py-3.5 transition hover:bg-elevated"
+        class="flex items-center gap-3 px-1 py-3.5 transition-colors hover:bg-elevated/50"
       >
-        <div class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
-          <UIcon
-            :name="city.icon"
-            class="size-4.5 text-primary"
-          />
-        </div>
+        <UIcon
+          :name="city.icon"
+          class="size-5 shrink-0 text-muted"
+        />
 
         <div class="min-w-0 flex-1">
           <p
-            class="text-sm font-semibold text-highlighted"
+            class="text-sm font-medium text-highlighted"
             v-text="city.name"
           />
 
           <p
-            class="text-xs text-muted"
+            class="text-sm text-muted"
             v-text="city.description"
           />
         </div>
 
         <UIcon
           name="i-lucide-chevron-right"
-          class="size-4 shrink-0 text-muted"
+          class="size-4 shrink-0 text-dimmed"
         />
       </NuxtLink>
     </div>
