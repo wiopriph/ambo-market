@@ -198,8 +198,12 @@ export default defineNuxtConfig({
     redirect: false,
   },
 
+  colorMode: {
+    preference: 'system',
+    fallback: 'light',
+  },
+
   ui: {
-    colorMode: false,
     theme: {
       // secondary нигде не используется: без него меньше CSS-переменных
       // в инлайн-стиле и utility-классов в бандле

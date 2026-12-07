@@ -1,5 +1,9 @@
+<script setup lang="ts">
+import { pt } from '@nuxt/ui/locale';
+</script>
+
 <template>
-  <UApp>
+  <UApp :locale="pt">
     <AppHeader />
 
     <UMain>

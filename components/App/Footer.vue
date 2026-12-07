@@ -64,7 +64,7 @@ const socialLinks = [
               alt="Ambo Market"
               width="180"
               height="32"
-              class="h-6 w-auto"
+              class="h-6 w-auto dark:invert"
             >
           </ULink>
 
@@ -85,6 +85,8 @@ const socialLinks = [
               target="_blank"
               rel="noopener noreferrer"
             />
+
+            <UColorModeButton size="sm" />
           </div>
         </div>
 

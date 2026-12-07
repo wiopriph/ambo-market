@@ -98,7 +98,7 @@ const onAccountClick = () => {
 
 <template>
   <header
-    class="sticky top-0 z-50 bg-default/80 backdrop-blur"
+    class="sticky top-0 z-50 border-b border-default bg-default"
     :class="isChatDetailPage ? 'hidden md:block' : ''"
   >
     <div class="mx-auto max-w-[1280px] px-4 sm:px-6">
@@ -113,7 +113,7 @@ const onAccountClick = () => {
             alt="Ambo Market"
             width="180"
             height="32"
-            class="h-6 w-auto"
+            class="h-6 w-auto dark:invert"
           >
         </ULink>
 
@@ -144,6 +144,8 @@ const onAccountClick = () => {
               v-text="unreadBadge"
             />
           </UButton>
+
+          <UColorModeButton class="hidden md:inline-flex" />
 
           <LazyUDropdownMenu
             v-if="isLoggedIn && currentUser"
