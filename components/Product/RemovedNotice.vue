@@ -9,8 +9,8 @@ defineProps<{
 </script>
 
 <template>
-  <section class="space-y-3 rounded-2xl border border-default bg-default p-8 text-center">
-    <h1 class="text-lg font-bold text-highlighted">
+  <section class="space-y-3 rounded-xl border border-default p-8 text-center">
+    <h1 class="text-xl font-semibold text-highlighted">
       Este anúncio já não está disponível
     </h1>
 
