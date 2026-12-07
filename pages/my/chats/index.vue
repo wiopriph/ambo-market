@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useApi } from '~/composables/useApi';
 import { CLICK_CHAT_ITEM } from '~/constants/analytics-events';
-import { getNameInitial } from '~/utils/nameInitial';
 
 
 useHead({ title: 'Mensagens - Ambo Market' });
@@ -28,7 +27,7 @@ const formatTime = (iso: string) => {
 
 <template>
   <div class="space-y-4">
-    <h1 class="text-lg font-bold text-highlighted">
+    <h1 class="text-xl font-semibold text-highlighted sm:text-2xl">
       Mensagens
     </h1>
 
@@ -39,40 +38,46 @@ const formatTime = (iso: string) => {
       <USkeleton
         v-for="n in 3"
         :key="n"
-        class="h-20 w-full rounded-2xl"
+        class="h-20 w-full rounded-lg"
       />
     </div>
 
-    <div
+    <UEmpty
       v-else-if="!chats.length"
-      class="rounded-2xl border border-default bg-default p-8 text-center"
-    >
-      <p class="font-semibold text-highlighted">
-        Ainda não tem conversas
-      </p>
-
-      <p class="mt-1 text-sm text-muted">
-        Toque em «Conversar» num anúncio para falar com o vendedor.
-      </p>
-    </div>
+      icon="i-lucide-message-circle"
+      title="Ainda não tem conversas"
+      description="Toque em &quot;Mensagem&quot; num anúncio para falar com o vendedor."
+      class="mx-auto mt-5 max-w-md"
+    />
 
     <div
       v-else
-      class="divide-y divide-default overflow-hidden rounded-2xl border border-default bg-default"
+      class="divide-y divide-default"
     >
       <NuxtLink
         v-for="chat in chats"
         :key="chat.id"
         :to="{ name: 'my-chats-chatId', params: { chatId: chat.id } }"
-        class="flex items-center gap-3 px-4 py-3 transition hover:bg-elevated/60"
+        class="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-elevated/60"
         @click="pushEvent(CLICK_CHAT_ITEM, { 'chat_id': chat.id })"
       >
-        <UAvatar
-          :src="chat.peer.avatarUrl || undefined"
-          :alt="chat.peer.name || 'Utilizador'"
-          :text="getNameInitial(chat.peer.name)"
-          size="lg"
-        />
+        <!-- ведущая картинка - товар: по нему разговор узнаётся быстрее, чем по аватару -->
+        <img
+          v-if="chat.post?.preview"
+          :src="chat.post.preview"
+          :alt="chat.post.title || ''"
+          class="size-14 shrink-0 rounded-lg object-cover"
+        >
+
+        <span
+          v-else
+          class="flex size-14 shrink-0 items-center justify-center rounded-lg bg-elevated text-muted"
+        >
+          <UIcon
+            name="i-lucide-image-off"
+            class="size-5"
+          />
+        </span>
 
         <div class="min-w-0 flex-1">
           <div class="flex items-baseline justify-between gap-2">
@@ -83,7 +88,8 @@ const formatTime = (iso: string) => {
 
             <span
               v-if="chat.lastMessage"
-              class="shrink-0 text-xs text-muted"
+              class="shrink-0 text-xs"
+              :class="chat.unreadCount ? 'font-medium text-primary' : 'text-muted'"
               v-text="formatTime(chat.lastMessage.createdAt)"
             />
           </div>
@@ -93,31 +99,25 @@ const formatTime = (iso: string) => {
             v-text="chat.post?.title || 'Anúncio removido'"
           />
 
-          <p
-            v-if="chat.lastMessage"
-            class="truncate text-sm text-muted"
-          >
+          <div class="mt-0.5 flex items-center gap-2">
+            <p
+              v-if="chat.lastMessage"
+              class="min-w-0 flex-1 truncate text-sm"
+              :class="chat.unreadCount ? 'font-medium text-highlighted' : 'text-muted'"
+            >
+              <span
+                v-if="chat.lastMessage.isMine"
+                class="text-dimmed"
+              >Eu: </span>{{ chat.lastMessage.body }}
+            </p>
+
             <span
-              v-if="chat.lastMessage.isMine"
-              class="text-dimmed"
-            >Eu: </span>{{ chat.lastMessage.body }}
-          </p>
+              v-if="chat.unreadCount"
+              class="ml-auto flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-none text-inverted"
+              v-text="chat.unreadCount"
+            />
+          </div>
         </div>
-
-        <UBadge
-          v-if="chat.unreadCount"
-          color="primary"
-          size="sm"
-          class="shrink-0 rounded-full"
-          :label="String(chat.unreadCount)"
-        />
-
-        <img
-          v-if="chat.post?.preview"
-          :src="chat.post.preview"
-          :alt="chat.post.title || ''"
-          class="size-12 shrink-0 rounded-lg object-cover"
-        >
       </NuxtLink>
     </div>
   </div>

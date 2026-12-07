@@ -7,6 +7,8 @@ import type { ChatMessage } from '~/types/chat';
 import { getApiErrorMessage, getApiErrorStatus } from '~/utils/apiError';
 import { getPostCardRoute } from '~/utils/getPostRoute';
 import { getNameInitial } from '~/utils/nameInitial';
+import formatCurrency from '~/utils/formatCurrency';
+import { POST_STATUSES } from '~/constants/post-statuses';
 
 
 useHead({ title: 'Conversa - Ambo Market' });
@@ -138,11 +140,47 @@ const send = async () => {
 
 const formatTime = (iso: string) =>
   new Date(iso).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const formatDay = (iso: string) => {
+  const date = new Date(iso);
+  const today = new Date();
+
+  if (date.toDateString() === today.toDateString()) {
+    return 'Hoje';
+  }
+
+  if (date.toDateString() === new Date(today.getTime() - DAY_MS).toDateString()) {
+    return 'Ontem';
+  }
+
+  return date.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' });
+};
+
+// подпись дня ставится перед первым сообщением каждого дня
+const messageRows = computed(() => messages.value.map((message, index) => {
+  const previous = messages.value[index - 1];
+  const day = new Date(message.createdAt).toDateString();
+  const isNewDay = !previous || new Date(previous.createdAt).toDateString() !== day;
+
+  return { message, dayLabel: isNewDay ? formatDay(message.createdAt) : '' };
+}));
+
+const postPrice = computed(() => (post.value?.price ? formatCurrency(post.value.price) : ''));
+const isPostClosed = computed(() => !!post.value && post.value.status !== POST_STATUSES.OPEN);
+
+// готовые вопросы для первого сообщения: подставляются в поле, отправляет человек сам
+const QUICK_REPLIES = ['Ainda está disponível?', 'O preço é negociável?', 'Onde posso ver?'];
+
+const fillDraft = (reply: string) => {
+  draft.value = reply;
+};
 </script>
 
 <template>
-  <div class="fixed inset-x-0 top-0 z-40 flex h-dvh flex-col bg-default md:static md:z-auto md:h-[70vh] md:overflow-hidden md:rounded-2xl md:border md:border-default">
-    <div class="flex items-center gap-3 border-b border-default px-4 py-3">
+  <div class="fixed inset-x-0 top-0 z-40 flex h-dvh flex-col bg-default md:static md:z-auto md:h-[calc(100dvh-11rem)] md:min-h-[480px] md:overflow-hidden md:rounded-xl md:border md:border-default">
+    <div class="flex items-center gap-3 border-b border-default px-2 py-2 md:px-4">
       <UButton
         icon="i-lucide-arrow-left"
         color="neutral"
@@ -157,74 +195,123 @@ const formatTime = (iso: string) =>
         :text="peerInitial"
       />
 
+      <p
+        class="min-w-0 flex-1 truncate text-base font-semibold text-highlighted"
+        v-text="peer.name || 'Utilizador'"
+      />
+    </div>
+
+    <!-- о каком объявлении разговор: отдельной строкой, а не мелкой ссылкой в шапке -->
+    <NuxtLink
+      v-if="post && postRoute"
+      :to="postRoute"
+      class="flex items-center gap-3 border-b border-default px-4 py-2 transition-colors hover:bg-elevated/60"
+    >
+      <img
+        v-if="post.preview"
+        :src="post.preview"
+        :alt="post.title || ''"
+        class="size-11 shrink-0 rounded-lg object-cover"
+      >
+
       <div class="min-w-0 flex-1">
         <p
-          class="truncate text-sm font-semibold text-highlighted"
-          v-text="peer.name || 'Utilizador'"
+          class="truncate text-sm text-default"
+          v-text="post.title"
         />
 
-        <NuxtLink
-          v-if="post && postRoute"
-          :to="postRoute"
-          class="block truncate text-xs text-primary hover:underline"
-        >
-          {{ post.title }}
-        </NuxtLink>
+        <p class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+          {{ postPrice }}
 
-        <p
-          v-else
-          class="truncate text-xs text-muted"
-        >
-          Anúncio removido
+          <UBadge
+            v-if="isPostClosed"
+            label="Indisponível"
+            color="neutral"
+            variant="subtle"
+            size="sm"
+          />
         </p>
       </div>
 
-      <img
-        v-if="post?.preview"
-        :src="post.preview"
-        :alt="post.title || ''"
-        class="size-10 shrink-0 rounded-lg object-cover"
-      >
-    </div>
+      <UIcon
+        name="i-lucide-chevron-right"
+        class="size-4 shrink-0 text-muted"
+      />
+    </NuxtLink>
+
+    <p
+      v-else
+      class="border-b border-default px-4 py-2 text-sm text-muted"
+    >
+      Anúncio removido
+    </p>
 
     <div
       ref="scrollArea"
-      class="flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-3"
+      class="flex flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain px-4 py-3"
     >
-      <p
-        v-if="!messages.length"
-        class="py-8 text-center text-sm text-muted"
-      >
-        Escreva a primeira mensagem
-      </p>
-
       <div
-        v-for="message in messages"
-        :key="message.id"
-        class="flex"
-        :class="message.isMine ? 'justify-end' : 'justify-start'"
+        v-if="!messages.length"
+        class="m-auto flex max-w-xs flex-col items-center gap-3 text-center"
       >
-        <div
-          class="max-w-[80%] rounded-2xl px-3 py-2"
-          :class="message.isMine ?
-            'rounded-br-sm bg-primary text-inverted' :
-            'rounded-bl-sm bg-elevated text-highlighted'"
-        >
-          <p
-            class="whitespace-pre-wrap break-words text-sm"
-            v-text="message.body"
-          />
+        <p class="text-sm text-muted">
+          Escreva a primeira mensagem ou escolha uma pergunta
+        </p>
 
-          <p
-            class="mt-0.5 text-right text-[10px] opacity-70"
-            v-text="formatTime(message.createdAt)"
-          />
+        <div class="flex flex-wrap justify-center gap-2">
+          <button
+            v-for="reply in QUICK_REPLIES"
+            :key="reply"
+            type="button"
+            class="rounded-full border border-default px-3 py-1.5 text-sm text-default transition-colors hover:border-accented hover:bg-elevated"
+            @click="fillDraft(reply)"
+          >
+            {{ reply }}
+          </button>
         </div>
       </div>
+
+      <template
+        v-for="row in messageRows"
+        :key="row.message.id"
+      >
+        <p
+          v-if="row.dayLabel"
+          class="py-2 text-center text-xs text-muted"
+          v-text="row.dayLabel"
+        />
+
+        <div
+          class="flex"
+          :class="row.message.isMine ? 'justify-end' : 'justify-start'"
+        >
+          <div
+            class="max-w-[80%] rounded-2xl px-3 py-2 md:max-w-[65%]"
+            :class="row.message.isMine ?
+              'rounded-br-md bg-primary text-inverted' :
+              'rounded-bl-md bg-elevated text-highlighted'"
+          >
+            <p
+              class="whitespace-pre-wrap break-words text-sm"
+              v-text="row.message.body"
+            />
+
+            <p class="mt-0.5 flex items-center justify-end gap-1 text-[11px] leading-none opacity-70">
+              {{ formatTime(row.message.createdAt) }}
+
+              <UIcon
+                v-if="row.message.isMine"
+                :name="row.message.readAt ? 'i-lucide-check-check' : 'i-lucide-check'"
+                class="size-3.5"
+              />
+            </p>
+          </div>
+        </div>
+      </template>
     </div>
 
     <form
-      class="flex items-end gap-2 border-t border-default px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:pb-3"
+      class="flex items-end gap-2 border-t border-default px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] md:pb-2"
       @submit.prevent="send"
     >
       <UTextarea
@@ -233,15 +320,20 @@ const formatTime = (iso: string) =>
         autoresize
         :rows="1"
         :maxrows="5"
+        size="lg"
+        variant="soft"
         class="flex-1"
+        :ui="{ base: 'rounded-2xl' }"
         @keydown.enter.exact.prevent="send"
       />
 
       <UButton
         type="submit"
-        icon="i-lucide-send"
+        icon="i-lucide-arrow-up"
         aria-label="Enviar"
         color="primary"
+        size="lg"
+        class="size-10 shrink-0 justify-center rounded-full p-0"
         :loading="isSending"
         :disabled="!draft.trim()"
       />
