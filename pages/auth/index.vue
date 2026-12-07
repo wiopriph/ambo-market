@@ -8,8 +8,6 @@ import { buildPageMeta } from '~/utils/pageMeta';
 
 definePageMeta({ middleware: 'guest' });
 
-const MODE_TABS = Object.entries(AUTH_MODES).map(([value, { label }]) => ({ value, label }));
-
 const DESCRIPTION = 'Aceda à sua conta Ambo Market ou crie uma nova para publicar classificados grátis e falar com compradores em Angola.';
 
 const route = useRoute();
@@ -26,14 +24,28 @@ watch(isLoggedIn, (isNowLoggedIn) => {
 
 const mode = computed<AuthMode>(() => (route.query.mode === 'register' ? 'register' : 'login'));
 const heading = computed(() => AUTH_MODES[mode.value].label);
+
+// переход в другой режим: вопрос и ссылка под формой вместо вкладок
+const MODE_SWITCH: Record<AuthMode, { question: string; label: string; target: AuthMode }> = {
+  login: { question: 'Ainda não tem conta?', label: 'Criar conta', target: 'register' },
+  register: { question: 'Já tem conta?', label: 'Entrar', target: 'login' },
+};
+
+const modeSwitch = computed(() => MODE_SWITCH[mode.value]);
 const pageTitle = computed(() => AUTH_MODES[mode.value].pageTitle);
+
+const SUBHEADINGS: Record<AuthMode, string> = {
+  login: 'Aceda aos seus anúncios, mensagens e favoritos.',
+  register: 'Publique anúncios grátis e fale com compradores.',
+};
 
 const subheading = computed(() => (redirectPath.value === '/product/create' ?
   'O seu anúncio está guardado. Entre ou crie uma conta para o publicar.' :
-  'Aceda aos seus anúncios, mensagens e favoritos.'));
+  SUBHEADINGS[mode.value]));
 
 // login - режим по умолчанию, в адресе его не держим
-const selectMode = (nextMode: string | number) => {
+const switchMode = () => {
+  const nextMode = modeSwitch.value.target;
   const isLogin = nextMode === 'login';
 
   if (!isLogin) {
@@ -54,14 +66,11 @@ useHead({
     :title="heading"
     :description="subheading"
   >
-    <UTabs
-      :modelValue="mode"
-      :items="MODE_TABS"
-      :content="false"
-      color="neutral"
-      class="mb-5 w-full"
-      :ui="{ indicator: 'bg-default shadow-sm', trigger: 'data-[state=active]:text-highlighted!' }"
-      @update:model-value="selectMode"
+    <AuthSocialButtons :redirectPath="redirectPath" />
+
+    <USeparator
+      label="ou com e-mail"
+      class="my-6"
     />
 
     <AuthEmailForm
@@ -69,19 +78,23 @@ useHead({
       :redirectPath="redirectPath"
     />
 
-    <USeparator
-      label="ou"
-      class="my-5"
-    />
+    <p class="mt-5 text-center text-sm text-muted">
+      {{ modeSwitch.question }}
 
-    <AuthSocialButtons :redirectPath="redirectPath" />
+      <button
+        type="button"
+        class="font-medium text-primary hover:underline"
+        @click="switchMode"
+        v-text="modeSwitch.label"
+      />
+    </p>
 
     <template #footer>
       Ao continuar, concorda com os
       <ULink
         :to="{ name: 'terms' }"
         target="_blank"
-        class="font-medium text-primary"
+        class="underline underline-offset-2 hover:text-default"
       >
         Termos de Serviço
       </ULink>
@@ -89,7 +102,7 @@ useHead({
       <ULink
         :to="{ name: 'privacy' }"
         target="_blank"
-        class="font-medium text-primary"
+        class="underline underline-offset-2 hover:text-default"
       >
         Política de Privacidade
       </ULink>
