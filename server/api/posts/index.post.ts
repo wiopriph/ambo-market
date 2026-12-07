@@ -130,7 +130,7 @@ export default defineEventHandler(async (event) => {
     subcategoryId,
     brandId,
     title: rawTitle,
-    description,
+    description: rawDescription,
     price,
     location,
     images,
@@ -140,7 +140,10 @@ export default defineEventHandler(async (event) => {
 
   const title = typeof rawTitle === 'string' ? rawTitle.trim() : '';
 
-  if (!title || !description || !price || !categoryId || !location || !images?.length) {
+  // описание необязательно: многие продавцы договариваются в мессенджере
+  const description = typeof rawDescription === 'string' ? rawDescription.trim() : '';
+
+  if (!title || !price || !categoryId || !location || !images?.length) {
     throw createError({
       statusCode: 400,
       statusMessage: 'Missing required fields',
@@ -222,7 +225,7 @@ export default defineEventHandler(async (event) => {
       id: postId,
       'author_id': user.id,
       title,
-      description,
+      description: description || null,
       price: parsedPrice,
       status: blockMatch ? 'hold' : 'open',
       'brand_id': brandId || null,

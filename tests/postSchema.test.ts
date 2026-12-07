@@ -220,3 +220,19 @@ describe('buildPostSchema: услуги и работа', () => {
     expect(buildPostSchema(makeInput({ categoryId: 'jobs', subcategoryId: 'resumes' }))).toEqual([]);
   });
 });
+
+describe('buildPostSchema: объявление без описания', () => {
+  it('у товара поле description не выводится', () => {
+    const product = first(makeInput({ categoryId: 'electronics', description: null }));
+
+    expect(product['@type']).toBe('Product');
+    expect(product).not.toHaveProperty('description');
+  });
+
+  it('у вакансии описанием становится заголовок', () => {
+    const job = first(makeInput({ categoryId: 'jobs', subcategoryId: 'vacancies', title: 'Motorista', description: '' }));
+
+    expect(job['@type']).toBe('JobPosting');
+    expect(job.description).toBe('Motorista');
+  });
+});

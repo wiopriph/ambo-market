@@ -188,7 +188,8 @@ function buildJobPosting(input: PostSchemaInput, common: CommonFields): SchemaEn
   return {
     '@type': 'JobPosting',
     title: common.name,
-    description: common.description,
+    // описание в объявлении необязательно, а в JobPosting без него разметка невалидна
+    description: common.description || common.name,
     datePosted: input.post.createdAt,
     url: input.url,
     ...(employmentType ? { employmentType } : {}),

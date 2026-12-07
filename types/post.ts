@@ -66,7 +66,7 @@ export type CreatePostInput = {
   subcategoryId?: string;
   brandId?: string;
   title: string;
-  description: string;
+  description?: string;
   price: number | string;
   location: { cityId?: string; cityName?: string };
   images: ImageInput[];
